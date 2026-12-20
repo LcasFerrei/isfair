@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { History as HistoryIcon, Home, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
+import { History as HistoryIcon, Home, LayoutDashboard, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
 import { useAuth } from './auth/AuthContext';
 import { AppFooter } from './components/AppFooter';
 import { AppMenu, type MenuSection } from './components/AppMenu';
@@ -24,6 +24,7 @@ import { sendReport } from './lib/community';
 import { clearStartAt, readStartAt } from './lib/startTab';
 import { getVerdict, pickTipIndex } from './lib/pricing';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { HomeScreen } from './screens/HomeScreen';
 import { NotificationsScreen, describeNotification } from './screens/NotificationsScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { ScannerScreen, type Verification } from './screens/ScannerScreen';
@@ -73,7 +74,7 @@ export default function App() {
   // Vindo do painel da página inicial, abre direto na tela escolhida
   const [startAt] = useState(readStartAt);
   useEffect(clearStartAt, []);
-  const [tab, setTab] = useState<Tab>(startAt?.tab ?? 'scanner');
+  const [tab, setTab] = useState<Tab>(startAt?.tab ?? 'home');
   const [storedCity, setCity] = useLocalStorage<City>('isfair:city-v2', DEFAULT_CITY);
   const [currency, setCurrency] = useLocalStorage<CurrencyCode>('isfair:currency', detectCurrency());
   const [history, setHistory] = useLocalStorage<Consultation[]>('isfair:history', []);
@@ -242,6 +243,7 @@ export default function App() {
       title: t('menu.navigate'),
       mobileOnly: true,
       items: [
+        { id: 'dashboard', label: t('nav.home'), icon: LayoutDashboard, onSelect: () => changeTab('home'), active: tab === 'home' },
         { id: 'scanner', label: t('menu.checkPrice'), icon: ScanLine, onSelect: () => changeTab('scanner'), active: tab === 'scanner' || tab === 'result' },
         { id: 'trip', label: t('trip.title'), icon: Luggage, onSelect: () => changeTab('trip'), active: tab === 'trip' },
         { id: 'cash', label: t('menu.myWallet'), icon: WalletIcon, onSelect: () => changeTab('cash'), active: tab === 'cash' },
@@ -379,7 +381,7 @@ export default function App() {
               setWallets({});
               setWalletTx([]);
             }}
-            onBack={() => changeTab('scanner')}
+            onBack={() => changeTab('home')}
           />
         ) : tab === 'notifications' ? (
           <NotificationsScreen
@@ -387,7 +389,19 @@ export default function App() {
             rates={live.rates}
             onOpen={openNotification}
             onDemo={import.meta.env.DEV ? sendDemoNotification : undefined}
-            onBack={() => changeTab('scanner')}
+            onBack={() => changeTab('home')}
+          />
+        ) : tab === 'home' ? (
+          <HomeScreen
+            name={user?.name ?? null}
+            city={city}
+            fx={fx}
+            trips={trips}
+            history={history}
+            wallet={wallet}
+            walletCurrency={walletCurrency}
+            onNavigate={changeTab}
+            onOpenConsultation={openConsultation}
           />
         ) : tab === 'history' ? (
           <HistoryScreen

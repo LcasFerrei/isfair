@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { uid } from '../lib/format';
-import type { Trip, TripErrorCode, TripPlan, TripRequest } from '../types';
+import type { City, Trip, TripErrorCode, TripPlan, TripRequest } from '../types';
 import { useLocalStorage } from './useLocalStorage';
 
 const MAX_TRIPS = 30;
@@ -14,7 +14,7 @@ export function useTrips() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<TripErrorCode | null>(null);
 
-  const create = async (request: TripRequest) => {
+  const create = async (request: TripRequest, places?: City[]) => {
     if (loading) return;
     setLoading(true);
     setError(null);
@@ -29,7 +29,7 @@ export function useTrips() {
         setError(ERROR_CODES.find((code) => code === data?.code) ?? 'failed');
         return;
       }
-      const trip: Trip = { id: uid(), createdAt: Date.now(), request, plan: data };
+      const trip: Trip = { id: uid(), createdAt: Date.now(), request, plan: data, places };
       setTrips((prev) => [trip, ...prev].slice(0, MAX_TRIPS));
       setOpenId(trip.id);
     } catch {

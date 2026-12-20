@@ -9,7 +9,7 @@ export type CurrencyCode =
 /** Moedas locais com cédulas e moedas desenhadas (carteira e troco): hoje, todas as do app */
 export type WalletCurrency = CurrencyCode;
 export type VerdictLevel = 'fair' | 'tourist' | 'abusive';
-export type Tab = 'scanner' | 'result' | 'trip' | 'cash' | 'history' | 'settings' | 'notifications';
+export type Tab = 'home' | 'scanner' | 'result' | 'trip' | 'cash' | 'history' | 'settings' | 'notifications';
 
 /**
  * Avisos gerados pelo próprio app (sem servidor). Guardamos o tipo e os dados, não o texto,
@@ -342,6 +342,8 @@ export interface Trip {
   createdAt: number;
   request: TripRequest;
   plan: TripPlan;
+  /** Cidades completas (com coordenadas), só no aparelho: abrem a busca de hotel e carro. Roteiros antigos não têm. */
+  places?: City[];
 }
 
 export type TripErrorCode = 'unavailable' | 'badRequest' | 'rateLimit' | 'failed';

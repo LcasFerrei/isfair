@@ -148,7 +148,7 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
       budget: draft.budget,
       notes: draft.notes,
       language: info.api,
-    });
+    }, cities);
 
   const originField = (
     <CityAutocomplete

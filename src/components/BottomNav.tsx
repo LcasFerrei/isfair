@@ -1,10 +1,11 @@
-import { History as HistoryIcon, Luggage, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
+import { History as HistoryIcon, LayoutDashboard, Luggage, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import type { Tab } from '../types';
 
 /** Telas principais: barra de baixo no celular, menu do topo no site */
 export const NAV_ITEMS: { tab: Tab; label: UiKey; icon: IconType }[] = [
+  { tab: 'home', label: 'nav.home', icon: LayoutDashboard },
   { tab: 'scanner', label: 'nav.scanner', icon: ScanLine },
   { tab: 'trip', label: 'nav.trip', icon: Luggage },
   { tab: 'cash', label: 'nav.wallet', icon: WalletIcon },
@@ -23,7 +24,7 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
   const { t } = useI18n();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[480px] border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {NAV_ITEMS.map(({ tab, label, icon: Icon }) => {
           const isActive = isNavActive(tab, active);
           return (
