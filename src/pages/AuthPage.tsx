@@ -87,7 +87,9 @@ function SidePanel() {
             className="absolute inset-0 h-full w-full object-cover object-[32%_50%] motion-safe:animate-kenburns"
           />
         </picture>
-        <Link to="landing" aria-label="IsFair" className="relative self-start bg-navy py-5 pe-7 ps-10">
+        {/* Sem placa: o logo fica sobre a foto, com o topo escurecido aos poucos só para o branco aparecer no céu claro */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-navy/70 via-navy/30 to-transparent" />
+        <Link to="landing" aria-label="IsFair" className="relative self-start py-6 ps-10">
           <Logo inverted />
         </Link>
         <div className="relative me-10 max-w-lg self-start bg-navy pb-6 pe-10 ps-10 pt-8">
