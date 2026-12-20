@@ -5,7 +5,7 @@ import { ItemThumb } from '../components/DetectedItem';
 import { Datum, PageTitle } from '../components/ui/Section';
 import { Stamp } from '../components/ui/Stamp';
 import { cityOf } from '../data/cities';
-import { CUSTOM_EMOJI, findProduct } from '../data/mockData';
+import { findProduct } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { convert, formatMoney, formatDate, formatForeign, isSameCurrency } from '../lib/format';
 import type { Consultation, FxContext } from '../types';
@@ -89,7 +89,7 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
                 onClick={() => onOpen(h)}
                 className="flex w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-ground active:bg-muted lg:grid lg:grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.5fr)_9rem_9rem_10rem] lg:gap-4 lg:px-6"
               >
-                <ItemThumb image={h.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} className="h-10 w-10 text-2xl" />
+                <ItemThumb image={h.item?.image} productId={product?.id} className="h-10 w-10" />
                 <span className="min-w-0 flex-1 lg:contents">
                   <span className="block truncate font-semibold">{h.item?.name ?? (product ? productName(product) : '')}</span>
                   <span className="block truncate text-sm text-ink-2">

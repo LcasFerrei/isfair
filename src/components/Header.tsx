@@ -1,20 +1,17 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Bell, Check, ChevronDown, Loader2, LocateFixed, MapPin, Menu } from './icons';
-import { CURRENCIES } from '../data/mockData';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bell, ChevronDown, Loader2, LocateFixed, MapPin, Menu } from './icons';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
-import { formatDate, formatFx } from '../lib/format';
+import { formatFx } from '../lib/format';
 import { locateCity, type GeoErrorKey } from '../lib/geo';
 import type { PickerKind } from '../screens/SettingsScreen';
 import type { City, CurrencyCode, Tab } from '../types';
 import { Link } from '../router';
 import { isNavActive, NAV_ITEMS } from './BottomNav';
 import { CityAutocomplete } from './CityAutocomplete';
-import { LanguageSheet } from './LanguageSheet';
+import { CurrencyList, Dropdown } from './Choices';
 import { Logo } from './Logo';
-import { FlagCircle, type FlagCode } from './ui/Flag';
-import { Sheet } from './ui/Sheet';
 
 interface HeaderProps {
   tab: Tab;
@@ -39,7 +36,6 @@ interface HeaderProps {
 
 const CITY_FIELD = 'header-city';
 const MAX_RECENTS = 5;
-const CURRENCY_GROUPS = [...new Set(CURRENCIES.map((c) => c.group))];
 
 export function Header({
   tab,
@@ -57,7 +53,8 @@ export function Header({
   unreadNotifications,
   onNotificationsOpen,
 }: HeaderProps) {
-  const { t, info, currencyName } = useI18n();
+  const { t, info } = useI18n();
+  const currencyButton = useRef<HTMLButtonElement>(null);
   const closePicker = () => onPickerChange(null);
   const [recents, setRecents] = useLocalStorage<City[]>('isfair:recent-cities', []);
   const [locating, setLocating] = useState(false);
@@ -194,11 +191,17 @@ export function Header({
           >
             {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}
           </button>
+          <div className="relative -me-2 flex shrink-0 lg:me-0">
           <button
+            ref={currencyButton}
             type="button"
-            onClick={() => onPickerChange('currency')}
+            onClick={() => onPickerChange(picker === 'currency' ? null : 'currency')}
+            aria-expanded={picker === 'currency'}
             aria-label={`${t('settings.currency')}: ${currency}`}
-            className="-me-2 flex shrink-0 items-center gap-2 px-2 ps-3 text-start transition-colors hover:bg-ground lg:me-0 lg:px-4"
+            className={cn(
+              'flex items-center gap-2 px-2 ps-3 text-start transition-colors hover:bg-ground lg:px-4',
+              picker === 'currency' && 'bg-ground',
+            )}
           >
             <span className="font-mono tabular-nums">
               <bdi dir="ltr" className="block text-sm font-semibold leading-5">
@@ -210,8 +213,23 @@ export function Header({
                 </bdi>
               )}
             </span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-ink-2" />
+            <ChevronDown className={cn('h-4 w-4 shrink-0 text-ink-2 transition-transform', picker === 'currency' && 'rotate-180')} />
           </button>
+          <Dropdown open={picker === 'currency'} onClose={closePicker} anchor={currencyButton} label={t('currency.title')}>
+            <CurrencyList
+              value={currency}
+              onPick={(code) => {
+                onCurrencyChange(code);
+                closePicker();
+                currencyButton.current?.focus();
+              }}
+              localCurrency={city.currency}
+              rates={rates}
+              ratesUpdatedAt={ratesUpdatedAt}
+              autoFocus
+            />
+          </Dropdown>
+          </div>
         </div>
 
         {(locatedText || errorText) && (
@@ -227,72 +245,6 @@ export function Header({
         )}
       </div>
 
-      <Sheet open={picker === 'currency'} onClose={closePicker} title={t('currency.title')}>
-        {CURRENCY_GROUPS.map((group) => (
-          <section key={group}>
-            <h3 className="label mb-1 mt-5 first:mt-0">{t(`currencyGroup.${group}`)}</h3>
-            <ul className="divide-y divide-line">
-              {CURRENCIES.filter((c) => c.group === group).map((c) => (
-                <li key={c.code}>
-                  <PickerRow
-                    selected={c.code === currency}
-                    onClick={() => {
-                      onCurrencyChange(c.code);
-                      closePicker();
-                    }}
-                    flag={c.flag}
-                    title={c.code}
-                    subtitle={currencyName(c.code)}
-                    trailing={
-                      <span dir="ltr" className="shrink-0 text-end text-sm font-mono tabular-nums text-ink-2">
-                        {formatFx(c.code, city.currency, rates)}
-                      </span>
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <p className="mt-4 text-xs text-ink-2">
-          {ratesUpdatedAt ? t('currency.updated', { date: formatDate(ratesUpdatedAt) }) : t('currency.offline')}
-          {/* Crédito exigido pelo plano grátis da ExchangeRate-API (open.er-api.com) */}
-          {' · '}
-          <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" className="underline">
-            Rates By Exchange Rate API
-          </a>
-        </p>
-      </Sheet>
-
-      <LanguageSheet open={picker === 'language'} onClose={closePicker} />
     </header>
-  );
-}
-
-interface PickerRowProps {
-  selected: boolean;
-  onClick: () => void;
-  flag: FlagCode;
-  title: string;
-  subtitle?: string;
-  trailing?: ReactNode;
-}
-
-function PickerRow({ selected, onClick, flag, title, subtitle, trailing }: PickerRowProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={selected ? 'true' : undefined}
-      className="-mx-5 flex w-[calc(100%+2.5rem)] items-center gap-4 px-5 py-3 text-start transition-colors hover:bg-muted"
-    >
-      <FlagCircle code={flag} />
-      <span className="min-w-0 flex-1">
-        <span className="block font-mono font-semibold">{title}</span>
-        {subtitle && <span className="block truncate text-sm text-ink-2">{subtitle}</span>}
-      </span>
-      {trailing}
-      <Check className={cn('h-5 w-5 shrink-0', !selected && 'invisible')} />
-    </button>
   );
 }

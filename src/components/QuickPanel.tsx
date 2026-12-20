@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_CITY, getCity } from '../data/cities';
 import { PRODUCTS, detectCurrency } from '../data/mockData';
 import { WALLET_CURRENCIES } from '../data/money';
@@ -20,6 +20,7 @@ import { DateRow } from './DateRow';
 import { ArrowRight, Bed, Camera, Car, ExternalLink, Luggage, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
 import { Button } from './ui/Button';
 import { Datum } from './ui/Section';
+import { ProductIcon } from './ProductIcon';
 
 export type PanelTab = 'price' | 'trip' | 'hotel' | 'car' | 'wallet';
 
@@ -32,11 +33,24 @@ export const PANEL_TABS: { id: PanelTab; label: UiKey; icon: IconType }[] = [
 ];
 
 /** Acesso rápido da página inicial, como o "Comprar / Check-in / Status do voo" das companhias aéreas. */
-export function QuickPanel({ tab, onTabChange }: { tab: PanelTab; onTabChange: (tab: PanelTab) => void }) {
+interface QuickPanelProps {
+  tab: PanelTab;
+  onTabChange: (tab: PanelTab) => void;
+  /** Muda quando alguém de fora grava o rascunho da viagem (foto do carrossel): o conteúdo relê o rascunho */
+  draftVersion?: number;
+}
+
+export function QuickPanel({ tab, onTabChange, draftVersion = 0 }: QuickPanelProps) {
   const { t } = useI18n();
   const { navigate } = useRouter();
   // Hotel e carro dividem a cidade e as datas: quem procura um costuma procurar o outro
   const [stay, setStay] = useState<Stay>(firstStay);
+  // Destino novo vindo da foto: hotel e carro passam a usar a mesma cidade (datas e hóspedes ficam)
+  useEffect(() => {
+    if (draftVersion === 0) return;
+    const { city } = firstStay();
+    if (city) setStay((s) => ({ ...s, city }));
+  }, [draftVersion]);
 
   const start = (at: StartAt) => {
     setStartAt(at);
@@ -66,7 +80,7 @@ export function QuickPanel({ tab, onTabChange }: { tab: PanelTab; onTabChange: (
         ))}
       </div>
       <div id="quick-panel" role="tabpanel" aria-labelledby={`quick-tab-${tab}`} className="p-4 sm:p-6">
-        <div key={tab} className="motion-safe:animate-fade-in">
+        <div key={`${tab}:${draftVersion}`} className="motion-safe:animate-fade-in">
           {tab === 'price' && <PriceTab onStart={start} />}
           {tab === 'trip' && <TripTab onStart={start} />}
           {(tab === 'hotel' || tab === 'car') && <StayTab kind={tab} stay={stay} onChange={setStay} />}
@@ -143,9 +157,7 @@ function PriceTab({ onStart }: TabProps) {
               onClick={() => onStart({ tab: 'scanner', productId: p.id })}
               className="group flex min-h-[52px] w-full items-center gap-2.5 text-start"
             >
-              <span className="text-2xl leading-none" aria-hidden>
-                {p.emoji}
-              </span>
+              <ProductIcon productId={p.id} className="group-hover:text-action" />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold group-hover:text-action">{productShort(p)}</span>
                 <span className="block truncate text-xs text-ink-2">{productUnit(p)}</span>

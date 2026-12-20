@@ -12,6 +12,7 @@ import { CURRENCIES, CUSTOM_PRODUCT_ID, detectCurrency, findProduct } from './da
 import { isWalletCurrency } from './data/money';
 import { localCurrencyFor } from './data/worldCurrencies';
 import { useLiveRates } from './hooks/useLiveRates';
+import { applyMyRates, type MyRates } from './lib/myRates';
 import { useNotifications, type NewNotification } from './hooks/useNotifications';
 import { useTrips } from './hooks/useTrips';
 import { useI18n } from './i18n';
@@ -41,6 +42,7 @@ import type {
   WalletCurrency,
   WalletTx,
 } from './types';
+import { LanguageList } from './components/Choices';
 
 const HISTORY_LIMIT = 50;
 const WALLET_TX_LIMIT = 100;
@@ -95,10 +97,10 @@ export default function App() {
   const city = storedCity.curated ? getCity(storedCity.id) : withCurrency(storedCity);
   // Antes de renderizar as telas: valores sem moeda explícita são formatados na moeda da cidade
   setLocalCurrency(city.currency);
-  const fx: FxContext = useMemo(
-    () => ({ code: currency, local: city.currency, rates: live.rates }),
-    [currency, city.currency, live.rates],
-  );
+  // Cotação que o turista conseguiu na casa de câmbio, por moeda local (vale em todas as telas)
+  const [myRates, setMyRates] = useLocalStorage<MyRates>('isfair:my-rates', {});
+  const rates = useMemo(() => applyMyRates(live.rates, myRates, currency), [live.rates, myRates, currency]);
+  const fx: FxContext = useMemo(() => ({ code: currency, local: city.currency, rates }), [currency, city.currency, rates]);
   // Carteira aberta: a da moeda local quando houver; senão a última usada
   const [walletCurrency, setWalletCurrency] = useState<WalletCurrency>(isWalletCurrency(city.currency) ? city.currency : 'BRL');
   useEffect(() => {
@@ -251,7 +253,13 @@ export default function App() {
       items: [
         { id: 'home', label: t('menu.home'), icon: Home, onSelect: () => navigate('landing') },
         { id: 'settings', label: t('menu.settings'), icon: Settings, onSelect: () => changeTab('settings'), active: tab === 'settings' },
-        { id: 'language', label: t('menu.language'), icon: Languages, onSelect: () => setPicker('language') },
+        {
+          id: 'language',
+          label: t('menu.language'),
+          icon: Languages,
+          detail: <span className="uppercase">{i18n.info.api}</span>,
+          expand: <LanguageList />,
+        },
         {
           id: 'notifications',
           label: t('menu.notifications'),
@@ -340,6 +348,18 @@ export default function App() {
             request={cashRequest}
             onSaveWallet={saveWallet}
             onConfirmPayment={confirmPayment}
+            liveRates={live.rates}
+            myRates={myRates}
+            onMyRateChange={(local, homePerLocal) =>
+              setMyRates((prev) => {
+                const next = { ...prev };
+                if (homePerLocal === null) delete next[local];
+                else next[local] = { home: currency, homePerLocal, savedAt: Date.now() };
+                return next;
+              })
+            }
+            countryCode={city.countryCode}
+            cityCurrency={city.currency}
           />
         ) : tab === 'settings' ? (
           <SettingsScreen
@@ -348,6 +368,9 @@ export default function App() {
             autoLocate={autoLocate}
             onAutoLocateChange={setAutoLocate}
             onOpenPicker={setPicker}
+            onCurrencyChange={setCurrency}
+            rates={live.rates}
+            ratesUpdatedAt={live.updatedAt}
             historyCount={history.length}
             walletCents={walletTotal(wallet)}
             walletCurrency={walletCurrency}

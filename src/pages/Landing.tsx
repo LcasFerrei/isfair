@@ -3,11 +3,14 @@ import { ArrowRight, Bed, Car, ChevronDown, Coins, Luggage, ScanLine, TrafficCon
 import { useAuth } from '../auth/AuthContext';
 import { AdSlot } from '../components/AdSlot';
 import { CurrencyTabs } from '../components/CurrencyTabs';
-import { LanguageSheet } from '../components/LanguageSheet';
+import { LanguageMenu } from '../components/Choices';
 import { Logo } from '../components/Logo';
 import { Banknote, Coin } from '../components/Money';
 import { PlaneScrollbar } from '../components/PlaneScrollbar';
 import { PlacesCarousel } from '../components/PlacesCarousel';
+import type { PlacePhoto } from '../data/places';
+import { placeCity } from '../lib/placeTrip';
+import { EMPTY_DRAFT, TRIP_DRAFT_KEY, type Draft } from '../lib/tripDraft';
 import { PriceRangeBar } from '../components/PriceRangeBar';
 import { PANEL_TABS, QuickPanel, type PanelTab } from '../components/QuickPanel';
 import { RateTicker } from '../components/RateTicker';
@@ -34,7 +37,7 @@ const H2 = 'text-2xl font-bold tracking-tight sm:text-3xl';
 const CTA = 'flex h-14 items-center justify-center gap-2 rounded-lg px-6 font-bold transition-colors';
 
 export function Landing() {
-  const { t } = useI18n();
+  const { t, lang, info } = useI18n();
   const [panelTab, setPanelTab] = useState<PanelTab>('price');
   const panel = useRef<HTMLDivElement>(null);
 
@@ -45,6 +48,32 @@ export function Landing() {
     panel.current?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
 
+  // Foto do carrossel → destino da viagem no painel (as datas e o resto do rascunho ficam)
+  const [draftVersion, setDraftVersion] = useState(0);
+  const planPlace = (place: PlacePhoto) => {
+    const city = placeCity(place, lang, info.intl);
+    let draft: Draft = EMPTY_DRAFT;
+    try {
+      draft = { ...EMPTY_DRAFT, ...(JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null) };
+    } catch {
+      // rascunho ilegível: começa um novo
+    }
+    const next: Draft = {
+      ...draft,
+      multi: false,
+      // Sair e chegar no mesmo lugar não faz sentido: a origem fica vazia
+      origin: draft.origin?.id === city.id ? null : draft.origin,
+      stops: draft.stops.length ? draft.stops.map((s, i) => (i === 0 ? { ...s, city } : s)) : [{ city, arrival: '' }],
+    };
+    try {
+      localStorage.setItem(TRIP_DRAFT_KEY, JSON.stringify(next));
+    } catch {
+      // sem armazenamento: o painel não tem como receber o destino
+    }
+    setDraftVersion((v) => v + 1);
+    openPanel('trip');
+  };
+
   return (
     // pr-5: o lugar do PlaneScrollbar
     <div className="min-h-dvh bg-ground desk:pr-5 print:pr-0">
@@ -53,13 +82,13 @@ export function Landing() {
 
       <main>
         {/* Fotos de destinos com o título e, encaixado na borda, o painel que leva direto ao que a pessoa quer fazer */}
-        <PlacesCarousel className={PAGE}>
+        <PlacesCarousel className={PAGE} onPlan={planPlace}>
           <h1 className="motion-safe:animate-rise text-balance text-[26px] font-bold leading-tight tracking-tight sm:text-4xl">{t('landing.heroTitle')}</h1>
           <p className="mt-2 text-sm text-white/75 motion-safe:animate-rise motion-safe:[animation-delay:120ms] sm:text-base">{t('landing.heroNote')}</p>
         </PlacesCarousel>
         {/* z-10: o calendário do painel abre por cima das seções animadas de baixo */}
         <div ref={panel} className={cn(PAGE, 'relative z-10 -mt-[4.5rem] scroll-mt-20 motion-safe:animate-rise motion-safe:[animation-delay:200ms]')}>
-          <QuickPanel tab={panelTab} onTabChange={setPanelTab} />
+          <QuickPanel tab={panelTab} onTabChange={setPanelTab} draftVersion={draftVersion} />
         </div>
         <RateTicker />
         <PlanTrip onOpen={openPanel} />
@@ -96,10 +125,8 @@ export function Landing() {
 /* ------------------------------------------------------------------ */
 
 function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
-  const { t, info } = useI18n();
+  const { t } = useI18n();
   const { user, ready } = useAuth();
-  const [langOpen, setLangOpen] = useState(false);
-
   return (
     <header className="sticky top-0 z-30 border-b border-white/15 bg-navy text-white">
       <HeaderFlight />
@@ -120,15 +147,7 @@ function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
             </button>
           ))}
         </nav>
-        <button
-          type="button"
-          onClick={() => setLangOpen(true)}
-          className="flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold transition-colors hover:bg-navy-2"
-          aria-label={t('language.title')}
-        >
-          <Flag code={info.flag} className="h-3.5" />
-          <span className="uppercase">{info.api}</span>
-        </button>
+        <LanguageMenu tone="dark" />
         {/* Logado: só "Abrir app" */}
         {ready && !user && (
           <Link to="login" className="hidden h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-navy-2 sm:flex">
@@ -139,7 +158,6 @@ function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
           {t('landing.openApp')}
         </Link>
       </div>
-      <LanguageSheet open={langOpen} onClose={() => setLangOpen(false)} />
     </header>
   );
 }

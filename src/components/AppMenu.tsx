@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, LogOut, User, X, type IconType } from './icons';
+import { ChevronDown, ChevronRight, LogOut, User, X, type IconType } from './icons';
 import { APP_VERSION } from '../config';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
@@ -16,6 +16,10 @@ export interface MenuItem {
   active?: boolean;
   /** Contador (ex.: notificações não lidas); 0 não aparece */
   badge?: number;
+  /** Abre por baixo do item, dentro do menu (ex.: lista de idiomas), em vez de navegar */
+  expand?: ReactNode;
+  /** Valor atual mostrado à direita (ex.: "PT") */
+  detail?: ReactNode;
 }
 
 export interface MenuSection {
@@ -38,6 +42,10 @@ interface AppMenuProps {
 /** Menu lateral (hambúrguer). Novos itens entram em `sections`, montado no App. */
 export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }: AppMenuProps) {
   const { t, dir } = useI18n();
+  const [expanded, setExpanded] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) setExpanded(null);
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -53,6 +61,10 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
   if (!open) return null;
 
   const select = (item: MenuItem) => {
+    if (item.expand) {
+      setExpanded((current) => (current === item.id ? null : item.id));
+      return;
+    }
     if (!item.onSelect) return;
     item.onSelect();
     onClose();
@@ -121,7 +133,8 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
               <ul>
                 {section.items.map((item) => {
                   const Icon = item.icon;
-                  const soon = !item.onSelect;
+                  const soon = !item.onSelect && !item.expand;
+                  const isOpen = expanded === item.id;
                   return (
                     <li key={item.id}>
                       <button
@@ -129,6 +142,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                         onClick={() => select(item)}
                         disabled={soon}
                         aria-current={item.active ? 'page' : undefined}
+                        aria-expanded={item.expand ? isOpen : undefined}
                         className={cn(
                           'flex w-full items-center gap-4 px-5 py-3 text-start transition-colors',
                           soon ? 'cursor-default' : 'hover:bg-muted',
@@ -137,7 +151,10 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                       >
                         <Icon className={cn('h-5 w-5 shrink-0', soon ? 'text-ink-3' : 'text-ink')} />
                         <span className={cn('flex-1 font-medium', soon && 'text-ink-2')}>{item.label}</span>
-                        {soon ? (
+                        {item.detail && <span className="shrink-0 text-sm font-semibold text-ink-2">{item.detail}</span>}
+                        {item.expand ? (
+                          <ChevronDown className={cn('h-4 w-4 text-ink-3 transition-transform', isOpen && 'rotate-180')} />
+                        ) : soon ? (
                           <SoonBadge label={t('common.soon')} />
                         ) : item.badge ? (
                           <span className="grid h-6 min-w-6 place-items-center rounded-md bg-action px-1.5 text-xs font-bold text-white font-mono tabular-nums">
@@ -147,6 +164,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                           <ChevronRight className="h-4 w-4 text-ink-3 rtl:-scale-x-100" />
                         )}
                       </button>
+                      {item.expand && isOpen && <div className="animate-fade-in border-y border-line bg-ground">{item.expand}</div>}
                     </li>
                   );
                 })}

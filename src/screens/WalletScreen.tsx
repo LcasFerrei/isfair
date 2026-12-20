@@ -6,12 +6,14 @@ import { MoneyField } from '../components/ui/MoneyField';
 import { IconCircle, ListRow, PageTitle, SectionHeading } from '../components/ui/Section';
 import { AdSlot } from '../components/AdSlot';
 import { CurrencyTabs } from '../components/CurrencyTabs';
-import { CUSTOM_EMOJI, findProduct } from '../data/mockData';
+import { MobilePayPanel, RatePanel, TipPanel } from '../components/WalletExtras';
+import { findProduct } from '../data/mockData';
 import { MONEY, isWalletCurrency } from '../data/money';
 import { useI18n } from '../i18n';
 import { breakdown, planPayment, toCents, walletCounts, walletPieces, walletTotal } from '../lib/cash';
 import { cn } from '../lib/cn';
 import { formatMoney, formatDate, formatForeign, isSameCurrency, parseMoney, toInputValue } from '../lib/format';
+import type { MyRates } from '../lib/myRates';
 import type { CashRequest, Denomination, FxContext, Wallet, WalletCurrency, WalletTx } from '../types';
 
 /** Moeda da carteira aberta, disponível para todos os componentes da tela */
@@ -37,6 +39,13 @@ interface WalletScreenProps {
   request: CashRequest | null;
   onSaveWallet: (next: Wallet) => void;
   onConfirmPayment: (pay: Wallet, totalCents: number) => void;
+  /** Cotação do dia, sem a do turista: base para comparar com a casa de câmbio */
+  liveRates: Record<string, number>;
+  myRates: MyRates;
+  onMyRateChange: (local: string, homePerLocal: number | null) => void;
+  /** País e moeda da cidade atual (costume de gorjeta e pagamento pelo celular) */
+  countryCode: string;
+  cityCurrency: string;
 }
 
 export function WalletScreen(props: WalletScreenProps) {
@@ -56,6 +65,11 @@ function WalletScreenContent({
   request,
   onSaveWallet,
   onConfirmPayment,
+  liveRates,
+  myRates,
+  onMyRateChange,
+  countryCode,
+  cityCurrency,
 }: WalletScreenProps) {
   const { productName } = useI18n();
   // Pagamento vindo de uma consulta: só abre direto se a carteira dessa moeda existir
@@ -95,7 +109,7 @@ function WalletScreenContent({
       <PayView
         wallet={wallet}
         fx={fx}
-        label={itemName ? `${product?.emoji ?? CUSTOM_EMOJI} ${itemName}` : undefined}
+        label={itemName ?? undefined}
         totalInput={totalInput}
         onTotalChange={setTotalInput}
         onBack={() => setMode('overview')}
@@ -130,6 +144,26 @@ function WalletScreenContent({
         setNotice(null);
         openEdit('overview');
       }}
+      extras={
+        <>
+          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
+            <TipPanel
+              key={currency}
+              currency={currency}
+              countryCode={countryCode}
+              cityCurrency={cityCurrency}
+              walletEmpty={walletTotal(wallet) === 0}
+              onPay={(amount) => {
+                setNotice(null);
+                setTotalInput(toInputValue(amount));
+                setMode('pay');
+              }}
+            />
+            <RatePanel key={`${currency}:${fx.code}`} local={currency} home={fx.code} liveRates={liveRates} mine={myRates} onChange={onMyRateChange} />
+          </div>
+          <MobilePayPanel countryCode={countryCode} />
+        </>
+      }
     />
   );
 }
@@ -146,9 +180,11 @@ interface OverviewProps {
   notice: Notice | null;
   onPay: () => void;
   onEdit: () => void;
+  /** Gorjeta, câmbio e pagamento pelo celular, entre as movimentações e o anúncio */
+  extras: ReactNode;
 }
 
-function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions, fx, notice, onPay, onEdit }: OverviewProps) {
+function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions, fx, notice, onPay, onEdit, extras }: OverviewProps) {
   const { t, tp } = useI18n();
   const { currency, money } = useWalletMoney();
   const totalCents = walletTotal(wallet);
@@ -263,6 +299,8 @@ function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions,
 
       </div>
 
+      {extras}
+
       <AdSlot placement="wallet" className="mt-8" />
     </div>
   );
@@ -285,7 +323,7 @@ function TxRow({ tx }: { tx: WalletTx }) {
     return (
       <ListRow
         icon={<IconCircle><ArrowUpRight className="h-5 w-5 rtl:-scale-x-100" /></IconCircle>}
-        title={itemName ? `${product?.emoji ?? CUSTOM_EMOJI} ${itemName}` : (tx.label ?? t('wallet.payment'))}
+        title={itemName ?? tx.label ?? t('wallet.payment')}
         subtitle={t('wallet.paymentDetail', {
           date: formatDate(tx.createdAt),
           paid: money((tx.paidCents ?? 0) / 100),

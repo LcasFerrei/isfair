@@ -8,7 +8,8 @@ import { Button } from '../components/ui/Button';
 import { MoneyField } from '../components/ui/MoneyField';
 import { Datum, PageTitle, SectionHeading } from '../components/ui/Section';
 import { VERDICT_ICONS, VERDICT_TONE } from '../components/ui/Stamp';
-import { CUSTOM_EMOJI, PRODUCTS, getProduct } from '../data/mockData';
+import { PRODUCTS, getProduct } from '../data/mockData';
+import { ProductIcon } from '../components/ProductIcon';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import { cacheEstimate, cityContext, getCachedEstimate, requestEstimate } from '../lib/estimate';
@@ -16,6 +17,7 @@ import { formatMoney, formatForeign, isSameCurrency, parseMoney, toInputValue } 
 import { identifyPhoto, type IdentifyFailure } from '../lib/identify';
 import { examplePrice, getPriceRange, getVerdict } from '../lib/pricing';
 import type { City, DetectedItem, FxContext, PriceEstimate, PriceRange, Product, ProductCategory, VerdictLevel } from '../types';
+import { speak } from '../lib/speak';
 
 /** O que a tela de resultado precisa para registrar a consulta */
 export interface Verification {
@@ -311,7 +313,7 @@ export function ScannerScreen({
                       productId === p.id ? 'bg-action-soft' : 'bg-white hover:bg-ground',
                     )}
                   >
-                    <span className="text-2xl leading-none" aria-hidden>{p.emoji}</span>
+                    <ProductIcon productId={p.id} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{productShort(p)}</span>
                       <span className="block truncate text-xs text-ink-2">
@@ -469,15 +471,6 @@ interface FairPriceCardProps {
   onVerify: (verification: Verification) => void;
 }
 
-/** Voz do aparelho no idioma do app (grátis, sem servidor). */
-function speak(text: string, lang: string) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  window.speechSynthesis.speak(utterance);
-}
-
 /**
  * Preço justo estimado pela IA para o item na cidade + veredito ao vivo do valor pedido.
  * Se a IA falhar e o item for do catálogo, usa a faixa de referência do app (com aviso).
@@ -535,7 +528,7 @@ function FairPriceCard({
         <div className="flex items-center gap-3">
           <ItemThumb
             image={detected?.image}
-            emoji={product?.emoji ?? CUSTOM_EMOJI}
+            productId={product?.id}
             className={detected?.image ? 'h-16 w-16' : undefined}
           />
           <div className="min-w-0 flex-1">

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowLeft, Check, Lightbulb, MapPin, MessageCircle, Minus, Plus, Sparkles, Store, type IconType } from '../components/icons';
+import { ArrowLeft, Check, Lightbulb, MapPin, MessageCircle, Minus, Plus, Sparkles, Store, Volume2, type IconType } from '../components/icons';
 import { AdSlot } from '../components/AdSlot';
 import { Button } from '../components/ui/Button';
 import { Datum, IconCircle, ListRow } from '../components/ui/Section';
@@ -8,12 +8,13 @@ import { CityBadge } from '../components/CityBadge';
 import { GoogleLink, ItemThumb, PhotoCredit } from '../components/DetectedItem';
 import { PriceRangeBar } from '../components/PriceRangeBar';
 import { cityOf } from '../data/cities';
-import { CUSTOM_EMOJI, findProduct } from '../data/mockData';
+import { findProduct } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { cityCode } from '../lib/cityCode';
 import { formatDate, formatMoney, formatForeign, isSameCurrency } from '../lib/format';
 import { negotiationPhrase } from '../lib/negotiate';
+import { canSpeak, speak } from '../lib/speak';
 import { COMMUNITY_SHARED } from '../config';
 import { Flag, type FlagCode } from '../components/ui/Flag';
 import { Switch } from '../components/ui/Switch';
@@ -86,7 +87,7 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
             </div>
             <div className="px-4 pt-4 lg:px-6">
               <div className="flex items-center gap-3">
-                <ItemThumb image={c.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} />
+                <ItemThumb image={c.item?.image} productId={product?.id} />
                 <div className="min-w-0 flex-1">
                   <h2 className="text-lg font-bold leading-tight">{name}</h2>
                   {c.ai?.unit && <p className="text-sm text-ink-2">{c.ai.unit}</p>}
@@ -139,6 +140,18 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
               // A frase fica no idioma da cidade: é o que o turista vai dizer ao vendedor
               title={<span lang={phrase.lang}>{phrase.text}</span>}
               subtitle={city.countryCode === 'BR' ? t('result.negotiateHint', { n: askFor }) : t('result.negotiateHintLocal')}
+              trailing={
+                canSpeak() && (
+                  // Fala no idioma da cidade: o turista pode tocar perto do vendedor ou repetir depois
+                  <button
+                    type="button"
+                    onClick={() => speak(phrase.text.replace(/[“”]/g, ''), phrase.lang)}
+                    className="-me-2 inline-flex min-h-[2.75rem] shrink-0 items-center gap-1.5 self-center rounded-lg px-2 text-sm font-semibold text-action hover:bg-ground"
+                  >
+                    <Volume2 className="h-4 w-4 rtl:-scale-x-100" /> {t('scanner.listen')}
+                  </button>
+                )
+              }
             />
           )}
           <ListRow

@@ -11,7 +11,17 @@ export interface PlacePhoto {
   author: string;
   source: string;
   license: 'BY-SA 3.0' | 'BY-SA 4.0' | 'CC0';
+  /** Destino da viagem ao tocar em "Planejar viagem" (lib/placeTrip.ts) */
+  trip: PlaceTrip;
 }
+
+/**
+ * Cidade usada como destino. Parque, monumento ou região vira a cidade de entrada
+ * (Machu Picchu → Cusco), para o roteiro, o hotel e o carro funcionarem.
+ */
+export type PlaceTrip =
+  | { curated: string }
+  | { coords: [number, number]; region: string; timezone: string; gateway?: Record<Lang, string> };
 
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 
@@ -37,6 +47,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Giles Laurent',
     source: `${COMMONS}1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg`,
     license: 'BY-SA 4.0',
+    trip: { coords: [36.4167, 25.4317], region: 'South Aegean', timezone: 'Europe/Athens' },
   },
   {
     id: 'new-york',
@@ -46,6 +57,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'King of Hearts',
     source: `${COMMONS}Lower_Manhattan_from_Jersey_City_November_2014_panorama_2.jpg`,
     license: 'BY-SA 3.0',
+    trip: { coords: [40.7128, -74.006], region: 'New York', timezone: 'America/New_York' },
   },
   {
     id: 'rio',
@@ -55,6 +67,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Matthias Bethke',
     source: `${COMMONS}20170825_Blick_auf_den_Corcovado_und_den_P%C3%A3o_de_A%C3%A7%C3%BAcar.jpg`,
     license: 'BY-SA 4.0',
+    trip: { curated: 'rio' },
   },
   {
     id: 'paris',
@@ -64,6 +77,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'DXR',
     source: `${COMMONS}Notre-Dame_de_Paris_and_%C3%8Ele_de_la_Cit%C3%A9_at_dusk_140516_1.jpg`,
     license: 'BY-SA 3.0',
+    trip: { coords: [48.8566, 2.3522], region: 'Île-de-France', timezone: 'Europe/Paris' },
   },
   {
     id: 'kyoto',
@@ -73,6 +87,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Basile Morin',
     source: `${COMMONS}Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg`,
     license: 'BY-SA 4.0',
+    trip: { coords: [35.0116, 135.7681], region: 'Kyoto', timezone: 'Asia/Tokyo' },
   },
   {
     id: 'miami',
@@ -82,6 +97,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Wilfredo Rodríguez',
     source: `${COMMONS}Miami_skyline_across_Biscayne_Bay_02.jpg`,
     license: 'CC0',
+    trip: { coords: [25.7617, -80.1918], region: 'Florida', timezone: 'America/New_York' },
   },
   {
     id: 'torres-del-paine',
@@ -91,6 +107,12 @@ export const PLACES: PlacePhoto[] = [
     author: 'Diego Delso',
     source: `${COMMONS}Cuernos_del_Paine,_Parque_Nacional_Torres_del_Paine,_Chile6.jpg`,
     license: 'BY-SA 3.0',
+    trip: {
+      coords: [-51.7236, -72.4875],
+      region: 'Magallanes',
+      timezone: 'America/Punta_Arenas',
+      gateway: names('Puerto Natales', 'بويرتو ناتاليس', '纳塔莱斯港', 'プエルト・ナタレス'),
+    },
   },
   {
     id: 'rome',
@@ -100,6 +122,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Wilfredo Rodríguez',
     source: `${COMMONS}Colosseum_of_Rome,_Italy.jpg`,
     license: 'CC0',
+    trip: { coords: [41.9028, 12.4964], region: 'Lazio', timezone: 'Europe/Rome' },
   },
   {
     id: 'great-wall',
@@ -114,6 +137,12 @@ export const PLACES: PlacePhoto[] = [
     author: 'Jakub Hałun',
     source: `${COMMONS}20090529_Great_Wall_8125.jpg`,
     license: 'BY-SA 3.0',
+    trip: {
+      coords: [39.9042, 116.4074],
+      region: 'Beijing',
+      timezone: 'Asia/Shanghai',
+      gateway: names('Beijing', 'بكين', '北京', '北京', { 'pt-BR': 'Pequim', es: 'Pekín', fr: 'Pékin', it: 'Pechino' }),
+    },
   },
   {
     id: 'orlando',
@@ -123,6 +152,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Benoît Prieur',
     source: `${COMMONS}View_of_Lake_Eola_(Orlando)_May_2023.JPG`,
     license: 'CC0',
+    trip: { coords: [28.5383, -81.3792], region: 'Florida', timezone: 'America/New_York' },
   },
   {
     id: 'taj-mahal',
@@ -132,6 +162,12 @@ export const PLACES: PlacePhoto[] = [
     author: 'Antrix3',
     source: `${COMMONS}Aks_The_Reflection_Taj_Mahal.jpg`,
     license: 'BY-SA 4.0',
+    trip: {
+      coords: [27.1767, 78.0081],
+      region: 'Uttar Pradesh',
+      timezone: 'Asia/Kolkata',
+      gateway: names('Agra', 'أغرا', '阿格拉', 'アーグラ'),
+    },
   },
   {
     id: 'london',
@@ -141,6 +177,7 @@ export const PLACES: PlacePhoto[] = [
     author: 'Bjørn Erik Pedersen',
     source: `${COMMONS}Big_Ben_at_sunrise,_2016.jpg`,
     license: 'BY-SA 4.0',
+    trip: { coords: [51.5074, -0.1278], region: 'England', timezone: 'Europe/London' },
   },
   {
     id: 'iguazu',
@@ -156,6 +193,12 @@ export const PLACES: PlacePhoto[] = [
     author: 'Bernard Gagnon',
     source: `${COMMONS}Iguaz%C3%BA_Falls_03.jpg`,
     license: 'BY-SA 4.0',
+    trip: {
+      coords: [-25.5991, -54.5736],
+      region: 'Misiones',
+      timezone: 'America/Argentina/Cordoba',
+      gateway: names('Puerto Iguazú', 'بويرتو إيغوازو', '伊瓜苏港', 'プエルト・イグアス'),
+    },
   },
   {
     id: 'cappadocia',
@@ -165,6 +208,12 @@ export const PLACES: PlacePhoto[] = [
     author: 'Benh LIEU SONG',
     source: `${COMMONS}Cappadocia_Aerial_View_Landscape.jpg`,
     license: 'BY-SA 4.0',
+    trip: {
+      coords: [38.6431, 34.8289],
+      region: 'Nevşehir',
+      timezone: 'Europe/Istanbul',
+      gateway: names('Göreme', 'غوريمي', '格雷梅', 'ギョレメ'),
+    },
   },
   {
     id: 'machu-picchu',
@@ -174,5 +223,11 @@ export const PLACES: PlacePhoto[] = [
     author: 'Martin St-Amant',
     source: `${COMMONS}99_-_Machu_Picchu_-_Juin_2009.edit3.jpg`,
     license: 'BY-SA 3.0',
+    trip: {
+      coords: [-13.532, -71.9675],
+      region: 'Cusco',
+      timezone: 'America/Lima',
+      gateway: names('Cusco', 'كوسكو', '库斯科', 'クスコ', { fr: 'Cuzco' }),
+    },
   },
 ];

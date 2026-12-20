@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PLACES } from '../data/places';
+import { PLACES, type PlacePhoto } from '../data/places';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
-import { ChevronLeft, ChevronRight, Pause, Play } from './icons';
+import { ChevronLeft, ChevronRight, Luggage, Pause, Play } from './icons';
 import { PhotoCredit } from './PhotoCredit';
 import { PhotoViewer } from './PhotoViewer';
 
@@ -13,7 +13,14 @@ const CONTROL = 'grid h-11 w-11 shrink-0 place-items-center rounded-lg transitio
  * Topo da página inicial: fotos de destinos com o título (children) numa placa azul encaixada embaixo.
  * As fotos passam sozinhas, param com o mouse ou o foco em cima e têm botão de pausa.
  */
-export function PlacesCarousel({ className, children }: { className?: string; children: ReactNode }) {
+interface PlacesCarouselProps {
+  className?: string;
+  children: ReactNode;
+  /** "Planejar viagem para…": leva o lugar da foto ao destino da viagem */
+  onPlan: (place: PlacePhoto) => void;
+}
+
+export function PlacesCarousel({ className, children, onPlan }: PlacesCarouselProps) {
   const { t, lang, info } = useI18n();
   // A anterior continua no zoom enquanto some; sem isso ela daria um pulo
   const [{ index, previous }, setPhoto] = useState({ index: 0, previous: -1 });
@@ -93,6 +100,8 @@ export function PlacesCarousel({ className, children }: { className?: string; ch
           onClick={() => setViewing(true)}
           className="absolute inset-0 w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white"
         />
+        {/* Por cima da foto, no canto: tocar na foto continua ampliando */}
+        <PlanButton key={place.id} label={t('home.planTo', { place: place.names[lang] })} onClick={() => onPlan(place)} className="absolute bottom-3 end-3 motion-safe:animate-rise lg:bottom-auto lg:top-5 lg:end-6" />
       </div>
 
       {/* O tempo da foto: a barra enche e, no fim, chama a próxima. Pausar a barra pausa tudo. */}
@@ -147,11 +156,48 @@ export function PlacesCarousel({ className, children }: { className?: string; ch
               <PhotoCredit place={place} />
             </>
           }
+          action={
+            <PlanButton
+              compact
+              label={t('home.planTo', { place: place.names[lang] })}
+              onClick={() => {
+                setViewing(false);
+                onPlan(place);
+              }}
+              className="me-2 shrink-0"
+            />
+          }
           counter={`${index + 1}/${COUNT}`}
           onMove={move}
           onClose={() => setViewing(false)}
         />
       )}
     </section>
+  );
+}
+
+interface PlanButtonProps {
+  label: string;
+  onClick: () => void;
+  /** Na barra da foto ampliada o celular não tem espaço: fica só a mala (o texto segue para leitores de tela) */
+  compact?: boolean;
+  className?: string;
+}
+
+function PlanButton({ label, onClick, compact = false, className }: PlanButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={compact ? label : undefined}
+      className={cn(
+        'flex h-11 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-navy transition-colors hover:bg-muted',
+        compact && 'max-w-none max-sm:w-11 max-sm:justify-center max-sm:px-0',
+        className,
+      )}
+    >
+      <Luggage className="h-5 w-5 shrink-0" />
+      <span className={cn('truncate', compact && 'max-sm:sr-only')}>{label}</span>
+    </button>
   );
 }

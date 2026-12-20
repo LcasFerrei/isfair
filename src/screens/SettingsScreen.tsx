@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
+  ChevronDown,
   ChevronRight,
   Coins,
   History as HistoryIcon,
@@ -11,6 +12,7 @@ import {
   Wallet as WalletIcon,
 } from '../components/icons';
 import { CityBadge } from '../components/CityBadge';
+import { CurrencyList, LanguageList } from '../components/Choices';
 import { ConfirmSheet } from '../components/ui/ConfirmSheet';
 import { IconCircle, ListRow, PageTitle } from '../components/ui/Section';
 import { Flag } from '../components/ui/Flag';
@@ -29,6 +31,9 @@ interface SettingsScreenProps {
   autoLocate: boolean;
   onAutoLocateChange: (value: boolean) => void;
   onOpenPicker: (kind: PickerKind) => void;
+  onCurrencyChange: (code: CurrencyCode) => void;
+  rates: Record<string, number>;
+  ratesUpdatedAt: number | null;
   historyCount: number;
   walletCents: number;
   walletCurrency: WalletCurrency;
@@ -43,6 +48,9 @@ export function SettingsScreen({
   autoLocate,
   onAutoLocateChange,
   onOpenPicker,
+  onCurrencyChange,
+  rates,
+  ratesUpdatedAt,
   historyCount,
   walletCents,
   walletCurrency,
@@ -52,6 +60,12 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const { t, tp, info, currencyName } = useI18n();
   const [confirm, setConfirm] = useState<'history' | 'wallet' | null>(null);
+  // Idioma e moeda abrem a lista dentro da própria linha, sem janela por cima
+  const [expanded, setExpanded] = useState<'language' | 'currency' | null>(null);
+  const toggle = (kind: 'language' | 'currency') => setExpanded((current) => (current === kind ? null : kind));
+  const arrow = (kind: 'language' | 'currency') => (
+    <ChevronDown className={`h-5 w-5 shrink-0 self-center text-ink-3 transition-transform ${expanded === kind ? 'rotate-180' : ''}`} />
+  );
   const currencyInfo = CURRENCIES.find((c) => c.code === currency);
   const chevron = <ChevronRight className="h-5 w-5 shrink-0 self-center text-ink-3 rtl:-scale-x-100" />;
 
@@ -78,9 +92,14 @@ export function SettingsScreen({
                 <bdi dir={info.dir}>{info.name}</bdi>
               </span>
             }
-            trailing={chevron}
-            onClick={() => onOpenPicker('language')}
+            trailing={arrow('language')}
+            onClick={() => toggle('language')}
           />
+          {expanded === 'language' && (
+            <div className="-mx-4 animate-fade-in bg-ground">
+              <LanguageList onPicked={() => setExpanded(null)} />
+            </div>
+          )}
           <ListRow
             icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
             title={t('settings.city')}
@@ -102,9 +121,23 @@ export function SettingsScreen({
                 {currencyName(currency)} ({currency})
               </span>
             }
-            trailing={chevron}
-            onClick={() => onOpenPicker('currency')}
+            trailing={arrow('currency')}
+            onClick={() => toggle('currency')}
           />
+          {expanded === 'currency' && (
+            <div className="-mx-4 animate-fade-in bg-ground">
+              <CurrencyList
+                value={currency}
+                onPick={(code) => {
+                  onCurrencyChange(code);
+                  setExpanded(null);
+                }}
+                localCurrency={city.currency}
+                rates={rates}
+                ratesUpdatedAt={ratesUpdatedAt}
+              />
+            </div>
+          )}
           <ListRow
             icon={<IconCircle><LocateFixed className="h-5 w-5" /></IconCircle>}
             title={t('settings.autoLocate')}

@@ -11,12 +11,14 @@ interface PhotoViewerProps {
   /** Nome do lugar e crédito */
   caption: ReactNode;
   counter: string;
+  /** Botão extra na barra, antes das setas (ex.: planejar viagem para o lugar) */
+  action?: ReactNode;
   onMove: (step: 1 | -1) => void;
   onClose: () => void;
 }
 
 /** Foto em tela cheia. Um toque aproxima no ponto tocado (arraste para andar por ela); outro volta. Esc fecha. */
-export function PhotoViewer({ src, alt, caption, counter, onMove, onClose }: PhotoViewerProps) {
+export function PhotoViewer({ src, alt, caption, counter, action, onMove, onClose }: PhotoViewerProps) {
   const { t, info } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -103,6 +105,7 @@ export function PhotoViewer({ src, alt, caption, counter, onMove, onClose }: Pho
 
         <div className="flex h-[4.5rem] shrink-0 items-center gap-1 border-t border-white/15 px-4 sm:px-6">
           <div className="me-auto min-w-0">{caption}</div>
+          {action}
           <button type="button" aria-label={t('common.previous')} onClick={() => move(-1)} className={CONTROL}>
             <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" />
           </button>

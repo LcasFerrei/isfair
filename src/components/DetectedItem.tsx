@@ -3,14 +3,15 @@ import { ExternalLink } from './icons';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import type { ItemImage } from '../types';
+import { ProductIcon } from './ProductIcon';
 
 export const googleSearchUrl = (query: string) => `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 
-/** Foto do item encontrada na internet; se não houver (ou não carregar), mostra o emoji. */
-export function ItemThumb({ image, emoji, className }: { image: ItemImage | null | undefined; emoji: string; className?: string }) {
+/** Foto do item encontrada na internet; se não houver (ou não carregar), mostra o ícone do produto. */
+export function ItemThumb({ image, productId, className }: { image: ItemImage | null | undefined; productId?: string | null; className?: string }) {
   const [failed, setFailed] = useState(false);
   return (
-    <span className={cn('grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg text-[28px] leading-none', className)}>
+    <span className={cn('grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg ', className)}>
       {image && !failed ? (
         <img
           src={image.url}
@@ -21,7 +22,7 @@ export function ItemThumb({ image, emoji, className }: { image: ItemImage | null
           className="h-full w-full bg-white object-contain"
         />
       ) : (
-        emoji
+        <ProductIcon productId={productId} className="h-7 w-7" />
       )}
     </span>
   );

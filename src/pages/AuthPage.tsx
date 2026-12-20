@@ -1,10 +1,9 @@
 import { useId, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ArrowLeft, Eye, EyeOff, Info, Loader2, Lock, Mail, MailCheck, User, type IconType } from '../components/icons';
 import { AuthError, useAuth, type AuthErrorCode } from '../auth/AuthContext';
-import { LanguageSheet } from '../components/LanguageSheet';
+import { LanguageMenu } from '../components/Choices';
 import { Logo } from '../components/Logo';
 import { PhotoCredit } from '../components/PhotoCredit';
-import { Flag } from '../components/ui/Flag';
 import { PLACES } from '../data/places';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
@@ -44,9 +43,6 @@ function passwordScore(password: string) {
 }
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
-  const { t, info } = useI18n();
-  const [langOpen, setLangOpen] = useState(false);
-
   return (
     <div className="min-h-dvh bg-white md:grid md:grid-cols-[1fr_1.1fr]">
       <SidePanel />
@@ -57,15 +53,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           <Link to="landing" aria-label="IsFair" className="md:hidden">
             <Logo />
           </Link>
-          <button
-            type="button"
-            onClick={() => setLangOpen(true)}
-            className="flex h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold transition-colors hover:border-ink-3"
-            aria-label={t('language.title')}
-          >
-            <Flag code={info.flag} className="h-3.5" />
-            <span className="uppercase">{info.api}</span>
-          </button>
+          <LanguageMenu tone="light" />
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-6 md:py-2">
@@ -75,8 +63,6 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           </div>
         </div>
       </div>
-
-      <LanguageSheet open={langOpen} onClose={() => setLangOpen(false)} />
     </div>
   );
 }
