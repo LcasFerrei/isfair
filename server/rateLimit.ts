@@ -5,20 +5,34 @@ import { adminClient, hashIp, type ServerEnv } from './supabaseAdmin.js';
  * Sem Supabase configurado ou se o banco falhar, deixa passar: o limite protege a cota, não pode derrubar o app.
  */
 
-export type LimitedRoute = 'identify' | 'estimate';
+export type LimitedRoute = 'identify' | 'estimate' | 'trip' | 'suggest';
 
 export interface RateLimitEnv extends ServerEnv {
   /** Teto de chamadas ao Gemini por dia, somando todo mundo (opcional). Ex.: 900 no plano grátis. */
   GEMINI_DAILY_LIMIT?: string;
 }
 
-/** Máximo por IP por hora. Uma foto chama identify; uma busca por texto chama estimate. */
-const PER_IP_PER_HOUR: Record<LimitedRoute, number> = { identify: 30, estimate: 60 };
+/** Máximo por IP por hora. Uma foto chama identify; uma busca por texto, estimate; um roteiro, trip (o mais caro); uma cidade do planejador, suggest. */
+const PER_IP_PER_HOUR: Record<LimitedRoute, number> = { identify: 30, estimate: 60, trip: 10, suggest: 40 };
+
+/** Com o banco pausado ou fora do ar, cada pedido esperaria uns 7 s antes de seguir sem limite */
+const DB_TIMEOUT_MS = 1_500;
 
 const tooMany = { status: 429, body: { code: 'rateLimit', error: 'Muitos pedidos. Tente de novo mais tarde.' } };
 
 /** Devolve a resposta 429 se passou do limite; null se pode seguir (e já conta este pedido). */
 export async function checkRateLimit(route: LimitedRoute, ip: string | undefined, env: RateLimitEnv) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      console.warn('[rateLimit] sem limite neste pedido: o banco demorou demais');
+      resolve(null);
+    }, DB_TIMEOUT_MS);
+  });
+  return Promise.race([countCall(route, ip, env), timeout]).finally(() => clearTimeout(timer));
+}
+
+async function countCall(route: LimitedRoute, ip: string | undefined, env: RateLimitEnv) {
   const db = adminClient(env);
   const ipHash = hashIp(ip, env);
   if (!db || !ipHash) return null;

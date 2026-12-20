@@ -21,6 +21,8 @@ export interface MenuItem {
 export interface MenuSection {
   title: string;
   items: MenuItem[];
+  /** No site estes itens já estão no topo da página */
+  mobileOnly?: boolean;
 }
 
 interface AppMenuProps {
@@ -58,14 +60,16 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
 
   return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t('header.openMenu')}>
-      <button type="button" aria-label={t('menu.closeMenu')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-ink/45" />
-      {/* Alinhado à coluna do app (480 px) em telas grandes; em árabe abre pela direita */}
+      <button type="button" aria-label={t('menu.closeMenu')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-ink/45 lg:bg-ink/10" />
+      {/* Alinhado à coluna do app (480 px); em árabe abre pela direita. No site, é um cartão abaixo do botão */}
       <nav
         className={cn(
           'absolute inset-y-0 flex w-[min(85vw,320px)] flex-col bg-white shadow-2xl',
+          'ltr:left-[max(0px,calc(50%-240px))] rtl:right-[max(0px,calc(50%-240px))]',
+          'lg:bottom-auto lg:top-[4.5rem] lg:max-h-[calc(100dvh-6rem)] lg:animate-fade-in lg:overflow-hidden lg:rounded-2xl',
+          'lg:ltr:left-auto lg:ltr:right-[max(1.5rem,calc(50%-38.5rem))] lg:rtl:left-[max(1.5rem,calc(50%-38.5rem))] lg:rtl:right-auto',
           dir === 'rtl' ? 'animate-drawer-in-rtl' : 'animate-drawer-in',
         )}
-        style={dir === 'rtl' ? { right: 'max(0px, calc(50% - 240px))' } : { left: 'max(0px, calc(50% - 240px))' }}
       >
         <div className="flex items-center justify-between px-5 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
           <Logo />
@@ -114,7 +118,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
           )}
 
           {sections.map((section) => (
-            <section key={section.title} className="mt-5">
+            <section key={section.title} className={cn('mt-5', section.mobileOnly && 'lg:hidden')}>
               <h3 className="px-5 pb-1 text-sm font-semibold text-ink-2">{section.title}</h3>
               <ul>
                 {section.items.map((item) => {

@@ -25,7 +25,7 @@ export function NotificationToast({ toast, onOpen, onClose }: NotificationToastP
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40 flex justify-center px-4 print:hidden"
       role="status"
       aria-live="polite"
     >

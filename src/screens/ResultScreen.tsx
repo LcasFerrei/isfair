@@ -94,112 +94,118 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
         <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
       </button>
 
-      <div className="mt-3">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-ink"
-          style={{ background: meta.color }}
-        >
-          <Icon className="h-4 w-4" strokeWidth={2.5} /> {t(`verdict.${c.verdict}`)}
-        </span>
-        <p dir="ltr" className="mt-4 text-start text-[44px] font-bold leading-none tracking-tight tabular-nums">
-          {money(c.price)}
-        </p>
-        <p className="mt-2 text-ink-2">
-          {!isSameCurrency(fx, currency) && <>≈ {formatForeign(c.price, fx, currency)} · </>}
-          {city.name}
-        </p>
-        <div className="mt-4 flex items-center gap-3">
-          <ItemThumb image={c.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">{name}</p>
-            {c.ai?.unit && <p className="text-sm text-ink-2">{c.ai.unit}</p>}
+      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
+        <div className="lg:mt-3 lg:rounded-2xl lg:border lg:border-line lg:p-6">
+          <div className="mt-3 lg:mt-0">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-ink"
+              style={{ background: meta.color }}
+            >
+              <Icon className="h-4 w-4" strokeWidth={2.5} /> {t(`verdict.${c.verdict}`)}
+            </span>
+            <p dir="ltr" className="mt-4 text-start text-[44px] font-bold leading-none tracking-tight tabular-nums">
+              {money(c.price)}
+            </p>
+            <p className="mt-2 text-ink-2">
+              {!isSameCurrency(fx, currency) && <>≈ {formatForeign(c.price, fx, currency)} · </>}
+              {city.name}
+            </p>
+            <div className="mt-4 flex items-center gap-3">
+              <ItemThumb image={c.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{name}</p>
+                {c.ai?.unit && <p className="text-sm text-ink-2">{c.ai.unit}</p>}
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <GoogleLink query={c.item?.name ?? (product && currency !== 'BRL' ? product.nameEn : product?.name) ?? name} />
+              {c.item?.image && <PhotoCredit image={c.item.image} />}
+            </div>
+            <p className="mt-4">{summary}</p>
+          </div>
+
+          <div className="mt-6">
+            <PriceRangeBar range={range} verdict={c.verdict} currency={currency} />
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <GoogleLink query={c.item?.name ?? (product && currency !== 'BRL' ? product.nameEn : product?.name) ?? name} />
-          {c.item?.image && <PhotoCredit image={c.item.image} />}
-        </div>
-        <p className="mt-4">{summary}</p>
-      </div>
 
-      <div className="mt-6">
-        <PriceRangeBar range={range} verdict={c.verdict} currency={currency} />
-      </div>
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Divider className="lg:hidden" />
 
-      <Divider />
-
-      <div className="divide-y divide-line">
-        <ListRow
-          icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
-          title={
-            c.ai
-              ? t('scanner.fairPriceIn', { city: city.name })
-              : city.curated
-                ? t('result.fairRangeIn', { area: cityArea(city) })
-                : t('result.fairRangeEstimated', { city: city.name })
-          }
-          subtitle={
-            <>
-              {money(range.fairMin)} – {money(range.fairMax)}
-              {!isSameCurrency(fx, currency) &&
-                ` (${formatForeign(range.fairMin, fx, currency)} – ${formatForeign(range.fairMax, fx, currency)})`}
-              <span className="mt-1.5 flex">
-                {c.ai ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2 py-0.5 text-xs font-semibold text-ink">
-                    <Sparkles className="h-3 w-3" /> {t('scanner.aiEstimate')}
+          <div className="divide-y divide-line">
+            <ListRow
+              icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
+              title={
+                c.ai
+                  ? t('scanner.fairPriceIn', { city: city.name })
+                  : city.curated
+                    ? t('result.fairRangeIn', { area: cityArea(city) })
+                    : t('result.fairRangeEstimated', { city: city.name })
+              }
+              subtitle={
+                <>
+                  {money(range.fairMin)} – {money(range.fairMax)}
+                  {!isSameCurrency(fx, currency) &&
+                    ` (${formatForeign(range.fairMin, fx, currency)} – ${formatForeign(range.fairMax, fx, currency)})`}
+                  <span className="mt-1.5 flex">
+                    {c.ai ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2 py-0.5 text-xs font-semibold text-ink">
+                        <Sparkles className="h-3 w-3" /> {t('scanner.aiEstimate')}
+                      </span>
+                    ) : (
+                      <CityBadge city={city} />
+                    )}
                   </span>
-                ) : (
-                  <CityBadge city={city} />
-                )}
-              </span>
-            </>
-          }
-        />
-        {stats !== null && (
-          <ListRow
-            icon={<IconCircle><Users className="h-5 w-5" /></IconCircle>}
-            title={t('result.community')}
-            subtitle={
-              stats === undefined
-                ? '…'
-                : stats.median !== null
-                  ? `${tp('result.communityStats', stats.reports, { avg: money(stats.median) })} · ${t('result.communityWindow')}`
-                  : stats.reports > 0
-                    ? tp('result.fewReports', stats.reports, { min: MIN_REPORTS })
-                    : t('result.noReports')
-            }
-          />
-        )}
-        {c.ai?.explanation && (
-          <ListRow
-            icon={<IconCircle><Sparkles className="h-5 w-5" /></IconCircle>}
-            title={t('result.whyThisPrice')}
-            subtitle={c.ai.explanation}
-          />
-        )}
-        {tip && <ListRow icon={<IconCircle><Lightbulb className="h-5 w-5" /></IconCircle>} title={t('result.localTip')} subtitle={tip} />}
-        <ListRow
-          icon={<IconCircle><Store className="h-5 w-5" /></IconCircle>}
-          title={t('result.inCity', { city: city.name })}
-          subtitle={cityTip(city)}
-        />
-        {c.verdict !== 'fair' && (
-          <ListRow
-            icon={<IconCircle><MessageCircle className="h-5 w-5" /></IconCircle>}
-            // A frase fica no idioma da cidade: é o que o turista vai dizer ao vendedor
-            title={<span lang={phrase.lang}>{phrase.text}</span>}
-            subtitle={city.countryCode === 'BR' ? t('result.negotiateHint', { n: askFor }) : t('result.negotiateHintLocal')}
-          />
-        )}
-      </div>
+                </>
+              }
+            />
+            {stats !== null && (
+              <ListRow
+                icon={<IconCircle><Users className="h-5 w-5" /></IconCircle>}
+                title={t('result.community')}
+                subtitle={
+                  stats === undefined
+                    ? '…'
+                    : stats.median !== null
+                      ? `${tp('result.communityStats', stats.reports, { avg: money(stats.median) })} · ${t('result.communityWindow')}`
+                      : stats.reports > 0
+                        ? tp('result.fewReports', stats.reports, { min: MIN_REPORTS })
+                        : t('result.noReports')
+                }
+              />
+            )}
+            {c.ai?.explanation && (
+              <ListRow
+                icon={<IconCircle><Sparkles className="h-5 w-5" /></IconCircle>}
+                title={t('result.whyThisPrice')}
+                subtitle={c.ai.explanation}
+              />
+            )}
+            {tip && <ListRow icon={<IconCircle><Lightbulb className="h-5 w-5" /></IconCircle>} title={t('result.localTip')} subtitle={tip} />}
+            <ListRow
+              icon={<IconCircle><Store className="h-5 w-5" /></IconCircle>}
+              title={t('result.inCity', { city: city.name })}
+              subtitle={cityTip(city)}
+            />
+            {c.verdict !== 'fair' && (
+              <ListRow
+                icon={<IconCircle><MessageCircle className="h-5 w-5" /></IconCircle>}
+                // A frase fica no idioma da cidade: é o que o turista vai dizer ao vendedor
+                title={<span lang={phrase.lang}>{phrase.text}</span>}
+                subtitle={city.countryCode === 'BR' ? t('result.negotiateHint', { n: askFor }) : t('result.negotiateHintLocal')}
+              />
+            )}
+          </div>
 
-      <Divider />
+          <Divider className="lg:hidden" />
+        </div>
 
-      <div className="space-y-2">
-        <Button size="lg" className="w-full" onClick={onPay}>
-          {t('result.payWithWallet')}
-        </Button>
-        <ReportPanel consultation={c} fx={fx} origin={origin} onReport={onReport} />
+        <div className="space-y-2 lg:mt-6">
+          <Button size="lg" className="w-full" onClick={onPay}>
+            {t('result.payWithWallet')}
+          </Button>
+          <ReportPanel consultation={c} fx={fx} origin={origin} onReport={onReport} />
+        </div>
       </div>
 
       {/* Longe dos botões: o Google pune anúncio que leva a clique acidental */}

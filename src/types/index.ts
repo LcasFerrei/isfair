@@ -1,4 +1,5 @@
 import type { FlagCode } from '../components/ui/Flag';
+import type { TRIP_BUDGETS, TRIP_INTERESTS, TRIP_KINDS, TRIP_PERIODS } from '../lib/tripConfig';
 
 export type ProductCategory = 'food' | 'drinks' | 'beach' | 'souvenirs';
 
@@ -8,7 +9,7 @@ export type CurrencyCode =
 /** Moedas locais com cédulas e moedas desenhadas (carteira e troco): hoje, todas as do app */
 export type WalletCurrency = CurrencyCode;
 export type VerdictLevel = 'fair' | 'tourist' | 'abusive';
-export type Tab = 'scanner' | 'result' | 'cash' | 'history' | 'settings' | 'notifications';
+export type Tab = 'scanner' | 'result' | 'trip' | 'cash' | 'history' | 'settings' | 'notifications';
 
 /**
  * Avisos gerados pelo próprio app (sem servidor). Guardamos o tipo e os dados, não o texto,
@@ -48,6 +49,8 @@ export interface City {
   area: string;
   /** Multiplicador aplicado sobre a faixa base (Rio de Janeiro = 1) */
   priceFactor: number;
+  /** Fuso IANA, ex.: "America/Santiago"; só vem da busca por nome */
+  timezone?: string;
   /** Centro da cidade [latitude, longitude] */
   coords: [number, number];
   tip: string;
@@ -193,6 +196,8 @@ export interface CityContext {
   country: string;
   /** Moeda local em que a IA deve estimar (ISO 4217) */
   currency: string;
+  /** Fuso IANA, para a agenda (não vai para a IA) */
+  timezone?: string;
 }
 
 /** Faixa de preço estimada pela IA para um item numa cidade */
@@ -264,3 +269,79 @@ export interface CashRequest {
   /** Nome exato do item, quando veio de uma foto ou não está no catálogo */
   itemName?: string;
 }
+
+export type TripInterest = (typeof TRIP_INTERESTS)[number];
+export type TripBudget = (typeof TRIP_BUDGETS)[number];
+export type TripPeriod = (typeof TRIP_PERIODS)[number];
+/** Passeio, refeição ou deslocamento */
+export type TripKind = (typeof TRIP_KINDS)[number];
+
+/** Passeio sugerido pela IA para uma cidade (/api/suggest) */
+export interface TripSuggestion {
+  emoji: string;
+  label: string;
+  /** Meses (1 a 12) em que dá para fazer; vazio = o ano todo */
+  months: number[];
+}
+
+/** Pedido a /api/trip */
+export interface TripRequest {
+  /** De onde a pessoa sai e para onde volta (opcional) */
+  origin?: CityContext;
+  /** Na ordem da visita; os valores saem na moeda da primeira */
+  destinations: CityContext[];
+  /** "AAAA-MM-DD" */
+  startDate: string;
+  endDate: string;
+  /** Multidestino: dia da chegada em cada destino (o primeiro é a ida). Sem isso, a IA divide os dias. */
+  arrivals?: string[];
+  adults: number;
+  /** Idade de cada criança (vazio = sem crianças) */
+  childAges: number[];
+  /** O que a pessoa escolheu entre as sugestões, no idioma dela */
+  interests: string[];
+  budget: TripBudget;
+  /** Restrições alimentares e outros pedidos, em texto livre */
+  notes: string;
+  language: string;
+}
+
+export interface TripActivity {
+  period: TripPeriod;
+  /** "HH:MM", só quando a pessoa define: a IA não inventa horários */
+  time?: string;
+  kind: TripKind;
+  title: string;
+  description: string;
+  /** Para o grupo todo, na moeda da viagem; 0 = grátis ou já contado em food/transport */
+  cost: number;
+}
+
+export interface TripDay {
+  city: string;
+  title: string;
+  activities: TripActivity[];
+  /** Comida e transporte do dia, para o grupo todo */
+  food: number;
+  transport: number;
+}
+
+/** Resposta de /api/trip */
+export interface TripPlan {
+  summary: string;
+  /** Clima na época e se os passeios pedidos são possíveis (ex.: neve) */
+  season: string;
+  currency: string;
+  days: TripDay[];
+  tips: string[];
+}
+
+/** Roteiro salvo no aparelho */
+export interface Trip {
+  id: string;
+  createdAt: number;
+  request: TripRequest;
+  plan: TripPlan;
+}
+
+export type TripErrorCode = 'unavailable' | 'badRequest' | 'rateLimit' | 'failed';

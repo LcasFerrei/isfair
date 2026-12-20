@@ -29,6 +29,10 @@ function numberFormat(id: string, options: Intl.NumberFormatOptions) {
 export const formatMoney = (value: number, currency: string = localCurrency) =>
   numberFormat(`cur:${currency}`, { style: 'currency', currency }).format(value);
 
+/** Sem centavos, para estimativas ("R$ 3.664"): centavos dariam uma precisão que não existe */
+export const formatMoneyRounded = (value: number, currency: string) =>
+  numberFormat(`cur0:${currency}`, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+
 /** Só o símbolo da moeda no idioma atual ("R$", "US$", "€", "$"…). */
 export function currencySymbol(currency: string = localCurrency) {
   return numberFormat(`cur:${currency}`, { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency;
@@ -96,6 +100,24 @@ export function formatDate(timestamp: number) {
     cache.set(key, new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }));
   }
   return (cache.get(key) as Intl.DateTimeFormat).format(timestamp);
+}
+
+/** "14:30" → "14:30" ou "2:30 PM", conforme o idioma */
+export function formatClock(time: string) {
+  const key = 'd:clock';
+  if (!cache.has(key)) {
+    cache.set(key, new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }));
+  }
+  return (cache.get(key) as Intl.DateTimeFormat).format(Date.parse(`1970-01-01T${time}:00Z`));
+}
+
+/** Dia de calendário sem hora ("sáb., 10 de jul."); recebe meia-noite UTC (ver lib/tripConfig) */
+export function formatDay(utcMidnight: number) {
+  const key = 'd:day';
+  if (!cache.has(key)) {
+    cache.set(key, new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }));
+  }
+  return (cache.get(key) as Intl.DateTimeFormat).format(utcMidnight);
 }
 
 /**

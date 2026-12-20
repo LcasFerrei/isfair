@@ -62,13 +62,13 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
         </Button>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 divide-x divide-line border-y border-line py-4 rtl:divide-x-reverse">
+      <div className="mt-5 grid grid-cols-3 divide-x divide-line border-y border-line py-4 rtl:divide-x-reverse lg:mt-8 lg:gap-4 lg:divide-x-0 lg:border-y-0 lg:py-0">
         <Stat label={t('history.checks')} value={String(history.length)} />
         <Stat label={t('history.fairShare')} value={`${fairShare}%`} />
         <Stat label={t('history.gringoTax')} value={formatMoney(gringoTax, taxCurrency)} />
       </div>
 
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-line lg:mt-6 lg:grid lg:grid-cols-2 lg:gap-4 lg:divide-y-0">
         {history.map((h) => {
           const product = findProduct(h.productId);
           const meta = VERDICT_META[h.verdict];
@@ -78,7 +78,7 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
               <button
                 type="button"
                 onClick={() => onOpen(h)}
-                className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-4 px-4 py-4 text-start active:bg-muted"
+                className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-4 px-4 py-4 text-start active:bg-muted lg:mx-0 lg:w-full lg:rounded-2xl lg:border lg:border-line lg:p-5 lg:transition-colors lg:hover:border-ink-3"
               >
                 <ItemThumb image={h.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} className="rounded-lg" />
                 <span className="min-w-0 flex-1">
@@ -112,9 +112,9 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-3 first:ps-0">
-      <p className="text-xl font-bold tabular-nums leading-tight">{value}</p>
-      <p className="mt-0.5 text-xs leading-tight text-ink-2">{label}</p>
+    <div className="px-3 first:ps-0 lg:rounded-2xl lg:bg-muted lg:p-6 lg:first:ps-6">
+      <p className="text-xl font-bold tabular-nums leading-tight lg:text-3xl">{value}</p>
+      <p className="mt-0.5 text-xs leading-tight text-ink-2 lg:mt-1 lg:text-sm">{label}</p>
     </div>
   );
 }

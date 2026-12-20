@@ -182,64 +182,67 @@ function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions,
         </p>
       )}
 
-      <section className="mt-5 rounded-2xl bg-ink p-5 text-white">
-        <p className="text-sm text-white/70">{t('wallet.cash')}</p>
-        <p dir="ltr" className="mt-1 text-start text-4xl font-bold tracking-tight tabular-nums">
-          {money(totalCents / 100)}
-        </p>
-        <p className="mt-1 text-sm text-white/70">
-          {!isSameCurrency(fx, currency) && <>≈ {formatForeign(totalCents / 100, fx, currency)} · </>}
-          {tp('wallet.notes', notes)} · {tp('wallet.coins', coins)}
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <Button className="bg-fair text-ink hover:bg-fair/90" onClick={onPay} disabled={empty}>
-            {t('wallet.pay')}
-          </Button>
-          <Button className="bg-white/10 text-white hover:bg-white/20" onClick={onEdit}>
-            {empty ? t('wallet.addMoney') : t('wallet.update')}
-          </Button>
-        </div>
-      </section>
-
-      {empty ? (
-        <div className="mt-6 rounded-xl border border-dashed border-line p-4">
-          <p className="font-semibold">{t('wallet.emptyTitle')}</p>
-          <p className="mt-1 text-sm text-ink-2">{t('wallet.emptyText')}</p>
-        </div>
-      ) : (
-        <section className="mt-8">
-          <SectionHeading title={t('wallet.pieces')} />
-          <div className="divide-y divide-line">
-            {walletPieces(wallet, currency).map(({ denom, count }) => (
-              <PieceRow
-                key={denom.value}
-                denom={denom}
-                trailing={
-                  <span className="text-end">
-                    <span className="block font-semibold tabular-nums">×{count}</span>
-                    <span className="block text-sm tabular-nums text-ink-2">
-                      {money((toCents(denom.value) * count) / 100)}
-                    </span>
-                  </span>
-                }
-              />
-            ))}
+      <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12">
+        <section className="mt-5 rounded-2xl bg-ink p-5 text-white lg:p-8">
+          <p className="text-sm text-white/70">{t('wallet.cash')}</p>
+          <p dir="ltr" className="mt-1 text-start text-4xl font-bold lg:text-5xl tracking-tight tabular-nums">
+            {money(totalCents / 100)}
+          </p>
+          <p className="mt-1 text-sm text-white/70">
+            {!isSameCurrency(fx, currency) && <>≈ {formatForeign(totalCents / 100, fx, currency)} · </>}
+            {tp('wallet.notes', notes)} · {tp('wallet.coins', coins)}
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-2">
+            <Button className="bg-fair text-ink hover:bg-fair/90" onClick={onPay} disabled={empty}>
+              {t('wallet.pay')}
+            </Button>
+            <Button className="bg-white/10 text-white hover:bg-white/20" onClick={onEdit}>
+              {empty ? t('wallet.addMoney') : t('wallet.update')}
+            </Button>
           </div>
         </section>
-      )}
 
-      <section className="mt-8">
-        <SectionHeading title={t('wallet.activity')} />
-        {transactions.length === 0 ? (
-          <p className="text-sm text-ink-2">{t('wallet.noActivity')}</p>
-        ) : (
-          <div className="divide-y divide-line">
-            {transactions.slice(0, 20).map((tx) => (
-              <TxRow key={tx.id} tx={tx} />
-            ))}
+        {empty ? (
+          <div className="mt-6 rounded-xl border border-dashed border-line p-4 lg:col-start-2 lg:row-start-1 lg:mt-5 lg:self-start lg:p-6">
+            <p className="font-semibold">{t('wallet.emptyTitle')}</p>
+            <p className="mt-1 text-sm text-ink-2">{t('wallet.emptyText')}</p>
           </div>
+        ) : (
+          <section className="mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-5">
+            <SectionHeading title={t('wallet.pieces')} />
+            <div className="divide-y divide-line">
+              {walletPieces(wallet, currency).map(({ denom, count }) => (
+                <PieceRow
+                  key={denom.value}
+                  denom={denom}
+                  trailing={
+                    <span className="text-end">
+                      <span className="block font-semibold tabular-nums">×{count}</span>
+                      <span className="block text-sm tabular-nums text-ink-2">
+                        {money((toCents(denom.value) * count) / 100)}
+                      </span>
+                    </span>
+                  }
+                />
+              ))}
+            </div>
+          </section>
         )}
-      </section>
+
+        <section className="mt-8 lg:col-start-1 lg:row-start-2">
+          <SectionHeading title={t('wallet.activity')} />
+          {transactions.length === 0 ? (
+            <p className="text-sm text-ink-2">{t('wallet.noActivity')}</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {transactions.slice(0, 20).map((tx) => (
+                <TxRow key={tx.id} tx={tx} />
+              ))}
+            </div>
+          )}
+        </section>
+
+      </div>
 
       <AdSlot placement="wallet" className="mt-8" />
     </div>
@@ -319,17 +322,19 @@ function EditWallet({ wallet, onCancel, onSave }: { wallet: Wallet; onCancel: ()
     <div>
       <BackButton onClick={onCancel} />
       <PageTitle title={t('wallet.editTitle')} subtitle={t('wallet.editSubtitle')} />
-      {renderGroup(t('wallet.banknotes'), MONEY[currency].notes)}
-      {renderGroup(t('wallet.coinsTitle'), MONEY[currency].coins)}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
+        {renderGroup(t('wallet.banknotes'), MONEY[currency].notes)}
+        {renderGroup(t('wallet.coinsTitle'), MONEY[currency].coins)}
+      </div>
 
-      <div className="sticky bottom-[64px] -mx-4 mt-6 border-t border-line bg-white px-4 pb-4 pt-3">
-        <div className="mb-3 flex items-baseline justify-between">
+      <div className="sticky bottom-[64px] -mx-4 mt-6 border-t border-line bg-white px-4 pb-4 pt-3 lg:bottom-0 lg:mx-0 lg:flex lg:items-center lg:justify-end lg:gap-8 lg:px-0">
+        <div className="mb-3 flex items-baseline justify-between lg:mb-0 lg:gap-3">
           <span className="text-ink-2">{t('wallet.total')}</span>
           <span dir="ltr" className="text-xl font-bold tabular-nums">
             {money(walletTotal(draft) / 100)}
           </span>
         </div>
-        <Button size="lg" className="w-full" onClick={() => onSave(draft)}>
+        <Button size="lg" className="w-full lg:w-72" onClick={() => onSave(draft)}>
           {t('wallet.save')}
         </Button>
       </div>
@@ -378,115 +383,119 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
       <BackButton onClick={onBack} />
       <PageTitle title={t('wallet.payTitle')} subtitle={label} />
 
-      <div className="mt-5">
-        <MoneyField
-          id="total"
-          currency={currency}
-          label={t('wallet.purchaseTotal')}
-          value={totalInput}
-          onChange={(v) => {
-            onTotalChange(v);
-            setManual(null);
-          }}
-          hint={`${totalCents > 0 && !isSameCurrency(fx, currency) ? `≈ ${formatForeign(total, fx, currency)} · ` : ''}${t('wallet.inWallet', { amount: money(balanceCents / 100) })}`}
-        />
-      </div>
-
-      {totalCents > 0 && balanceCents < totalCents && (
-        <div className="mt-6 rounded-xl bg-abusive/10 p-4">
-          <p className="font-semibold text-abusive-text">{t('wallet.insufficient')}</p>
-          <p className="mt-1 text-sm text-ink-2">
-            {t('wallet.missingCash', { amount: money((totalCents - balanceCents) / 100) })}
-          </p>
-          <Button size="sm" variant="secondary" className="mt-3 bg-white" onClick={onEditWallet}>
-            {t('wallet.updateWallet')}
-          </Button>
-        </div>
-      )}
-
-      {totalCents > 0 && pay && (
-        <>
-          <section className="mt-6 animate-fade-in overflow-hidden rounded-xl border border-line">
-            <div className="p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-semibold">{t('wallet.handOver')}</span>
-                <span dir="ltr" className="text-lg font-bold tabular-nums">
-                  {money(payCents / 100)}
-                </span>
-              </div>
-              <p className="text-sm text-ink-2">{manual ? t('wallet.yourChoice') : t('wallet.bestCombo')}</p>
-              <div className="mt-3 min-h-9">
-                <MoneyStack pieces={walletPieces(pay, currency)} />
-              </div>
-            </div>
-            <div className="border-t border-line bg-muted p-4">
-              {changeCents > 0 ? (
-                <>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-semibold">{t('wallet.changeDue')}</span>
-                    <span className="text-end">
-                      <span dir="ltr" className="block text-2xl font-bold tabular-nums text-fair-text">
-                        {money(changeCents / 100)}
-                      </span>
-                      {!isSameCurrency(fx, currency) && <span className="block text-sm text-ink-2">≈ {formatForeign(changeCents / 100, fx, currency)}</span>}
-                    </span>
-                  </div>
-                  <div className="mt-3">
-                    <MoneyStack pieces={change} />
-                  </div>
-                  <p className="mt-3 text-sm text-ink-2">{t('wallet.forExample', { pieces: describePieces(change) })}</p>
-                </>
-              ) : changeCents === 0 ? (
-                <p className="font-semibold text-fair-text">{t('wallet.exact')}</p>
-              ) : (
-                <p className="font-semibold text-abusive-text">
-                  {t('wallet.missingPieces', { amount: money(-changeCents / 100) })}
-                </p>
-              )}
-            </div>
-          </section>
-
-          <button
-            type="button"
-            onClick={() => setManual(manual ? null : { ...(suggested ?? {}) })}
-            className="mt-3 text-sm font-semibold underline underline-offset-2"
-          >
-            {manual ? t('wallet.backToSuggestion') : t('wallet.otherNotes')}
-          </button>
-
-          {manual && (
-            <section className="mt-2 animate-fade-in divide-y divide-line">
-              {walletPieces(wallet, currency).map(({ denom, count }) => (
-                <PieceRow
-                  key={denom.value}
-                  denom={denom}
-                  subtitle={t('wallet.youHave', { count })}
-                  trailing={
-                    <Stepper value={manual[denom.value] ?? 0} max={count} onChange={(n) => setManualCount(denom.value, n)} />
-                  }
-                />
-              ))}
-            </section>
-          )}
-
+      <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-12">
+        <div>
           <div className="mt-5">
-            <ListRow
-              icon={
-                <IconCircle className="bg-tourist">
-                  <ShieldAlert className="h-5 w-5" />
-                </IconCircle>
-              }
-              title={t('wallet.checkTitle')}
-              subtitle={t('wallet.checkText')}
+            <MoneyField
+              id="total"
+              currency={currency}
+              label={t('wallet.purchaseTotal')}
+              value={totalInput}
+              onChange={(v) => {
+                onTotalChange(v);
+                setManual(null);
+              }}
+              hint={`${totalCents > 0 && !isSameCurrency(fx, currency) ? `≈ ${formatForeign(total, fx, currency)} · ` : ''}${t('wallet.inWallet', { amount: money(balanceCents / 100) })}`}
             />
           </div>
 
-          <Button size="lg" className="mt-5 w-full" disabled={changeCents < 0} onClick={() => onConfirm(pay, totalCents)}>
-            {t('wallet.confirmPaid')}
-          </Button>
-          <p className="mt-2 text-center text-xs text-ink-2">{t('wallet.confirmHint')}</p>
-        </>
-      )}
+          {totalCents > 0 && balanceCents < totalCents && (
+            <div className="mt-6 rounded-xl bg-abusive/10 p-4">
+              <p className="font-semibold text-abusive-text">{t('wallet.insufficient')}</p>
+              <p className="mt-1 text-sm text-ink-2">
+                {t('wallet.missingCash', { amount: money((totalCents - balanceCents) / 100) })}
+              </p>
+              <Button size="sm" variant="secondary" className="mt-3 bg-white" onClick={onEditWallet}>
+                {t('wallet.updateWallet')}
+              </Button>
+            </div>
+          )}
+
+        </div>
+        {totalCents > 0 && pay && (
+          <div>
+            <section className="mt-6 lg:mt-5 animate-fade-in overflow-hidden rounded-xl border border-line">
+              <div className="p-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-semibold">{t('wallet.handOver')}</span>
+                  <span dir="ltr" className="text-lg font-bold tabular-nums">
+                    {money(payCents / 100)}
+                  </span>
+                </div>
+                <p className="text-sm text-ink-2">{manual ? t('wallet.yourChoice') : t('wallet.bestCombo')}</p>
+                <div className="mt-3 min-h-9">
+                  <MoneyStack pieces={walletPieces(pay, currency)} />
+                </div>
+              </div>
+              <div className="border-t border-line bg-muted p-4">
+                {changeCents > 0 ? (
+                  <>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-semibold">{t('wallet.changeDue')}</span>
+                      <span className="text-end">
+                        <span dir="ltr" className="block text-2xl font-bold tabular-nums text-fair-text">
+                          {money(changeCents / 100)}
+                        </span>
+                        {!isSameCurrency(fx, currency) && <span className="block text-sm text-ink-2">≈ {formatForeign(changeCents / 100, fx, currency)}</span>}
+                      </span>
+                    </div>
+                    <div className="mt-3">
+                      <MoneyStack pieces={change} />
+                    </div>
+                    <p className="mt-3 text-sm text-ink-2">{t('wallet.forExample', { pieces: describePieces(change) })}</p>
+                  </>
+                ) : changeCents === 0 ? (
+                  <p className="font-semibold text-fair-text">{t('wallet.exact')}</p>
+                ) : (
+                  <p className="font-semibold text-abusive-text">
+                    {t('wallet.missingPieces', { amount: money(-changeCents / 100) })}
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <button
+              type="button"
+              onClick={() => setManual(manual ? null : { ...(suggested ?? {}) })}
+              className="mt-3 text-sm font-semibold underline underline-offset-2"
+            >
+              {manual ? t('wallet.backToSuggestion') : t('wallet.otherNotes')}
+            </button>
+
+            {manual && (
+              <section className="mt-2 animate-fade-in divide-y divide-line">
+                {walletPieces(wallet, currency).map(({ denom, count }) => (
+                  <PieceRow
+                    key={denom.value}
+                    denom={denom}
+                    subtitle={t('wallet.youHave', { count })}
+                    trailing={
+                      <Stepper value={manual[denom.value] ?? 0} max={count} onChange={(n) => setManualCount(denom.value, n)} />
+                    }
+                  />
+                ))}
+              </section>
+            )}
+
+            <div className="mt-5">
+              <ListRow
+                icon={
+                  <IconCircle className="bg-tourist">
+                    <ShieldAlert className="h-5 w-5" />
+                  </IconCircle>
+                }
+                title={t('wallet.checkTitle')}
+                subtitle={t('wallet.checkText')}
+              />
+            </div>
+
+            <Button size="lg" className="mt-5 w-full" disabled={changeCents < 0} onClick={() => onConfirm(pay, totalCents)}>
+              {t('wallet.confirmPaid')}
+            </Button>
+            <p className="mt-2 text-center text-xs text-ink-2">{t('wallet.confirmHint')}</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

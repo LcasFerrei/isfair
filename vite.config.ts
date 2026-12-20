@@ -6,6 +6,8 @@ import { estimatePrice } from './server/estimate';
 import { communityStats, submitReport } from './server/reports';
 import { checkRateLimit } from './server/rateLimit';
 import { clientIp } from './server/supabaseAdmin';
+import { suggestActivities } from './server/suggest';
+import { planTrip } from './server/trip';
 import { DEFAULT_GEMINI_MODEL, FALLBACK_GEMINI_MODEL, REQUEST_TIMEOUT_MS, identifyProduct } from './server/identify';
 
 type Handler = (body: unknown, req: IncomingMessage) => Promise<{ status: number; body: unknown }>;
@@ -83,6 +85,20 @@ function apiDevServer(env: Record<string, string>): Plugin {
           async (body, req) =>
             (await checkRateLimit('estimate', ipOf(req), env)) ??
             estimatePrice(body, env.GEMINI_API_KEY, [model, FALLBACK_GEMINI_MODEL], REQUEST_TIMEOUT_MS),
+        ),
+      );
+      server.middlewares.use(
+        '/api/trip',
+        jsonRoute(
+          async (body, req) =>
+            (await checkRateLimit('trip', ipOf(req), env)) ?? planTrip(body, env.GEMINI_API_KEY, [model, FALLBACK_GEMINI_MODEL]),
+        ),
+      );
+      server.middlewares.use(
+        '/api/suggest',
+        jsonRoute(
+          async (body, req) =>
+            (await checkRateLimit('suggest', ipOf(req), env)) ?? suggestActivities(body, env.GEMINI_API_KEY, [model, FALLBACK_GEMINI_MODEL]),
         ),
       );
       server.middlewares.use('/api/report', jsonRoute((body, req) => submitReport(body, ipOf(req), env)));

@@ -67,77 +67,81 @@ export function SettingsScreen({
       </button>
       <PageTitle title={t('settings.title')} />
 
-      <Group title={t('settings.preferences')}>
-        <ListRow
-          icon={<IconCircle><Languages className="h-5 w-5" /></IconCircle>}
-          title={t('settings.language')}
-          subtitle={
-            <span className="flex items-center gap-2">
-              <Flag code={info.flag} />
-              <bdi dir={info.dir}>{info.name}</bdi>
-            </span>
-          }
-          trailing={chevron}
-          onClick={() => onOpenPicker('language')}
-        />
-        <ListRow
-          icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
-          title={t('settings.city')}
-          subtitle={
-            <span className="flex items-center gap-2">
-              <span className="truncate">{city.name}</span>
-              <CityBadge city={city} />
-            </span>
-          }
-          trailing={chevron}
-          onClick={() => onOpenPicker('city')}
-        />
-        <ListRow
-          icon={<IconCircle><Coins className="h-5 w-5" /></IconCircle>}
-          title={t('settings.currency')}
-          subtitle={
-            <span className="flex items-center gap-2">
-              {currencyInfo && <Flag code={currencyInfo.flag} />}
-              {currencyName(currency)} ({currency})
-            </span>
-          }
-          trailing={chevron}
-          onClick={() => onOpenPicker('currency')}
-        />
-        <ListRow
-          icon={<IconCircle><LocateFixed className="h-5 w-5" /></IconCircle>}
-          title={t('settings.autoLocate')}
-          subtitle={t('settings.autoLocateHint')}
-          trailing={<Switch checked={autoLocate} onChange={onAutoLocateChange} label={t('settings.autoLocate')} />}
-        />
-      </Group>
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-16">
+        <Group title={t('settings.preferences')}>
+          <ListRow
+            icon={<IconCircle><Languages className="h-5 w-5" /></IconCircle>}
+            title={t('settings.language')}
+            subtitle={
+              <span className="flex items-center gap-2">
+                <Flag code={info.flag} />
+                <bdi dir={info.dir}>{info.name}</bdi>
+              </span>
+            }
+            trailing={chevron}
+            onClick={() => onOpenPicker('language')}
+          />
+          <ListRow
+            icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
+            title={t('settings.city')}
+            subtitle={
+              <span className="flex items-center gap-2">
+                <span className="truncate">{city.name}</span>
+                <CityBadge city={city} />
+              </span>
+            }
+            trailing={chevron}
+            onClick={() => onOpenPicker('city')}
+          />
+          <ListRow
+            icon={<IconCircle><Coins className="h-5 w-5" /></IconCircle>}
+            title={t('settings.currency')}
+            subtitle={
+              <span className="flex items-center gap-2">
+                {currencyInfo && <Flag code={currencyInfo.flag} />}
+                {currencyName(currency)} ({currency})
+              </span>
+            }
+            trailing={chevron}
+            onClick={() => onOpenPicker('currency')}
+          />
+          <ListRow
+            icon={<IconCircle><LocateFixed className="h-5 w-5" /></IconCircle>}
+            title={t('settings.autoLocate')}
+            subtitle={t('settings.autoLocateHint')}
+            trailing={<Switch checked={autoLocate} onChange={onAutoLocateChange} label={t('settings.autoLocate')} />}
+          />
+        </Group>
 
-      <Group title={t('settings.data')}>
-        <ListRow
-          icon={<IconCircle><HistoryIcon className="h-5 w-5" /></IconCircle>}
-          title={t('settings.clearHistory')}
-          subtitle={tp('settings.savedChecks', historyCount)}
-          trailing={chevron}
-          onClick={historyCount > 0 ? () => setConfirm('history') : undefined}
-        />
-        <ListRow
-          icon={<IconCircle><WalletIcon className="h-5 w-5" /></IconCircle>}
-          title={t('settings.resetWallet')}
-          subtitle={t('settings.balance', { amount: formatMoney(walletCents / 100, walletCurrency) })}
-          trailing={chevron}
-          onClick={walletCents > 0 ? () => setConfirm('wallet') : undefined}
-        />
-        <p className="mt-1 text-xs text-ink-2">{t('settings.localOnly')}</p>
-      </Group>
+        <div>
+          <Group title={t('settings.data')}>
+            <ListRow
+              icon={<IconCircle><HistoryIcon className="h-5 w-5" /></IconCircle>}
+              title={t('settings.clearHistory')}
+              subtitle={tp('settings.savedChecks', historyCount)}
+              trailing={chevron}
+              onClick={historyCount > 0 ? () => setConfirm('history') : undefined}
+            />
+            <ListRow
+              icon={<IconCircle><WalletIcon className="h-5 w-5" /></IconCircle>}
+              title={t('settings.resetWallet')}
+              subtitle={t('settings.balance', { amount: formatMoney(walletCents / 100, walletCurrency) })}
+              trailing={chevron}
+              onClick={walletCents > 0 ? () => setConfirm('wallet') : undefined}
+            />
+            <p className="mt-1 text-xs text-ink-2">{t('settings.localOnly')}</p>
+          </Group>
 
-      <Group title={t('settings.about')}>
-        <ListRow
-          icon={<IconCircle><Info className="h-5 w-5" /></IconCircle>}
-          title={t('settings.version')}
-          subtitle={t('settings.disclaimer')}
-          trailing={<span className="self-center text-sm text-ink-2">{APP_VERSION}</span>}
-        />
-      </Group>
+          <Group title={t('settings.about')}>
+            <ListRow
+              icon={<IconCircle><Info className="h-5 w-5" /></IconCircle>}
+              title={t('settings.version')}
+              subtitle={t('settings.disclaimer')}
+              trailing={<span className="self-center text-sm text-ink-2">{APP_VERSION}</span>}
+            />
+          </Group>
+        </div>
+      </div>
 
       <ConfirmSheet
         open={confirm === 'history'}

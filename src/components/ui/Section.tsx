@@ -4,8 +4,8 @@ import { cn } from '../../lib/cn';
 export function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div>
-      <h2 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h2>
-      {subtitle && <p className="mt-1 text-ink-2">{subtitle}</p>}
+      <h2 className="text-[28px] font-bold leading-tight tracking-tight lg:text-4xl">{title}</h2>
+      {subtitle && <p className="mt-1 text-ink-2 lg:mt-2 lg:text-lg">{subtitle}</p>}
     </div>
   );
 }
@@ -30,8 +30,8 @@ export function SectionHeading({ title, eyebrow, subtitle, action }: SectionHead
   );
 }
 
-export function Divider() {
-  return <hr className="my-7 border-line" />;
+export function Divider({ className }: { className?: string }) {
+  return <hr className={cn('my-7 border-line', className)} />;
 }
 
 export function IconCircle({ children, className }: { children: ReactNode; className?: string }) {
@@ -63,7 +63,7 @@ export function ListRow({ icon, title, subtitle, trailing, onClick }: ListRowPro
   );
   const className = 'flex w-full items-start gap-4 py-3 text-start';
   return onClick ? (
-    <button type="button" onClick={onClick} className={cn(className, '-mx-4 w-[calc(100%+2rem)] px-4 text-start active:bg-muted')}>
+    <button type="button" onClick={onClick} className={cn(className, '-mx-4 w-[calc(100%+2rem)] px-4 text-start active:bg-muted lg:transition-colors lg:hover:bg-muted')}>
       {content}
     </button>
   ) : (

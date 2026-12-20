@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { History as HistoryIcon, Home, LifeBuoy, Bell, FileText, Languages, ScanLine, Settings, Wallet as WalletIcon } from 'lucide-react';
+import { History as HistoryIcon, Home, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from 'lucide-react';
 import { useAuth } from './auth/AuthContext';
+import { AppFooter } from './components/AppFooter';
 import { AppMenu, type MenuSection } from './components/AppMenu';
 import { BottomNav } from './components/BottomNav';
 import { Header } from './components/Header';
@@ -12,6 +13,7 @@ import { isWalletCurrency } from './data/money';
 import { localCurrencyFor } from './data/worldCurrencies';
 import { useLiveRates } from './hooks/useLiveRates';
 import { useNotifications, type NewNotification } from './hooks/useNotifications';
+import { useTrips } from './hooks/useTrips';
 import { useI18n } from './i18n';
 import { useRouter } from './router';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -24,6 +26,7 @@ import { NotificationsScreen, describeNotification } from './screens/Notificatio
 import { ResultScreen } from './screens/ResultScreen';
 import { ScannerScreen, type Verification } from './screens/ScannerScreen';
 import { SettingsScreen, type PickerKind } from './screens/SettingsScreen';
+import { TripScreen } from './screens/TripScreen';
 import { WalletScreen } from './screens/WalletScreen';
 import type {
   CashRequest,
@@ -79,6 +82,7 @@ export default function App() {
   const [picker, setPicker] = useState<PickerKind | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const live = useLiveRates();
+  const trips = useTrips();
   const notifications = useNotifications((n) => describeNotification(n, i18n, live.rates));
   /** Cotação no último aviso de câmbio, por par "casa/local" */
   const [fxBaseline, setFxBaseline] = useLocalStorage<Record<string, number>>('isfair:fx-baseline', {});
@@ -131,7 +135,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [tab, currentId]);
+  }, [tab, currentId, trips.current?.id]);
 
   const handleVerify = ({ product, price, range, detected, ai }: Verification) => {
     const now = Date.now();
@@ -230,8 +234,10 @@ export default function App() {
   const menuSections: MenuSection[] = [
     {
       title: t('menu.navigate'),
+      mobileOnly: true,
       items: [
         { id: 'scanner', label: t('menu.checkPrice'), icon: ScanLine, onSelect: () => changeTab('scanner'), active: tab === 'scanner' || tab === 'result' },
+        { id: 'trip', label: t('trip.title'), icon: Luggage, onSelect: () => changeTab('trip'), active: tab === 'trip' },
         { id: 'cash', label: t('menu.myWallet'), icon: WalletIcon, onSelect: () => changeTab('cash'), active: tab === 'cash' },
         { id: 'history', label: t('menu.history'), icon: HistoryIcon, onSelect: () => changeTab('history'), active: tab === 'history' },
       ],
@@ -288,8 +294,11 @@ export default function App() {
   };
 
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-white sm:border-x sm:border-line">
+    // Até 1023px é o app em coluna; a partir de `lg` vira site: menu no topo, telas em colunas e rodapé
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-white sm:border-x sm:border-line lg:max-w-none lg:border-x-0 print:max-w-none print:border-0">
       <Header
+        tab={tab}
+        onTabChange={changeTab}
         city={city}
         onCityChange={(next) => setCity(withCurrency(next))}
         currency={currency}
@@ -304,7 +313,7 @@ export default function App() {
         onNotificationsOpen={() => changeTab('notifications')}
       />
 
-      <main key={tab === 'result' ? `result-${currentId}` : tab} className="flex-1 animate-fade-in px-4 pb-28 pt-5">
+      <main key={tab === 'result' ? `result-${currentId}` : tab} className="flex-1 animate-fade-in px-4 pb-28 pt-5 lg:mx-auto lg:w-full lg:max-w-7xl lg:px-6 lg:pb-20 lg:pt-10 print:p-0">
         {tab === 'result' && current ? (
           <ResultScreen
             consultation={current}
@@ -315,6 +324,8 @@ export default function App() {
             onPay={() => handlePay(current)}
             onReport={(paid, origin) => handleReport(current, paid, origin)}
           />
+        ) : tab === 'trip' ? (
+          <TripScreen state={trips} fx={fx} />
         ) : tab === 'cash' ? (
           <WalletScreen
             wallet={wallet}
@@ -372,6 +383,7 @@ export default function App() {
         )}
       </main>
 
+      <AppFooter />
       <BottomNav active={tab} onChange={changeTab} />
 
       <NotificationToast

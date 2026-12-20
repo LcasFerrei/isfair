@@ -11,7 +11,7 @@ export const CONTACT_EMAIL = 'contato@isfair.app';
 export const COMMUNITY_SHARED = import.meta.env.VITE_COMMUNITY === 'true';
 
 /** Data da versão atual dos Termos e da Política de privacidade (AAAA-MM-DD) */
-export const LEGAL_UPDATED_AT = '2026-11-15';
+export const LEGAL_UPDATED_AT = '2026-12-20';
 
 /** Todas as chaves que o app grava no navegador começam com este prefixo. */
 export const STORAGE_PREFIX = 'isfair:';

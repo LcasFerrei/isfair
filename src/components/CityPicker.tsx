@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Check, Loader2, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import { CURATED_CITIES } from '../data/cities';
+import { useCitySearch } from '../hooks/useCitySearch';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
-import { searchCities } from '../lib/geo';
 import type { City } from '../types';
 import { Sheet } from './ui/Sheet';
 
-const MIN_QUERY = 2;
-const SEARCH_DEBOUNCE_MS = 350;
 const MAX_RECENTS = 5;
 
 interface CityPickerProps {
@@ -26,42 +24,13 @@ interface CityPickerProps {
 export function CityPicker({ open, onClose, current, onSelect, locating, locationError, onLocate }: CityPickerProps) {
   const { t, info } = useI18n();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<City[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState(false);
   const [recents, setRecents] = useLocalStorage<City[]>('isfair:recent-cities', []);
 
-  const trimmed = query.trim();
-  const isSearching = trimmed.length >= MIN_QUERY;
+  const { trimmed, active: isSearching, results, searching, error: searchError } = useCitySearch(query, info.api);
 
   useEffect(() => {
     if (!open) setQuery('');
   }, [open]);
-
-  useEffect(() => {
-    if (!isSearching) {
-      setResults([]);
-      setSearchError(false);
-      return;
-    }
-    const controller = new AbortController();
-    setSearching(true);
-    const timer = window.setTimeout(() => {
-      searchCities(trimmed, info.api, controller.signal)
-        .then((found) => {
-          setResults(found);
-          setSearchError(false);
-        })
-        .catch((error: Error) => {
-          if (error.name !== 'AbortError') setSearchError(true);
-        })
-        .finally(() => !controller.signal.aborted && setSearching(false));
-    }, SEARCH_DEBOUNCE_MS);
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [trimmed, isSearching, info.api]);
 
   const choose = (city: City) => {
     if (!city.curated) setRecents((prev) => [city, ...prev.filter((c) => c.id !== city.id)].slice(0, MAX_RECENTS));

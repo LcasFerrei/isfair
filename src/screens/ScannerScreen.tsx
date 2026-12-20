@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type RefObject } from 'react';
 import {
   AlertTriangle,
   Camera,
@@ -176,6 +176,15 @@ export function ScannerScreen({
     e.target.value = '';
   };
 
+  // Soltar uma foto em cima do painel (computador)
+  const [dragging, setDragging] = useState(false);
+  const handleDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
+    if (file) void startScan(file);
+  };
+
   const clearScan = () => {
     scanId.current++;
     setPhotoUrl(null);
@@ -212,108 +221,124 @@ export function ScannerScreen({
     <div>
       <PageTitle title={t('scanner.title')} subtitle={t('scanner.subtitle')} />
 
-      <div className="mt-5">
-        {photoUrl ? (
-          <PhotoPanel
-            photoUrl={photoUrl}
-            scanning={phase === 'scanning'}
-            label={
-              phase === 'scanning'
-                ? null
-                : detected || product
-                  ? `${detected?.name ?? productName(product!)}${confidence !== null ? ` · ${confidence}%` : ''}`
-                  : t('scanner.notIdentified')
-            }
-            onRetake={() => cameraInput.current?.click()}
-            onClear={reset}
-          />
-        ) : (
-          <CapturePanel
-            compact={Boolean(product || detected)}
-            onCamera={() => cameraInput.current?.click()}
-            onGallery={() => galleryInput.current?.click()}
-          />
-        )}
-      </div>
-      <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />
-      <input ref={galleryInput} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-12">
+        <div className="min-w-0">
+          <div
+            className={cn('mt-5 rounded-2xl', dragging && 'ring-2 ring-fair ring-offset-4')}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+            }}
+            onDrop={handleDrop}
+          >
+            {photoUrl ? (
+              <PhotoPanel
+                photoUrl={photoUrl}
+                scanning={phase === 'scanning'}
+                label={
+                  phase === 'scanning'
+                    ? null
+                    : detected || product
+                      ? `${detected?.name ?? productName(product!)}${confidence !== null ? ` · ${confidence}%` : ''}`
+                      : t('scanner.notIdentified')
+                }
+                onRetake={() => cameraInput.current?.click()}
+                onClear={reset}
+              />
+            ) : (
+              <CapturePanel
+                compact={Boolean(product || detected)}
+                onCamera={() => cameraInput.current?.click()}
+                onGallery={() => galleryInput.current?.click()}
+              />
+            )}
+          </div>
+          <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />
+          <input ref={galleryInput} type="file" accept="image/*" className="hidden" onChange={handleFile} />
 
-      {scanMessage && (
-        <p
-          className={cn(
-            'mt-3 animate-fade-in rounded-lg px-4 py-3 text-sm font-medium',
-            scanMessage.kind === 'error' ? 'bg-abusive/10 text-abusive-text' : 'bg-muted text-ink-2',
+          {scanMessage && (
+            <p
+              className={cn(
+                'mt-3 animate-fade-in rounded-lg px-4 py-3 text-sm font-medium',
+                scanMessage.kind === 'error' ? 'bg-abusive/10 text-abusive-text' : 'bg-muted text-ink-2',
+              )}
+            >
+              {scanMessageText}
+            </p>
           )}
-        >
-          {scanMessageText}
-        </p>
-      )}
 
-      {(product || detected) && estimate && phase === 'done' && (
-        <FairPriceCard
-          sectionRef={cardRef}
-          product={product}
-          estimate={estimate}
-          city={city}
-          fx={fx}
-          priceInput={priceInput}
-          onPriceChange={(value) => {
-            setPriceFromPhoto(false);
-            onPriceChange(value);
-          }}
-          priceFromPhoto={priceFromPhoto}
-          detected={detected}
-          onVerify={onVerify}
-        />
-      )}
+          {(product || detected) && estimate && phase === 'done' && (
+            <FairPriceCard
+              sectionRef={cardRef}
+              product={product}
+              estimate={estimate}
+              city={city}
+              fx={fx}
+              priceInput={priceInput}
+              onPriceChange={(value) => {
+                setPriceFromPhoto(false);
+                onPriceChange(value);
+              }}
+              priceFromPhoto={priceFromPhoto}
+              detected={detected}
+              onVerify={onVerify}
+            />
+          )}
 
-      {/* Exemplos / outro produto */}
-      <section className="mt-8">
-        <SectionHeading
-          title={product || detected ? t('scanner.otherProduct') : t('scanner.quickTitle')}
-          subtitle={product || detected ? undefined : t('scanner.quickSubtitle')}
-        />
-        <div role="tablist" className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
-          {CATALOG_TABS.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={catalogTab === tab}
-              onClick={() => setCatalogTab(tab)}
-              className={cn(
-                'h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors',
-                catalogTab === tab ? 'bg-ink text-white' : 'bg-muted hover:bg-muted-2',
-              )}
-            >
-              {t(`category.${tab}`)}
-            </button>
-          ))}
         </div>
-        <div key={catalogTab} className="grid animate-fade-in grid-cols-2 gap-2">
-          {catalog.filter((p) => (catalogTab === 'popular' ? p.quick : p.category === catalogTab)).map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => selectProduct(p, true)}
-              className={cn(
-                'flex items-center gap-3 rounded-xl border p-3 text-start transition-colors',
-                productId === p.id ? 'border-ink bg-muted' : 'border-line hover:bg-muted',
-              )}
-            >
-              <span className="text-[28px] leading-none">{p.emoji}</span>
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{productShort(p)}</span>
-                <span className="block truncate text-xs text-ink-2">
-                  {inBrazil ? t('scanner.asked', { price: formatMoney(examplePrice(p, city)) }) : productUnit(p)}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+        {/* Exemplos / outro produto */}
+        <div className="min-w-0">
+          <section className="mt-8 lg:mt-5">
+            <SectionHeading
+              title={product || detected ? t('scanner.otherProduct') : t('scanner.quickTitle')}
+              subtitle={product || detected ? undefined : t('scanner.quickSubtitle')}
+            />
+            <div role="tablist" className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:mb-4 lg:flex-wrap lg:px-0">
+              {CATALOG_TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogTab === tab}
+                  onClick={() => setCatalogTab(tab)}
+                  className={cn(
+                    'h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors',
+                    catalogTab === tab ? 'bg-ink text-white' : 'bg-muted hover:bg-muted-2',
+                  )}
+                >
+                  {t(`category.${tab}`)}
+                </button>
+              ))}
+            </div>
+            <div key={catalogTab} className="grid animate-fade-in grid-cols-2 gap-2 lg:gap-3">
+              {catalog.filter((p) => (catalogTab === 'popular' ? p.quick : p.category === catalogTab)).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => selectProduct(p, true)}
+                  className={cn(
+                    'flex items-center gap-3 rounded-xl border p-3 text-start transition-colors',
+                    productId === p.id ? 'border-ink bg-muted' : 'border-line hover:bg-muted',
+                  )}
+                >
+                  <span className="text-[28px] leading-none">{p.emoji}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold">{productShort(p)}</span>
+                    <span className="block truncate text-xs text-ink-2">
+                      {inBrazil ? t('scanner.asked', { price: formatMoney(examplePrice(p, city)) }) : productUnit(p)}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
 
-      <AdSlot placement="scanner" className="mt-8" />
+          <AdSlot placement="scanner" className="mt-8" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -335,7 +360,7 @@ function CapturePanel({ compact, onCamera, onGallery }: { compact: boolean; onCa
   }, [compact]);
 
   return (
-    <section className={cn('rounded-2xl bg-muted text-center', compact ? 'p-4' : 'px-5 pb-5 pt-7')}>
+    <section className={cn('rounded-2xl bg-muted text-center', compact ? 'p-4' : 'px-5 pb-5 pt-7 lg:px-8 lg:pb-8 lg:pt-12')}>
       {!compact && (
         <>
           <div className="relative mx-auto grid h-28 w-28 place-items-center">
@@ -344,18 +369,25 @@ function CapturePanel({ compact, onCamera, onGallery }: { compact: boolean; onCa
               {CYCLE_EMOJIS[index]}
             </span>
           </div>
-          <p className="mt-4 text-lg font-semibold">{t('scanner.idleTitle')}</p>
+          <p className="mt-4 text-lg font-semibold">
+            <span className="desk:hidden">{t('scanner.idleTitle')}</span>
+            <span className="hidden desk:inline">{t('scanner.dropTitle')}</span>
+          </p>
           <p className="mx-auto mt-1 max-w-[280px] text-sm text-ink-2">{t('scanner.idleHint')}</p>
         </>
       )}
       {compact && <p className="text-sm font-medium text-ink-2">{t('scanner.newPhoto')}</p>}
       <div className={cn('flex gap-2', compact ? 'mt-3' : 'mt-5')}>
-        <Button size={compact ? 'md' : 'lg'} className="flex-1" onClick={onCamera}>
+        <Button size={compact ? 'md' : 'lg'} className="flex-1 desk:hidden" onClick={onCamera}>
           <Camera className="h-5 w-5" /> {t('scanner.takePhoto')}
         </Button>
-        <Button size={compact ? 'md' : 'lg'} variant="secondary" className="bg-white hover:bg-white/70" onClick={onGallery} aria-label={t('scanner.gallery')}>
+        <Button size={compact ? 'md' : 'lg'} variant="secondary" className="bg-white hover:bg-white/70 desk:hidden" onClick={onGallery} aria-label={t('scanner.gallery')}>
           <ImageUp className="h-5 w-5" />
           <span className="max-[360px]:hidden">{t('scanner.fromGallery')}</span>
+        </Button>
+        {/* No computador não há câmera traseira: um botão só, que abre os arquivos */}
+        <Button size={compact ? 'md' : 'lg'} className="hidden flex-1 desk:inline-flex" onClick={onGallery}>
+          <ImageUp className="h-5 w-5" /> {t('scanner.choosePhoto')}
         </Button>
       </div>
     </section>
@@ -387,7 +419,7 @@ interface PhotoPanelProps {
 function PhotoPanel({ photoUrl, scanning, label, onRetake, onClear }: PhotoPanelProps) {
   const { t } = useI18n();
   return (
-    <section className="relative h-56 animate-fade-in overflow-hidden rounded-2xl bg-muted">
+    <section className="relative h-56 animate-fade-in lg:h-72 overflow-hidden rounded-2xl bg-muted">
       <img src={photoUrl} alt={t('scanner.photoAlt')} className="h-full w-full object-cover" />
 
       {scanning && (
@@ -516,7 +548,7 @@ function FairPriceCard({
   };
 
   return (
-    <section ref={sectionRef} className="mt-4 scroll-mt-40 animate-fade-in rounded-2xl border border-line p-4">
+    <section ref={sectionRef} className="mt-4 scroll-mt-40 animate-fade-in rounded-2xl border border-line p-4 lg:scroll-mt-24 lg:p-6">
       <div className="flex items-center gap-3">
         <ItemThumb
           image={detected?.image}

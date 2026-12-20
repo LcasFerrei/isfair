@@ -134,124 +134,131 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
       >
         <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
       </button>
-      <div className="flex items-end justify-between gap-3">
-        <PageTitle
-          title={t('notif.title')}
-          subtitle={unread > 0 ? i18n.tp('notif.unread', unread) : t('notif.allRead')}
-        />
-        {unread > 0 && (
-          <button
-            type="button"
-            onClick={notifications.markAllRead}
-            className="mb-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium transition-colors hover:bg-muted-2"
-          >
-            <CheckCheck className="h-4 w-4" /> {t('notif.markAllRead')}
-          </button>
-        )}
-      </div>
+      <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-16">
+        <div>
+          <div className="flex items-end justify-between gap-3">
+            <PageTitle
+              title={t('notif.title')}
+              subtitle={unread > 0 ? i18n.tp('notif.unread', unread) : t('notif.allRead')}
+            />
+            {unread > 0 && (
+              <button
+                type="button"
+                onClick={notifications.markAllRead}
+                className="mb-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium transition-colors hover:bg-muted-2"
+              >
+                <CheckCheck className="h-4 w-4" /> {t('notif.markAllRead')}
+              </button>
+            )}
+          </div>
 
-      {onDemo && (
-        <button
-          type="button"
-          onClick={onDemo}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
-        >
-          <BellRing className="h-4 w-4" /> {t('notif.demo')}
-        </button>
-      )}
+          {onDemo && (
+            <button
+              type="button"
+              onClick={onDemo}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
+            >
+              <BellRing className="h-4 w-4" /> {t('notif.demo')}
+            </button>
+          )}
 
-      {items.length === 0 ? (
-        <div className="mt-10 flex animate-fade-in flex-col items-center text-center">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-muted">
-            <Bell className="h-7 w-7 text-ink-2" />
-          </span>
-          <p className="mt-4 text-lg font-semibold">{t('notif.emptyTitle')}</p>
-          <p className="mt-1 max-w-xs text-ink-2">{t('notif.emptyText')}</p>
+          {items.length === 0 ? (
+            <div className="mt-10 flex animate-fade-in flex-col items-center text-center">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-muted">
+                <Bell className="h-7 w-7 text-ink-2" />
+              </span>
+              <p className="mt-4 text-lg font-semibold">{t('notif.emptyTitle')}</p>
+              <p className="mt-1 max-w-xs text-ink-2">{t('notif.emptyText')}</p>
+            </div>
+          ) : (
+            <>
+              <ul className="mt-5 divide-y divide-line">
+                {items.map((n, i) => {
+                  const { title, body } = describeNotification(n, i18n, rates);
+                  const { Icon, tone } = iconOf(n);
+                  return (
+                    <li
+                      key={n.id}
+                      className={cn('relative -mx-4 flex animate-fade-in items-start lg:hover:bg-muted', !n.read && 'bg-fair/5')}
+                      style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          notifications.markRead(n.id);
+                          onOpen(n);
+                        }}
+                        className="flex min-w-0 flex-1 items-start gap-3 py-4 ps-4 text-start transition-colors active:bg-muted"
+                      >
+                        <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', tone)}>
+                          <Icon className="h-5 w-5" />
+                          {!n.read && (
+                            <span className="absolute -end-0.5 -top-0.5 h-3 w-3 rounded-full bg-fair ring-2 ring-white" aria-hidden />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className={cn('block', n.read ? 'font-medium' : 'font-semibold')}>{title}</span>
+                          <span className="mt-0.5 block text-sm text-ink-2">{body}</span>
+                          <span className="mt-1 block text-xs text-ink-3">{formatRelative(n.createdAt)}</span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => notifications.remove(n.id)}
+                        aria-label={t('notif.remove')}
+                        className="me-2 mt-3 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-muted hover:text-ink"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="mt-3 text-sm font-medium text-ink-2 underline-offset-4 hover:underline"
+              >
+                {t('notif.clearAll')}
+              </button>
+            </>
+          )}
+
         </div>
-      ) : (
-        <>
-          <ul className="mt-5 divide-y divide-line">
-            {items.map((n, i) => {
-              const { title, body } = describeNotification(n, i18n, rates);
-              const { Icon, tone } = iconOf(n);
-              return (
-                <li
-                  key={n.id}
-                  className={cn('relative -mx-4 flex animate-fade-in items-start', !n.read && 'bg-fair/5')}
-                  style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      notifications.markRead(n.id);
-                      onOpen(n);
-                    }}
-                    className="flex min-w-0 flex-1 items-start gap-3 py-4 ps-4 text-start transition-colors active:bg-muted"
-                  >
-                    <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', tone)}>
-                      <Icon className="h-5 w-5" />
-                      {!n.read && (
-                        <span className="absolute -end-0.5 -top-0.5 h-3 w-3 rounded-full bg-fair ring-2 ring-white" aria-hidden />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn('block', n.read ? 'font-medium' : 'font-semibold')}>{title}</span>
-                      <span className="mt-0.5 block text-sm text-ink-2">{body}</span>
-                      <span className="mt-1 block text-xs text-ink-3">{formatRelative(n.createdAt)}</span>
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => notifications.remove(n.id)}
-                    aria-label={t('notif.remove')}
-                    className="me-2 mt-3 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-muted hover:text-ink"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <button
-            type="button"
-            onClick={() => setConfirmClear(true)}
-            className="mt-3 text-sm font-medium text-ink-2 underline-offset-4 hover:underline"
-          >
-            {t('notif.clearAll')}
-          </button>
-        </>
-      )}
+        <div>
+          <section className="mt-8 lg:mt-2">
+            <h3 className="mb-1 text-sm font-semibold text-ink-2">{t('notif.prefsTitle')}</h3>
+            <div className="divide-y divide-line">
+              {PREF_ROWS.map(({ key, Icon }) => (
+                <ListRow
+                  key={key}
+                  icon={<IconCircle><Icon className="h-5 w-5" /></IconCircle>}
+                  title={t(`notif.pref.${key}`)}
+                  subtitle={t(`notif.pref.${key}Hint`)}
+                  trailing={
+                    <Switch checked={prefs[key]} onChange={(v) => notifications.setPref(key, v)} label={t(`notif.pref.${key}`)} />
+                  }
+                />
+              ))}
+            </div>
+          </section>
 
-      <section className="mt-8">
-        <h3 className="mb-1 text-sm font-semibold text-ink-2">{t('notif.prefsTitle')}</h3>
-        <div className="divide-y divide-line">
-          {PREF_ROWS.map(({ key, Icon }) => (
+          <section className="mt-6">
+            <h3 className="mb-1 text-sm font-semibold text-ink-2">{t('notif.deviceTitle')}</h3>
             <ListRow
-              key={key}
-              icon={<IconCircle><Icon className="h-5 w-5" /></IconCircle>}
-              title={t(`notif.pref.${key}`)}
-              subtitle={t(`notif.pref.${key}Hint`)}
+              icon={<IconCircle>{prefs.device ? <BellRing className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}</IconCircle>}
+              title={t('notif.deviceToggle')}
+              subtitle={deviceHint}
               trailing={
-                <Switch checked={prefs[key]} onChange={(v) => notifications.setPref(key, v)} label={t(`notif.pref.${key}`)} />
+                device === 'unsupported' ? undefined : (
+                  <Switch checked={prefs.device && device === 'granted'} onChange={toggleDevice} label={t('notif.deviceToggle')} />
+                )
               }
             />
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <section className="mt-6">
-        <h3 className="mb-1 text-sm font-semibold text-ink-2">{t('notif.deviceTitle')}</h3>
-        <ListRow
-          icon={<IconCircle>{prefs.device ? <BellRing className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}</IconCircle>}
-          title={t('notif.deviceToggle')}
-          subtitle={deviceHint}
-          trailing={
-            device === 'unsupported' ? undefined : (
-              <Switch checked={prefs.device && device === 'granted'} onChange={toggleDevice} label={t('notif.deviceToggle')} />
-            )
-          }
-        />
-      </section>
+        </div>
+      </div>
 
       <ConfirmSheet
         open={confirmClear}

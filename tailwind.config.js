@@ -102,5 +102,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Computador com mouse: telas grandes sem toque (tablet grande continua com a câmera)
+    ({ addVariant }) => addVariant('desk', '@media (min-width: 1024px) and (pointer: fine)'),
+  ],
 };

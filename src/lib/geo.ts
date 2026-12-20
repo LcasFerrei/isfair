@@ -44,10 +44,13 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-/** Converte um lugar em City: usa os dados locais se estiver perto de uma cidade conhecida, senão estima. */
-export function resolvePlace(place: Place): City {
+/**
+ * Converte um lugar em City: usa os dados locais se estiver perto de uma cidade conhecida, senão estima.
+ * Sem `snap`, só usa a cidade conhecida se for ela mesma (Niterói continua Niterói, não vira Rio).
+ */
+export function resolvePlace(place: Place, snap = true): City {
   const near = nearestCurated(place.coords);
-  if (near.distanceKm <= CURATED_RADIUS_KM) return near.city;
+  if (near.distanceKm <= CURATED_RADIUS_KM && (snap || slug(near.city.name) === slug(place.name))) return near.city;
 
   const inBrazil = place.countryCode === 'BR';
   const uf = place.regionCode ?? BRAZIL_STATES[place.region];
@@ -56,7 +59,8 @@ export function resolvePlace(place: Place): City {
     : COUNTRY_PRICE_FACTORS[place.countryCode] ?? DEFAULT_COUNTRY_FACTOR;
 
   return {
-    id: `geo:${place.countryCode}:${slug(place.region)}:${slug(place.name)}`,
+    // Nomes em árabe, chinês ou japonês somem no slug: sem a coordenada, cidades do mesmo país teriam o mesmo id
+    id: `geo:${place.countryCode}:${slug(place.region)}:${slug(place.name) || place.coords.map((c) => c.toFixed(2)).join('_')}`,
     name: place.name,
     state: inBrazil ? uf ?? place.region : place.region,
     country: place.country,
@@ -80,10 +84,11 @@ interface OpenMeteoResult {
   country_code?: string;
   country?: string;
   admin1?: string;
+  timezone?: string;
 }
 
 /** Busca cidades no mundo todo (Open-Meteo Geocoding: grátis, sem chave). */
-export async function searchCities(query: string, language: string, signal?: AbortSignal): Promise<City[]> {
+export async function searchCities(query: string, language: string, signal?: AbortSignal, snap = true): Promise<City[]> {
   const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
   url.search = new URLSearchParams({ name: query, count: '10', language, format: 'json' }).toString();
   const response = await fetch(url, { signal });
@@ -93,15 +98,19 @@ export async function searchCities(query: string, language: string, signal?: Abo
   const seen = new Set<string>();
   return (data.results ?? [])
     .filter((r) => r.feature_code?.startsWith('PPL') && r.country_code)
-    .map((r) =>
-      resolvePlace({
-        name: r.name,
-        region: r.admin1 ?? '',
-        country: r.country ?? r.country_code!,
-        countryCode: r.country_code!,
-        coords: [r.latitude, r.longitude],
-      }),
-    )
+    .map((r) => ({
+      ...resolvePlace(
+        {
+          name: r.name,
+          region: r.admin1 ?? '',
+          country: r.country ?? r.country_code!,
+          countryCode: r.country_code!,
+          coords: [r.latitude, r.longitude],
+        },
+        snap,
+      ),
+      timezone: r.timezone,
+    }))
     .filter((city) => !seen.has(city.id) && seen.add(city.id));
 }
 
