@@ -6,7 +6,7 @@
   html {
     -webkit-tap-highlight-color: transparent;
     /* Barra de rolagem fina, sem setas, no azul-marinho da marca (herdada pelas áreas com rolagem) */
-    scrollbar-color: rgba(11, 27, 61, 0.28) transparent;
+    scrollbar-color: rgba(11, 37, 69, 0.28) transparent;
   }
 
   * {
@@ -24,18 +24,69 @@
   ::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 999px;
-    background-color: rgba(11, 27, 61, 0.28);
+    background-color: rgba(11, 37, 69, 0.28);
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(11, 27, 61, 0.5);
+    background-color: rgba(11, 37, 69, 0.5);
   }
   ::-webkit-scrollbar-button {
     display: none;
   }
 
+  /* Página inicial no computador: a barra do navegador dá lugar ao avião (PlaneScrollbar) */
+  @media (min-width: 1024px) and (pointer: fine) {
+    html.plane-scroll {
+      scrollbar-width: none;
+    }
+    html.plane-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   body {
-    @apply min-h-dvh bg-muted font-sans text-ink antialiased;
+    @apply min-h-dvh bg-ground font-sans text-ink antialiased;
+  }
+}
+
+@layer base {
+  .tabler-icon {
+    stroke-width: 1.75;
+  }
+}
+
+@layer components {
+  /* Rótulo de painel de voo: curto, maiúsculo e discreto */
+  .label {
+    @apply text-[11px] font-semibold uppercase leading-4 tracking-[0.06em] text-ink-2;
+  }
+  /* Letras árabes são ligadas: o espaçamento as separaria */
+  [dir='rtl'] .label {
+    letter-spacing: 0;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-white;
+  }
+  /* Picote do bilhete: linha pontilhada com um recorte em cada borda. O pai precisa ser .panel sem overflow-hidden. */
+  .perforation {
+    @apply relative border-t border-dashed border-ink-3/50;
+  }
+  .perforation::before,
+  .perforation::after {
+    content: '';
+    @apply absolute -top-2 h-4 w-2 border border-line bg-ground print:hidden;
+  }
+  .perforation::before {
+    inset-inline-start: -1px;
+    border-inline-start: 0;
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+  }
+  .perforation::after {
+    inset-inline-end: -1px;
+    border-inline-end: 0;
+    border-start-start-radius: 999px;
+    border-end-start-radius: 999px;
   }
 }
 

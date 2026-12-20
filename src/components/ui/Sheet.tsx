@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { useI18n } from '../../i18n';
 
 interface SheetProps {
@@ -31,8 +31,8 @@ export function Sheet({ open, onClose, title, header, children }: SheetProps) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label={t('common.close')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-ink/45" />
-      <div className="relative flex max-h-[88dvh] w-full max-w-[480px] animate-sheet-up flex-col rounded-t-3xl bg-white shadow-2xl sm:max-h-[80vh] sm:rounded-3xl">
+      <button type="button" aria-label={t('common.close')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-navy/60" />
+      <div className="relative flex max-h-[88dvh] w-full max-w-[480px] animate-sheet-up flex-col rounded-t-3xl border border-line bg-white sm:max-h-[80vh] sm:rounded-3xl">
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-muted-2 sm:hidden" />
         <div className="flex shrink-0 items-center justify-between px-5 pb-3 pt-3 sm:pt-5">
           <h2 className="text-xl font-bold tracking-tight">{title}</h2>
@@ -40,7 +40,7 @@ export function Sheet({ open, onClose, title, header, children }: SheetProps) {
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="-me-2 grid h-9 w-9 place-items-center rounded-full bg-muted transition-colors hover:bg-muted-2"
+            className="-me-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-muted"
           >
             <X className="h-5 w-5" />
           </button>

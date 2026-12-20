@@ -9,8 +9,8 @@ import {
   LocateFixed,
   MapPin,
   Wallet as WalletIcon,
-} from 'lucide-react';
-import { CityBadge } from '../components/CityPicker';
+} from '../components/icons';
+import { CityBadge } from '../components/CityBadge';
 import { ConfirmSheet } from '../components/ui/ConfirmSheet';
 import { IconCircle, ListRow, PageTitle } from '../components/ui/Section';
 import { Flag } from '../components/ui/Flag';
@@ -61,13 +61,13 @@ export function SettingsScreen({
         type="button"
         onClick={onBack}
         aria-label={t('common.back')}
-        className="-ms-2 mb-2 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
+        className="-ms-2 mb-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
       </button>
       <PageTitle title={t('settings.title')} />
 
-      <div className="lg:grid lg:grid-cols-2 lg:gap-x-16">
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
         <Group title={t('settings.preferences')}>
           <ListRow
             icon={<IconCircle><Languages className="h-5 w-5" /></IconCircle>}
@@ -129,7 +129,7 @@ export function SettingsScreen({
               trailing={chevron}
               onClick={walletCents > 0 ? () => setConfirm('wallet') : undefined}
             />
-            <p className="mt-1 text-xs text-ink-2">{t('settings.localOnly')}</p>
+            <p className="py-3 text-xs text-ink-2">{t('settings.localOnly')}</p>
           </Group>
 
           <Group title={t('settings.about')}>
@@ -137,7 +137,7 @@ export function SettingsScreen({
               icon={<IconCircle><Info className="h-5 w-5" /></IconCircle>}
               title={t('settings.version')}
               subtitle={t('settings.disclaimer')}
-              trailing={<span className="self-center text-sm text-ink-2">{APP_VERSION}</span>}
+              trailing={<span className="self-center font-mono text-sm text-ink-2">{APP_VERSION}</span>}
             />
           </Group>
         </div>
@@ -167,9 +167,9 @@ export function SettingsScreen({
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-7">
-      <h3 className="mb-1 text-sm font-semibold text-ink-2">{title}</h3>
-      <div className="divide-y divide-line">{children}</div>
+    <section className="mt-6">
+      <h3 className="label mb-2">{title}</h3>
+      <div className="panel divide-y divide-line overflow-hidden px-4">{children}</div>
     </section>
   );
 }

@@ -1,31 +1,20 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type RefObject } from 'react';
-import {
-  AlertTriangle,
-  Camera,
-  CheckCircle2,
-  ImageUp,
-  Loader2,
-  RotateCcw,
-  ScanText,
-  ShieldAlert,
-  Sparkles,
-  Volume2,
-  type LucideIcon,
-} from 'lucide-react';
+import { Camera, Check, ImageUp, Loader2, RotateCcw, ScanText, Volume2 } from '../components/icons';
 import { AdSlot } from '../components/AdSlot';
-import { CityBadge } from '../components/CityPicker';
+import { CityBadge } from '../components/CityBadge';
 import { GoogleLink, ItemThumb, PhotoCredit } from '../components/DetectedItem';
 import { PriceRangeBar } from '../components/PriceRangeBar';
 import { Button } from '../components/ui/Button';
 import { MoneyField } from '../components/ui/MoneyField';
-import { PageTitle, SectionHeading } from '../components/ui/Section';
+import { Datum, PageTitle, SectionHeading } from '../components/ui/Section';
+import { VERDICT_ICONS, VERDICT_TONE } from '../components/ui/Stamp';
 import { CUSTOM_EMOJI, PRODUCTS, getProduct } from '../data/mockData';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import { cacheEstimate, cityContext, getCachedEstimate, requestEstimate } from '../lib/estimate';
 import { formatMoney, formatForeign, isSameCurrency, parseMoney, toInputValue } from '../lib/format';
 import { identifyPhoto, type IdentifyFailure } from '../lib/identify';
-import { VERDICT_META, examplePrice, getPriceRange, getVerdict } from '../lib/pricing';
+import { examplePrice, getPriceRange, getVerdict } from '../lib/pricing';
 import type { City, DetectedItem, FxContext, PriceEstimate, PriceRange, Product, ProductCategory, VerdictLevel } from '../types';
 
 /** O que a tela de resultado precisa para registrar a consulta */
@@ -49,12 +38,6 @@ type ScanMessage = { kind: 'notRecognized'; description: string } | { kind: 'err
 /** Abas do "Teste rápido": populares + uma por categoria de produto */
 type CatalogTab = 'popular' | ProductCategory;
 const CATALOG_TABS: CatalogTab[] = ['popular', 'food', 'drinks', 'beach', 'souvenirs'];
-
-const VERDICT_ICONS: Record<VerdictLevel, LucideIcon> = {
-  fair: CheckCircle2,
-  tourist: AlertTriangle,
-  abusive: ShieldAlert,
-};
 
 interface ScannerScreenProps {
   city: City;
@@ -220,11 +203,12 @@ export function ScannerScreen({
   return (
     <div>
       <PageTitle title={t('scanner.title')} subtitle={t('scanner.subtitle')} />
+      <Steps current={!product && !detected ? 0 : parseMoney(priceInput) > 0 ? 2 : 1} />
 
-      <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-12">
+      <div className="lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-x-8">
         <div className="min-w-0">
           <div
-            className={cn('mt-5 rounded-2xl', dragging && 'ring-2 ring-fair ring-offset-4')}
+            className={cn('mt-4 rounded-xl', dragging && 'ring-2 ring-action')}
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -262,8 +246,8 @@ export function ScannerScreen({
           {scanMessage && (
             <p
               className={cn(
-                'mt-3 animate-fade-in rounded-lg px-4 py-3 text-sm font-medium',
-                scanMessage.kind === 'error' ? 'bg-abusive/10 text-abusive-text' : 'bg-muted text-ink-2',
+                'mt-3 animate-fade-in rounded-lg border px-4 py-3 text-sm font-medium',
+                scanMessage.kind === 'error' ? 'border-abusive-line bg-abusive-soft text-abusive' : 'border-line bg-white text-ink-2',
               )}
             >
               {scanMessageText}
@@ -291,48 +275,52 @@ export function ScannerScreen({
         </div>
         {/* Exemplos / outro produto */}
         <div className="min-w-0">
-          <section className="mt-8 lg:mt-5">
+          <section className="mt-8 lg:mt-4">
             <SectionHeading
               title={product || detected ? t('scanner.otherProduct') : t('scanner.quickTitle')}
               subtitle={product || detected ? undefined : t('scanner.quickSubtitle')}
             />
-            <div role="tablist" className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:mb-4 lg:flex-wrap lg:px-0">
-              {CATALOG_TABS.map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={catalogTab === tab}
-                  onClick={() => setCatalogTab(tab)}
-                  className={cn(
-                    'h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors',
-                    catalogTab === tab ? 'bg-ink text-white' : 'bg-muted hover:bg-muted-2',
-                  )}
-                >
-                  {t(`category.${tab}`)}
-                </button>
-              ))}
-            </div>
-            <div key={catalogTab} className="grid animate-fade-in grid-cols-2 gap-2 lg:gap-3">
-              {catalog.filter((p) => (catalogTab === 'popular' ? p.quick : p.category === catalogTab)).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => selectProduct(p, true)}
-                  className={cn(
-                    'flex items-center gap-3 rounded-xl border p-3 text-start transition-colors',
-                    productId === p.id ? 'border-ink bg-muted' : 'border-line hover:bg-muted',
-                  )}
-                >
-                  <span className="text-[28px] leading-none">{p.emoji}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold">{productShort(p)}</span>
-                    <span className="block truncate text-xs text-ink-2">
-                      {inBrazil ? t('scanner.asked', { price: formatMoney(examplePrice(p, city)) }) : productUnit(p)}
+            <div className="panel overflow-hidden">
+              <div role="tablist" className="no-scrollbar flex overflow-x-auto border-b border-line px-1">
+                {CATALOG_TABS.map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={catalogTab === tab}
+                    onClick={() => setCatalogTab(tab)}
+                    className={cn(
+                      'h-12 shrink-0 whitespace-nowrap border-b-[3px] px-3 text-sm font-semibold transition-colors',
+                      catalogTab === tab ? 'border-action text-action' : 'border-transparent text-ink-2 hover:text-ink',
+                    )}
+                  >
+                    {t(`category.${tab}`)}
+                  </button>
+                ))}
+              </div>
+              {/* As linhas entre os itens são o fundo aparecendo no vão de 1px */}
+              <div key={catalogTab} className="grid animate-fade-in grid-cols-2 gap-px bg-line">
+                {catalog.filter((p) => (catalogTab === 'popular' ? p.quick : p.category === catalogTab)).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => selectProduct(p, true)}
+                    aria-pressed={productId === p.id}
+                    className={cn(
+                      'flex min-h-[64px] items-center gap-3 px-3 py-2.5 text-start transition-colors last:odd:col-span-2',
+                      productId === p.id ? 'bg-action-soft' : 'bg-white hover:bg-ground',
+                    )}
+                  >
+                    <span className="text-2xl leading-none" aria-hidden>{p.emoji}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{productShort(p)}</span>
+                      <span className="block truncate text-xs text-ink-2">
+                        {inBrazil ? t('scanner.asked', { price: formatMoney(examplePrice(p, city)) }) : productUnit(p)}
+                      </span>
                     </span>
-                  </span>
-                </button>
-              ))}
+                  </button>
+                ))}
+              </div>
             </div>
           </section>
 
@@ -345,64 +333,60 @@ export function ScannerScreen({
 
 /* ------------------------------------------------------------------ */
 
-const CYCLE_EMOJIS = PRODUCTS.map((p) => p.emoji);
-const CYCLE_MS = 1800;
+/** Foto ou item → valor cobrado → veredito: mostra em que ponto a pessoa está */
+function Steps({ current }: { current: number }) {
+  const { t } = useI18n();
+  const labels = [t('landing.step1Title'), t('result.presetCharged'), t('landing.step2Title')];
+  return (
+    <ol className="mt-4 grid grid-cols-3 gap-2">
+      {labels.map((label, i) => (
+        <li
+          key={i}
+          aria-current={i === current ? 'step' : undefined}
+          className={cn('flex gap-1.5 border-t-[3px] pt-2 text-xs leading-4 sm:text-sm', i <= current ? 'border-action' : 'border-muted-2')}
+        >
+          {i < current ? (
+            <Check className="h-4 w-4 shrink-0 stroke-[2.5] text-action" />
+          ) : (
+            <span className={cn('font-mono font-semibold tabular-nums', i === current ? 'text-action' : 'text-ink-2')}>{i + 1}</span>
+          )}
+          <span className={i === current ? 'font-bold' : 'font-medium text-ink-2'}>{label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
-/** Antes da foto: card claro com um quadro de foco que "respira" e produtos se alternando. */
+/** Antes da foto: o que fazer e os botões, sem enfeite. Depois de escolher um item, encolhe. */
 function CapturePanel({ compact, onCamera, onGallery }: { compact: boolean; onCamera: () => void; onGallery: () => void }) {
   const { t } = useI18n();
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (compact || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % CYCLE_EMOJIS.length), CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, [compact]);
-
   return (
-    <section className={cn('rounded-2xl bg-muted text-center', compact ? 'p-4' : 'px-5 pb-5 pt-7 lg:px-8 lg:pb-8 lg:pt-12')}>
-      {!compact && (
+    <section className={cn('panel p-4', !compact && 'lg:p-8 desk:border-dashed desk:border-ink-3')}>
+      {compact ? (
+        <p className="text-sm font-semibold">{t('scanner.newPhoto')}</p>
+      ) : (
         <>
-          <div className="relative mx-auto grid h-28 w-28 place-items-center">
-            <FocusCorners />
-            <span key={index} className="text-5xl motion-safe:animate-emoji-in" aria-hidden>
-              {CYCLE_EMOJIS[index]}
-            </span>
-          </div>
-          <p className="mt-4 text-lg font-semibold">
+          <p className="text-lg font-bold">
             <span className="desk:hidden">{t('scanner.idleTitle')}</span>
             <span className="hidden desk:inline">{t('scanner.dropTitle')}</span>
           </p>
-          <p className="mx-auto mt-1 max-w-[280px] text-sm text-ink-2">{t('scanner.idleHint')}</p>
+          <p className="mt-1 text-sm text-ink-2 lg:text-base">{t('scanner.idleHint')}</p>
         </>
       )}
-      {compact && <p className="text-sm font-medium text-ink-2">{t('scanner.newPhoto')}</p>}
-      <div className={cn('flex gap-2', compact ? 'mt-3' : 'mt-5')}>
-        <Button size={compact ? 'md' : 'lg'} className="flex-1 desk:hidden" onClick={onCamera}>
+      <div className={cn('flex gap-2', compact ? 'mt-3' : 'mt-4 lg:mt-6')}>
+        <Button size={compact ? 'md' : 'lg'} variant={compact ? 'secondary' : 'primary'} className="flex-1 desk:hidden" onClick={onCamera}>
           <Camera className="h-5 w-5" /> {t('scanner.takePhoto')}
         </Button>
-        <Button size={compact ? 'md' : 'lg'} variant="secondary" className="bg-white hover:bg-white/70 desk:hidden" onClick={onGallery} aria-label={t('scanner.gallery')}>
+        <Button size={compact ? 'md' : 'lg'} variant="secondary" className="desk:hidden" onClick={onGallery} aria-label={t('scanner.gallery')}>
           <ImageUp className="h-5 w-5" />
           <span className="max-[360px]:hidden">{t('scanner.fromGallery')}</span>
         </Button>
         {/* No computador não há câmera traseira: um botão só, que abre os arquivos */}
-        <Button size={compact ? 'md' : 'lg'} className="hidden flex-1 desk:inline-flex" onClick={onGallery}>
+        <Button size={compact ? 'md' : 'lg'} variant={compact ? 'secondary' : 'primary'} className="hidden desk:inline-flex" onClick={onGallery}>
           <ImageUp className="h-5 w-5" /> {t('scanner.choosePhoto')}
         </Button>
       </div>
     </section>
-  );
-}
-
-function FocusCorners() {
-  const corner = 'absolute h-6 w-6 border-ink/70';
-  return (
-    <div className="pointer-events-none absolute inset-0 motion-safe:animate-breathe" aria-hidden>
-      <span className={cn(corner, 'left-0 top-0 rounded-tl-xl border-l-[3px] border-t-[3px]')} />
-      <span className={cn(corner, 'right-0 top-0 rounded-tr-xl border-r-[3px] border-t-[3px]')} />
-      <span className={cn(corner, 'bottom-0 left-0 rounded-bl-xl border-b-[3px] border-l-[3px]')} />
-      <span className={cn(corner, 'bottom-0 right-0 rounded-br-xl border-b-[3px] border-r-[3px]')} />
-    </div>
   );
 }
 
@@ -415,24 +399,22 @@ interface PhotoPanelProps {
   onClear: () => void;
 }
 
-/** A foto em tamanho moderado: durante a análise, véu claro e uma faixa suave passando. */
+/** A foto em tamanho moderado: durante a análise, véu claro e uma linha de leitura passando. */
 function PhotoPanel({ photoUrl, scanning, label, onRetake, onClear }: PhotoPanelProps) {
   const { t } = useI18n();
   return (
-    <section className="relative h-56 animate-fade-in lg:h-72 overflow-hidden rounded-2xl bg-muted">
+    <section className="relative h-52 animate-fade-in overflow-hidden rounded-xl border border-line bg-muted lg:h-72">
       <img src={photoUrl} alt={t('scanner.photoAlt')} className="h-full w-full object-cover" />
 
       {scanning && (
         <>
           <div className="absolute inset-0 bg-white/40" />
-          <div className="absolute inset-x-0 top-0 h-full motion-safe:animate-scan-band">
-            <div className="h-1/3 bg-gradient-to-b from-transparent via-fair/35 to-transparent" />
-          </div>
+          <div className="absolute inset-x-0 h-0.5 bg-action motion-safe:animate-scan" />
         </>
       )}
 
       <div className="absolute start-3 top-3">
-        <span className="flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold shadow-sm">
+        <span className="flex items-center gap-2 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-semibold">
           {scanning ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" /> {t('scanner.analyzing')}
@@ -450,7 +432,7 @@ function PhotoPanel({ photoUrl, scanning, label, onRetake, onClear }: PhotoPanel
             onClick={onRetake}
             aria-label={t('scanner.retake')}
             title={t('scanner.retake')}
-            className="grid h-10 w-10 place-items-center rounded-full bg-white/95 shadow-sm transition-colors hover:bg-white"
+            className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white transition-colors hover:bg-muted"
           >
             <Camera className="h-5 w-5" />
           </button>
@@ -459,7 +441,7 @@ function PhotoPanel({ photoUrl, scanning, label, onRetake, onClear }: PhotoPanel
             onClick={onClear}
             aria-label={t('common.clear')}
             title={t('common.clear')}
-            className="grid h-10 w-10 place-items-center rounded-full bg-white/95 shadow-sm transition-colors hover:bg-white"
+            className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white transition-colors hover:bg-muted"
           >
             <RotateCcw className="h-5 w-5" />
           </button>
@@ -548,42 +530,41 @@ function FairPriceCard({
   };
 
   return (
-    <section ref={sectionRef} className="mt-4 scroll-mt-40 animate-fade-in rounded-2xl border border-line p-4 lg:scroll-mt-24 lg:p-6">
-      <div className="flex items-center gap-3">
-        <ItemThumb
-          image={detected?.image}
-          emoji={product?.emoji ?? CUSTOM_EMOJI}
-          className={detected?.image ? 'h-16 w-16' : undefined}
-        />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{name}</p>
-          {subtitle && <p className="text-sm text-ink-2">{subtitle}</p>}
+    <section ref={sectionRef} className="panel mt-3 scroll-mt-32 animate-fade-in">
+      <div className="p-4 lg:p-6">
+        <div className="flex items-center gap-3">
+          <ItemThumb
+            image={detected?.image}
+            emoji={product?.emoji ?? CUSTOM_EMOJI}
+            className={detected?.image ? 'h-16 w-16' : undefined}
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-bold leading-tight">{name}</p>
+            {subtitle && <p className="text-sm text-ink-2">{subtitle}</p>}
+          </div>
+        </div>
+        <div className="-mb-2 mt-1 flex flex-wrap items-center gap-x-5">
+          <GoogleLink query={detected?.name ?? (product && city.currency !== 'BRL' ? product.nameEn : product?.name) ?? name} />
+          {range && 'speechSynthesis' in window && (
+            <button
+              type="button"
+              onClick={speakSummary}
+              className="inline-flex min-h-[2.75rem] items-center gap-1.5 text-sm font-semibold text-action underline-offset-4 hover:underline"
+            >
+              <Volume2 className="h-4 w-4 rtl:-scale-x-100" /> {t('scanner.listen')}
+            </button>
+          )}
+          {detected?.image && <PhotoCredit image={detected.image} />}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <GoogleLink query={detected?.name ?? (product && city.currency !== 'BRL' ? product.nameEn : product?.name) ?? name} />
-        {range && 'speechSynthesis' in window && (
-          <button
-            type="button"
-            onClick={speakSummary}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium transition-colors hover:bg-muted-2"
-          >
-            <Volume2 className="h-4 w-4 rtl:-scale-x-100" /> {t('scanner.listen')}
-          </button>
-        )}
-        {detected?.image && <PhotoCredit image={detected.image} />}
-      </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-2">
-        {t('scanner.fairPriceIn', { city: city.name })}
-        {ai ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2 py-0.5 text-xs font-semibold text-ink">
-            <Sparkles className="h-3 w-3" /> {t('scanner.aiEstimate')}
-          </span>
-        ) : (
-          fallback && <CityBadge city={city} />
-        )}
-      </div>
+      <div className="perforation" />
+
+      <div className="p-4 lg:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <p className="label">{t('scanner.fairPriceIn', { city: city.name })}</p>
+          {ai ? <p className="text-xs text-ink-2">{t('scanner.aiEstimate')}</p> : fallback && <CityBadge city={city} />}
+        </div>
 
       {estimate.status === 'loading' && (
         <div className="mt-2 animate-fade-in" aria-busy="true">
@@ -591,9 +572,9 @@ function FairPriceCard({
           <p className="mt-2 flex items-center gap-2 text-sm text-ink-2">
             <Loader2 className="h-4 w-4 animate-spin" /> {t('scanner.aiEstimating')}
           </p>
-          <div className="mt-4 grid grid-cols-3 gap-1.5">
+          <div className="mt-4 grid grid-cols-3 gap-1">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-1.5 animate-pulse rounded-full bg-muted-2" />
+              <div key={i} className="h-2 animate-pulse bg-muted-2" />
             ))}
           </div>
         </div>
@@ -605,11 +586,11 @@ function FairPriceCard({
 
       {range && (
         <>
-          <p dir="ltr" className="mt-1 animate-fade-in text-start text-3xl font-bold tracking-tight tabular-nums">
+          <p dir="ltr" className="mt-1 animate-fade-in text-left rtl:text-right font-mono text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">
             {formatMoney(range.fairMin)} – {formatMoney(range.fairMax)}
           </p>
           {!isSameCurrency(fx) && (
-            <p className="text-sm text-ink-2">
+            <p dir="ltr" className="text-left rtl:text-right font-mono text-sm tabular-nums text-ink-2">
               ≈ {formatForeign(range.fairMin, fx)} – {formatForeign(range.fairMax, fx)}
             </p>
           )}
@@ -622,7 +603,7 @@ function FairPriceCard({
         </>
       )}
 
-      {range && <div className="mt-5 border-t border-line pt-4">
+      {range && <div className="mt-5 border-t border-line pt-5">
         <MoneyField
           id="price"
           currency={city.currency}
@@ -642,7 +623,7 @@ function FairPriceCard({
           }
         />
 
-        {verdict && <LiveVerdict verdict={verdict} price={price} fairMax={range.fairMax} />}
+        {verdict && <LiveVerdict verdict={verdict} price={price} fairMax={range.fairMax} fx={fx} />}
 
         <Button
           size="lg"
@@ -652,38 +633,40 @@ function FairPriceCard({
         >
           {t('scanner.fullAnalysis')}
         </Button>
-        {ai && <p className="mt-3 text-center text-xs text-ink-3">{t('scanner.aiDisclaimer')}</p>}
-      </div>}
+        {ai && <p className="mt-3 text-center text-xs text-ink-2">{t('scanner.aiDisclaimer')}</p>}
+        </div>}
+      </div>
     </section>
   );
 }
 
-function LiveVerdict({ verdict, price, fairMax }: { verdict: VerdictLevel; price: number; fairMax: number }) {
+/** Veredito na hora: a cor, o texto e os dois valores lado a lado */
+function LiveVerdict({ verdict, price, fairMax, fx }: { verdict: VerdictLevel; price: number; fairMax: number; fx: FxContext }) {
   const { t } = useI18n();
-  const meta = VERDICT_META[verdict];
   const Icon = VERDICT_ICONS[verdict];
   const over = price - fairMax;
+  const home = isSameCurrency(fx) ? '' : formatForeign(price, fx);
 
   return (
-    <div
-      key={verdict}
-      className="mt-4 flex animate-fade-in items-start gap-3 rounded-xl p-3"
-      style={{ background: `${meta.color}1F` }}
-      role="status"
-    >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: meta.color }}>
-        <Icon className="h-5 w-5 text-ink" strokeWidth={2.5} />
-      </span>
-      <div className="min-w-0">
-        <p className="font-semibold" style={{ color: meta.text }}>
-          {t(`verdict.${verdict}`)}
-        </p>
-        <p className="text-sm text-ink">
-          {verdict === 'fair'
-            ? t('scanner.liveFair')
-            : t('scanner.liveAbove', { amount: formatMoney(over), pct: Math.round((over / fairMax) * 100) })}
-        </p>
-      </div>
+    <div key={verdict} className={cn('mt-4 animate-fade-in rounded-lg border p-4', VERDICT_TONE[verdict])} role="status">
+      <p className="flex items-center gap-2 text-lg font-bold leading-tight">
+        <Icon className="h-6 w-6 shrink-0 stroke-2" /> {t(`verdict.${verdict}`)}
+      </p>
+      <p className="mt-1 text-sm text-ink">
+        {verdict === 'fair'
+          ? t('scanner.liveFair')
+          : t('scanner.liveAbove', { amount: formatMoney(over), pct: Math.round((over / fairMax) * 100) })}
+      </p>
+      {home && (
+        <div className="mt-3 grid grid-cols-2 gap-4 border-t border-ink/15 pt-3 text-ink">
+          <Datum label={fx.local}>
+            <bdi dir="ltr">{formatMoney(price)}</bdi>
+          </Datum>
+          <Datum label={fx.code}>
+            <bdi dir="ltr">{home}</bdi>
+          </Datum>
+        </div>
+      )}
     </div>
   );
 }

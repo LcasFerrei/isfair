@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ArrowLeft, FileText, Languages, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, FileText, Languages, ShieldCheck } from '../components/icons';
 import { Logo } from '../components/Logo';
 import { CONTACT_EMAIL, LEGAL_UPDATED_AT } from '../config';
 import { useI18n } from '../i18n';
@@ -46,21 +46,23 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
   return (
     <div className="min-h-dvh bg-white">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-line bg-white">
+        <div className="bg-navy text-white">
+        <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2 sm:px-6">
           <button
             type="button"
             onClick={goBack}
             aria-label={t('common.back')}
-            className="-ms-2 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
+            className="-ms-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-navy-2"
           >
             <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
           </button>
           <Link to="landing" aria-label="IsFair">
-            <Logo />
+            <Logo inverted />
           </Link>
         </div>
-        <nav className="mx-auto flex max-w-3xl gap-2 px-4 pb-3 sm:px-6" aria-label={t('menu.terms')}>
+        </div>
+        <nav className="mx-auto flex max-w-3xl gap-6 px-4 sm:px-6" aria-label={t('menu.terms')}>
           {(
             [
               ['terms', FileText, t('landing.terms')],
@@ -72,8 +74,8 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
               to={id}
               aria-current={doc === id ? 'page' : undefined}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors',
-                doc === id ? 'bg-ink text-white' : 'bg-muted hover:bg-muted-2',
+                'inline-flex h-12 items-center gap-1.5 border-b-[3px] text-sm font-semibold transition-colors',
+                doc === id ? 'border-action text-action' : 'border-transparent text-ink-2 hover:text-ink',
               )}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -83,17 +85,17 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
       </header>
 
       <main key={doc} className="mx-auto max-w-3xl animate-fade-in px-4 pb-20 pt-8 sm:px-6">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{content.title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{content.title}</h1>
         <p className="mt-2 text-sm text-ink-2">{t('legal.updated', { date: updated })}</p>
 
         {docLang !== 'pt' && (
-          <p className="mt-4 flex items-start gap-2 rounded-xl bg-muted px-4 py-3 text-sm text-ink-2">
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-line bg-ground px-4 py-3 text-sm text-ink-2">
             <Languages className="mt-0.5 h-4 w-4 shrink-0" /> {t('legal.languageNotice')}
           </p>
         )}
 
         {/* O texto segue o idioma do documento (pt ou en), inclusive a direção, também com o app em árabe */}
-        <div lang={docLang} dir="ltr" className="text-start">
+        <div lang={docLang} dir="ltr" className="text-left rtl:text-right">
           <p className="mt-6 text-lg leading-relaxed">{content.intro}</p>
 
           <nav className="mt-8 rounded-2xl border border-line p-5" aria-label={t('legal.contents')}>

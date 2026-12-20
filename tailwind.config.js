@@ -1,20 +1,30 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
+const SCRIPTS = ['"Segoe UI"', '"Noto Sans Arabic"', '"Hiragino Sans"', '"Yu Gothic UI"', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans CJK JP"'];
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Paleta institucional: cores sólidas, bordas no lugar de sombras
       colors: {
-        ink: { DEFAULT: '#0B1B3D', 2: '#5B6478', 3: '#A3AAB8' },
-        muted: { DEFAULT: '#F2F4F7', 2: '#E6E9EF' },
-        line: '#E6E9EF',
-        fair: { DEFAULT: '#00C48C', text: '#00875F' },
-        tourist: { DEFAULT: '#FFB800', text: '#9A6B00' },
-        abusive: { DEFAULT: '#FF4D4D', text: '#D63030' },
+        ground: '#F4F6F9',
+        ink: { DEFAULT: '#0F172A', 2: '#526071', 3: '#6B7788' },
+        muted: { DEFAULT: '#EDF0F5', 2: '#DCE2EA' },
+        line: '#DCE2EA',
+        navy: { DEFAULT: '#0B2545', 2: '#12325C' },
+        action: { DEFAULT: '#0066B3', dark: '#005494', soft: '#E6F0F8' },
+        // Só para o veredito de preço e avisos equivalentes (certo, atenção, erro)
+        fair: { DEFAULT: '#0D6832', text: '#0D6832', soft: '#E8F5ED', line: '#B8E0C7' },
+        tourist: { DEFAULT: '#8A5300', text: '#8A5300', soft: '#FEF4E0', line: '#F3D396' },
+        abusive: { DEFAULT: '#A31621', text: '#A31621', soft: '#FDECEE', line: '#F0BFC4' },
       },
+      borderRadius: { md: '4px', lg: '6px', xl: '8px', '2xl': '10px', '3xl': '12px' },
+      // As fontes do projeto não têm árabe, japonês nem chinês: esses alfabetos caem nas fontes do aparelho
       fontFamily: {
-        sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+        sans: ['"Plus Jakarta Sans"', ...SCRIPTS, ...defaultTheme.fontFamily.sans],
+        mono: ['"IBM Plex Mono"', ...SCRIPTS, ...defaultTheme.fontFamily.mono],
       },
       keyframes: {
         // Carimbo do recibo: cai grande sobre o papel e assenta inclinado
@@ -31,6 +41,32 @@ export default {
         'fade-in': {
           '0%': { opacity: '0', transform: 'translateY(6px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        // Página inicial: zoom lento na foto, barra do tempo, textos subindo e selo caindo
+        kenburns: {
+          '0%': { transform: 'scale(1)' },
+          '100%': { transform: 'scale(1.08)' },
+        },
+        progress: {
+          '0%': { transform: 'scaleX(0)' },
+          '100%': { transform: 'scaleX(1)' },
+        },
+        rise: {
+          '0%': { opacity: '0', transform: 'translateY(18px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'fly-across': {
+          '0%': { transform: 'translateX(-5%)' },
+          '100%': { transform: 'translateX(118%)' },
+        },
+        'fly-arc': {
+          '0%, 100%': { transform: 'translateY(14px) rotate(-5deg)' },
+          '50%': { transform: 'translateY(-8px) rotate(0deg)' },
+        },
+        'stamp-flat': {
+          '0%': { opacity: '0', transform: 'scale(1.6)' },
+          '60%': { opacity: '1', transform: 'scale(0.95)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
         },
         scan: {
           '0%, 100%': { top: '12%' },
@@ -84,6 +120,12 @@ export default {
       },
       animation: {
         marquee: 'marquee 60s linear infinite',
+        kenburns: 'kenburns 8s linear both',
+        progress: 'progress 6s linear both',
+        rise: 'rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both',
+        'fly-across': 'fly-across 3.2s 0.4s cubic-bezier(0.4, 0.1, 0.6, 0.9) both',
+        'fly-arc': 'fly-arc 3.2s 0.4s ease-in-out both',
+        'stamp-flat': 'stamp-flat 0.4s cubic-bezier(0.3, 0.7, 0.4, 1) both',
         stamp: 'stamp 0.45s cubic-bezier(0.3, 0.7, 0.4, 1) both',
         'fade-in': 'fade-in 0.2s ease-out both',
         'sheet-up': 'sheet-up 0.28s cubic-bezier(0.32, 0.72, 0, 1) both',

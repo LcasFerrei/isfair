@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight, Check, X } from '../components/icons';
 import { useAuth } from '../auth/AuthContext';
 import { AdSlot } from '../components/AdSlot';
 import { CurrencyTabs } from '../components/CurrencyTabs';

@@ -20,7 +20,7 @@ export function Logo({ inverted, tagline, className }: { inverted?: boolean; tag
       <LogoMark className={inverted ? 'ring-1 ring-white/20' : undefined} />
       <span>
         {/* Cores do símbolo; no fundo claro, tons mais escuros para o texto continuar legível */}
-        <span className="block text-xl font-extrabold leading-none tracking-tight">
+        <span className="block text-xl font-bold leading-none tracking-tight">
           <span className={inverted ? 'text-[#6CFDAE]' : 'text-[#00A86B]'}>Is</span>
           <span className={inverted ? 'text-[#00B4F8]' : 'text-[#0091D5]'}>Fair</span>
         </span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from './icons';
 import { CURRENCIES } from '../data/mockData';
 import { WALLET_CURRENCIES } from '../data/money';
 import { useI18n } from '../i18n';
@@ -25,7 +25,7 @@ const RESUME_DELAY_MS = 2500;
 
 /**
  * Carrossel de moedas (bandeira + código): setas nas pontas quando há mais abas daquele lado,
- * degradê nas bordas, encaixe em cada aba e arrastar com o mouse. A aba ativa sempre fica à vista.
+ * encaixe em cada aba e arrastar com o mouse. A aba ativa sempre fica à vista.
  * Com autoPlay, a lista é renderizada duas vezes e a rolagem volta ao início sem salto visível.
  */
 export function CurrencyTabs({ value, onChange, label, autoPlay = false, className }: CurrencyTabsProps) {
@@ -152,12 +152,12 @@ export function CurrencyTabs({ value, onChange, label, autoPlay = false, classNa
     const Icon = side === 'start' ? ChevronLeft : ChevronRight;
     return (
       <>
-        {/* Degradê para indicar que há mais moedas */}
+        {/* Fundo sólido atrás da seta: a aba cortada já mostra que há mais moedas */}
         <span
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-y-0 z-10 w-16 from-white to-transparent transition-opacity',
-            side === 'start' ? 'start-0 bg-gradient-to-r rtl:bg-gradient-to-l' : 'end-0 bg-gradient-to-l rtl:bg-gradient-to-r',
+            'pointer-events-none absolute inset-y-0 z-10 w-12 bg-ground transition-opacity',
+            side === 'start' ? 'start-0' : 'end-0',
             visible ? 'opacity-100' : 'opacity-0',
           )}
         />
@@ -167,7 +167,7 @@ export function CurrencyTabs({ value, onChange, label, autoPlay = false, classNa
           aria-label={t(side === 'start' ? 'common.previous' : 'common.next')}
           onClick={() => page(side === 'start' ? -1 : 1)}
           className={cn(
-            'absolute top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white shadow-md ring-1 ring-line transition-all hover:bg-muted',
+            'absolute top-1/2 z-20 grid h-11 w-10 -translate-y-1/2 place-items-center rounded-lg bg-white ring-1 ring-line transition-all hover:bg-muted',
             side === 'start' ? 'start-0' : 'end-0',
             visible ? 'opacity-100' : 'pointer-events-none scale-75 opacity-0',
           )}
@@ -207,7 +207,7 @@ export function CurrencyTabs({ value, onChange, label, autoPlay = false, classNa
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         className={cn(
-          'no-scrollbar flex gap-2 overflow-x-auto scroll-px-10 select-none',
+          'no-scrollbar flex gap-2 overflow-x-auto scroll-px-12 select-none',
           // O encaixe brigaria com o movimento contínuo
           !looping && 'snap-x snap-proximity',
         )}
@@ -230,8 +230,8 @@ export function CurrencyTabs({ value, onChange, label, autoPlay = false, classNa
                 }}
                 title={currencyName(code)}
                 className={cn(
-                  'flex h-10 shrink-0 snap-start items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors',
-                  selected ? 'bg-ink text-white' : 'bg-muted hover:bg-muted-2',
+                  'flex h-11 shrink-0 snap-start items-center gap-2 rounded-lg border px-4 font-mono text-sm font-semibold transition-colors',
+                  selected ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
                 )}
               >
                 {currency && <Flag code={currency.flag} className="pointer-events-none h-3.5" />}

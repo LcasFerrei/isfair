@@ -25,18 +25,18 @@ export function PriceRangeBar({ range, verdict, currency }: PriceRangeBarProps) 
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-1.5">
+    <div className="grid grid-cols-3 gap-1">
       {segments.map((s) => {
         const active = verdict === s.level;
         const dimmed = verdict !== null && !active;
         return (
           <div key={s.level}>
             <div
-              className="h-1.5 rounded-full transition-colors"
-              style={{ background: dimmed ? '#E6E9EF' : VERDICT_META[s.level].color }}
+              className="h-2 transition-colors"
+              style={{ background: dimmed ? '#DCE2EA' : VERDICT_META[s.level].color }}
             />
-            <p className={cn('mt-2 text-sm', active ? 'font-semibold' : 'text-ink-2')}>{t(`verdict.${s.level}.short`)}</p>
-            <p dir="ltr" className={cn('text-start text-sm tabular-nums', active ? 'font-semibold' : 'text-ink-2')}>
+            <p className={cn('mt-2 text-xs', active ? 'font-bold' : 'text-ink-2')}>{t(`verdict.${s.level}.short`)}</p>
+            <p dir="ltr" className={cn('text-left rtl:text-right font-mono text-xs tabular-nums sm:text-sm', active ? 'font-semibold' : 'text-ink-2')}>
               {s.value}
             </p>
           </div>

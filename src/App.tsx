@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { History as HistoryIcon, Home, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from 'lucide-react';
+import { History as HistoryIcon, Home, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
 import { useAuth } from './auth/AuthContext';
 import { AppFooter } from './components/AppFooter';
 import { AppMenu, type MenuSection } from './components/AppMenu';
@@ -20,6 +20,7 @@ import { useLocalStorage } from './hooks/useLocalStorage';
 import { breakdown, mergeWallets, piecesToWallet, walletTotal } from './lib/cash';
 import { convert, setLocalCurrency, uid } from './lib/format';
 import { sendReport } from './lib/community';
+import { clearStartAt, readStartAt } from './lib/startTab';
 import { getVerdict, pickTipIndex } from './lib/pricing';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { NotificationsScreen, describeNotification } from './screens/NotificationsScreen';
@@ -67,11 +68,14 @@ export default function App() {
   const { t } = i18n;
   const { user, signOut } = useAuth();
   const { navigate } = useRouter();
-  const [tab, setTab] = useState<Tab>('scanner');
+  // Vindo do painel da página inicial, abre direto na tela escolhida
+  const [startAt] = useState(readStartAt);
+  useEffect(clearStartAt, []);
+  const [tab, setTab] = useState<Tab>(startAt?.tab ?? 'scanner');
   const [storedCity, setCity] = useLocalStorage<City>('isfair:city-v2', DEFAULT_CITY);
   const [currency, setCurrency] = useLocalStorage<CurrencyCode>('isfair:currency', detectCurrency());
   const [history, setHistory] = useLocalStorage<Consultation[]>('isfair:history', []);
-  const [productId, setProductId] = useState<string | null>(null);
+  const [productId, setProductId] = useState<string | null>(startAt?.productId ?? null);
   const [priceInput, setPriceInput] = useState('');
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [cashRequest, setCashRequest] = useState<CashRequest | null>(null);
@@ -295,7 +299,7 @@ export default function App() {
 
   return (
     // Até 1023px é o app em coluna; a partir de `lg` vira site: menu no topo, telas em colunas e rodapé
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-white sm:border-x sm:border-line lg:max-w-none lg:border-x-0 print:max-w-none print:border-0">
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-ground sm:border-x sm:border-line lg:max-w-none lg:border-x-0 print:max-w-none print:border-0 print:bg-white">
       <Header
         tab={tab}
         onTabChange={changeTab}

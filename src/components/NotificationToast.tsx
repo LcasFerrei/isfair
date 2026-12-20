@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell, X } from './icons';
 import { useI18n } from '../i18n';
 
 const VISIBLE_MS = 5000;
@@ -31,12 +31,10 @@ export function NotificationToast({ toast, onOpen, onClose }: NotificationToastP
     >
       <div
         key={toast.id}
-        className="pointer-events-auto flex w-full max-w-[448px] animate-scale-in items-start gap-3 rounded-2xl bg-ink p-3 pe-2 text-white shadow-2xl shadow-ink/30"
+        className="pointer-events-auto flex w-full max-w-[448px] animate-scale-in items-start gap-3 rounded-2xl border border-white/25 bg-navy p-4 pe-2 text-white"
       >
         <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-3 text-start">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fair text-ink">
-            <Bell className="h-5 w-5" />
-          </span>
+          <Bell className="mt-0.5 h-5 w-5 shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{toast.title}</span>
             <span className="mt-0.5 line-clamp-2 text-sm text-white/75">{toast.body}</span>
@@ -46,7 +44,7 @@ export function NotificationToast({ toast, onOpen, onClose }: NotificationToastP
           type="button"
           onClick={onClose}
           aria-label={t('common.close')}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          className="-my-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>

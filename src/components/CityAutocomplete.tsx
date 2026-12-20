@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Loader2, MapPin, X } from 'lucide-react';
+import { CityBadge } from './CityBadge';
+import { ChevronDown, Loader2, MapPin, X } from './icons';
 import { CURATED_CITIES } from '../data/cities';
 import { useCitySearch } from '../hooks/useCitySearch';
 import { useI18n } from '../i18n';
@@ -25,10 +26,27 @@ interface CityAutocompleteProps {
   /** Não aparecem nas sugestões (ex.: o destino vizinho na viagem) */
   exclude?: City[];
   onChange: (city: City | null) => void;
+  /** 'bar' = dentro da barra do topo do app: sem caixa, com o selo de dados locais nas opções */
+  variant?: 'field' | 'bar';
+  /** Aparecem ao entrar no campo, antes de digitar */
+  recents?: City[];
+  /** Junta os arredores à cidade com dados locais mais próxima (ver resolvePlace) */
+  snap?: boolean;
 }
 
 /** Campo de destino como nos sites de companhia aérea: as sugestões aparecem embaixo, conforme a pessoa digita. */
-export function CityAutocomplete({ id, label, showLabel = false, placeholder, value, exclude = [], onChange }: CityAutocompleteProps) {
+export function CityAutocomplete({
+  id,
+  label,
+  showLabel = false,
+  placeholder,
+  value,
+  exclude = [],
+  onChange,
+  variant = 'field',
+  recents = [],
+  snap = false,
+}: CityAutocompleteProps) {
   const { t, info } = useI18n();
   /** null = não está digitando: o campo mostra a cidade escolhida */
   const [typed, setTyped] = useState<string | null>(null);
@@ -36,14 +54,17 @@ export function CityAutocomplete({ id, label, showLabel = false, placeholder, va
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const { trimmed, active, results, searching, error } = useCitySearch(query, info.api, false);
+  const { trimmed, active, results, searching, error } = useCitySearch(query, info.api, snap);
 
   // As cidades conhecidas pelo app aparecem na hora, sem esperar a busca
   const known = active ? CURATED_CITIES.filter((c) => plain(c.name).startsWith(plain(trimmed))) : [];
-  const options = [...known, ...results.filter((r) => !known.some((k) => k.id === r.id))]
+  const bar = variant === 'bar';
+  const found = [...known, ...results.filter((r) => !known.some((k) => k.id === r.id))]
     .filter((c) => !exclude.some((e) => e.id === c.id))
     .slice(0, MAX_OPTIONS);
-  const expanded = open && active;
+  const showRecents = !active && query === '' && recents.length > 0;
+  const options = showRecents ? recents : found;
+  const expanded = open && (active || showRecents);
   const current = Math.min(highlighted, options.length - 1);
 
   const choose = (city: City) => {
@@ -70,11 +91,18 @@ export function CityAutocomplete({ id, label, showLabel = false, placeholder, va
 
   return (
     <div className="relative">
-      <div className="flex h-14 items-center gap-3 rounded-lg bg-muted px-4 transition-colors focus-within:bg-white focus-within:ring-2 focus-within:ring-ink">
-        <MapPin className="h-5 w-5 shrink-0 text-ink-2" />
+      <div
+        className={cn(
+          'flex items-center transition-colors',
+          bar
+            ? 'h-12 gap-2 border-b-2 border-transparent pe-2 focus-within:border-action hover:bg-ground'
+            : 'h-14 gap-3 rounded-lg border border-line bg-muted px-4 focus-within:border-action focus-within:bg-white focus-within:ring-1 focus-within:ring-action',
+        )}
+      >
+        {!bar && <MapPin className="h-5 w-5 shrink-0 text-ink-2" />}
         <div className="min-w-0 flex-1">
           {showLabel && (
-            <label htmlFor={id} className="block text-xs text-ink-2">
+            <label htmlFor={id} className={bar ? 'label block !leading-3' : 'block text-xs text-ink-2'}>
               {label}
             </label>
           )}
@@ -107,11 +135,16 @@ export function CityAutocomplete({ id, label, showLabel = false, placeholder, va
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            className="block w-full truncate bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-ink-2"
+            className={cn(
+              'block w-full truncate bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-ink-2',
+              // 16px no celular: com menos que isso o iPhone dá zoom ao focar
+              bar && 'cursor-pointer font-bold leading-5 focus:cursor-text lg:text-sm lg:leading-5',
+            )}
           />
         </div>
         {searching && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-ink-2" />}
-        {value && typed === null && (
+        {bar && !searching && <ChevronDown className="pointer-events-none h-4 w-4 shrink-0 text-ink-2" />}
+        {!bar && value && typed === null && (
           <button
             type="button"
             aria-label={t('city.clearSearch')}
@@ -119,7 +152,7 @@ export function CityAutocomplete({ id, label, showLabel = false, placeholder, va
               onChange(null);
               input.current?.focus();
             }}
-            className="-me-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-2 transition-colors hover:bg-muted-2"
+            className="-me-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted-2"
           >
             <X className="h-4 w-4" />
           </button>
@@ -130,8 +163,14 @@ export function CityAutocomplete({ id, label, showLabel = false, placeholder, va
         <div
           // Sem isto o clique tiraria o foco do campo e a lista sumiria antes de escolher
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute inset-x-0 top-full z-20 mt-2 max-h-[min(24rem,50dvh)] animate-fade-in overflow-y-auto overscroll-contain rounded-xl border border-line bg-white py-2 shadow-xl shadow-ink/10"
+          className={cn(
+            'absolute top-full z-20 animate-fade-in overflow-y-auto overscroll-contain rounded-xl border border-ink-3 bg-white py-2',
+            'max-h-[min(24rem,50dvh)]',
+            // Na barra o campo é estreito: a lista fica mais larga que ele
+            bar ? 'start-0 mt-1 w-[min(24rem,calc(100vw-2rem))]' : 'inset-x-0 mt-2',
+          )}
         >
+          {showRecents && <p className="label px-4 pb-1 pt-1.5">{t('city.recent')}</p>}
           <ul id={`${id}-options`} role="listbox" aria-label={label}>
             {options.map((city, index) => (
               <li
@@ -144,10 +183,11 @@ export function CityAutocomplete({ id, label, showLabel = false, placeholder, va
                 className={cn('flex cursor-pointer items-center gap-3 px-4 py-2.5', index === current && 'bg-muted')}
               >
                 <MapPin className="h-5 w-5 shrink-0 text-ink-3" />
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{city.name}</span>
                   <span className="block truncate text-sm text-ink-2">{[city.state, city.country].filter(Boolean).join(', ')}</span>
                 </span>
+                {bar && <CityBadge city={city} />}
               </li>
             ))}
           </ul>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from './icons';
 import { useI18n, type Lang } from '../i18n';
 import { cn } from '../lib/cn';
 import { addDays, isoDay, parseDay } from '../lib/tripConfig';
@@ -93,7 +93,7 @@ export function RangeCalendar({ title, hint, selected, start, end, marks, previe
         disabled={disabled}
         onClick={() => setMonth(month + direction)}
         className={cn(
-          'absolute top-0 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted disabled:invisible',
+          'absolute top-0 grid h-10 w-10 place-items-center rounded-lg transition-colors hover:bg-muted disabled:invisible',
           direction < 0 ? 'start-0' : 'end-0',
         )}
       >
@@ -138,10 +138,10 @@ export function RangeCalendar({ title, hint, selected, start, end, marks, previe
                 onKeyDown={(e) => onKeyDown(e, iso)}
                 style={i === 0 ? { gridColumnStart: blanks + 1 } : undefined}
                 className={cn(
-                  'h-10 text-sm font-semibold tabular-nums transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fair',
+                  'h-11 text-sm font-medium font-mono tabular-nums transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action',
                   'disabled:font-normal disabled:text-ink-3',
-                  marked ? 'rounded-lg bg-ink text-white disabled:text-white' : inRange ? 'bg-fair/15 hover:bg-fair/30' : 'rounded-lg enabled:hover:bg-muted',
+                  marked ? 'rounded-lg bg-action text-white disabled:text-white' : inRange ? 'bg-action-soft hover:bg-muted-2' : 'rounded-lg enabled:hover:bg-muted',
                 )}
               >
                 {i + 1}
@@ -156,7 +156,7 @@ export function RangeCalendar({ title, hint, selected, start, end, marks, previe
   return (
     <div
       ref={root}
-      className="absolute end-0 top-full z-20 mt-2 w-full max-w-[40rem] scroll-mb-24 animate-fade-in rounded-2xl border border-line bg-white p-4 shadow-xl shadow-ink/10 lg:scroll-mb-6 lg:p-5"
+      className="absolute end-0 top-full z-20 mt-2 w-full max-w-[40rem] scroll-mb-24 animate-fade-in rounded-2xl border border-ink-3 bg-white p-4 lg:scroll-mb-6 lg:p-5"
     >
       <p role="status" className="mb-2 text-sm">
         <span className="font-semibold">{title}</span>

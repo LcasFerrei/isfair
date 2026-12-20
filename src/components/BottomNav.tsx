@@ -1,10 +1,10 @@
-import { History as HistoryIcon, Luggage, ScanLine, Wallet as WalletIcon, type LucideIcon } from 'lucide-react';
+import { History as HistoryIcon, Luggage, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import type { Tab } from '../types';
 
 /** Telas principais: barra de baixo no celular, menu do topo no site */
-export const NAV_ITEMS: { tab: Tab; label: UiKey; icon: LucideIcon }[] = [
+export const NAV_ITEMS: { tab: Tab; label: UiKey; icon: IconType }[] = [
   { tab: 'scanner', label: 'nav.scanner', icon: ScanLine },
   { tab: 'trip', label: 'nav.trip', icon: Luggage },
   { tab: 'cash', label: 'nav.wallet', icon: WalletIcon },
@@ -33,17 +33,12 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
                 onClick={() => onChange(tab)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'relative flex w-full flex-col items-center gap-1 pb-2 pt-2.5 text-xs font-medium transition-colors',
-                  isActive ? 'text-ink' : 'text-ink-3',
+                  'relative flex h-[60px] w-full flex-col items-center justify-center gap-1 text-xs transition-colors',
+                  isActive ? 'font-bold text-action' : 'font-medium text-ink-2',
                 )}
               >
-                <span
-                  className={cn(
-                    'absolute top-0 h-[3px] w-10 rounded-b-full transition-colors',
-                    isActive ? 'bg-fair' : 'bg-transparent',
-                  )}
-                />
-                <Icon className="h-6 w-6" strokeWidth={isActive ? 2.25 : 1.75} />
+                <span className={cn('absolute inset-x-0 -top-px h-[3px]', isActive ? 'bg-action' : 'bg-transparent')} />
+                <Icon className={cn('h-6 w-6', isActive && 'stroke-2')} />
                 {t(label)}
               </button>
             </li>

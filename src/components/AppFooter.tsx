@@ -6,7 +6,7 @@ import { Logo } from './Logo';
 export function AppFooter() {
   const { t } = useI18n();
   return (
-    <footer className="hidden border-t border-line lg:block print:hidden">
+    <footer className="hidden border-t border-line bg-white lg:block print:hidden">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-8 text-sm text-ink-2">
         <Logo />
         <div className="flex gap-5">

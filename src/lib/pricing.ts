@@ -9,9 +9,9 @@ export interface VerdictMeta {
 }
 
 export const VERDICT_META: Record<VerdictLevel, VerdictMeta> = {
-  fair: { color: '#00C48C', text: '#00875F' },
-  tourist: { color: '#FFB800', text: '#9A6B00' },
-  abusive: { color: '#FF4D4D', text: '#D63030' },
+  fair: { color: '#0D6832', text: '#0D6832' },
+  tourist: { color: '#8A5300', text: '#8A5300' },
+  abusive: { color: '#A31621', text: '#A31621' },
 };
 
 export function getPriceRange(product: Product, city: City): PriceRange {

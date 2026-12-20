@@ -13,7 +13,7 @@ const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default:
 
 function PageLoader() {
   return (
-    <div className="grid min-h-dvh place-items-center bg-white">
+    <div className="grid min-h-dvh place-items-center bg-ground">
       <LogoMark className="h-12 w-12 motion-safe:animate-breathe" />
     </div>
   );

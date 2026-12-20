@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check } from './icons';
 import { LANGUAGES, useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { FlagCircle } from './ui/Flag';
@@ -30,7 +30,7 @@ export function LanguageSheet({ open, onClose }: { open: boolean; onClose: () =>
                     {l.name}
                   </bdi>
                 </span>
-                <Check className={cn('h-5 w-5 shrink-0', !selected && 'invisible')} strokeWidth={2.5} />
+                <Check className={cn('h-5 w-5 shrink-0', !selected && 'invisible')} />
               </button>
             </li>
           );

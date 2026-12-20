@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Bell, Check, ChevronDown, Loader2, LocateFixed, MapPin, Menu } from 'lucide-react';
+import { Bell, Check, ChevronDown, Loader2, LocateFixed, MapPin, Menu } from './icons';
 import { CURRENCIES } from '../data/mockData';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import { formatDate, formatFx } from '../lib/format';
@@ -9,10 +10,10 @@ import type { PickerKind } from '../screens/SettingsScreen';
 import type { City, CurrencyCode, Tab } from '../types';
 import { Link } from '../router';
 import { isNavActive, NAV_ITEMS } from './BottomNav';
-import { CityPicker } from './CityPicker';
+import { CityAutocomplete } from './CityAutocomplete';
 import { LanguageSheet } from './LanguageSheet';
 import { Logo } from './Logo';
-import { Flag, FlagCircle, type FlagCode } from './ui/Flag';
+import { FlagCircle, type FlagCode } from './ui/Flag';
 import { Sheet } from './ui/Sheet';
 
 interface HeaderProps {
@@ -36,6 +37,8 @@ interface HeaderProps {
   onNotificationsOpen: () => void;
 }
 
+const CITY_FIELD = 'header-city';
+const MAX_RECENTS = 5;
 const CURRENCY_GROUPS = [...new Set(CURRENCIES.map((c) => c.group))];
 
 export function Header({
@@ -56,6 +59,7 @@ export function Header({
 }: HeaderProps) {
   const { t, info, currencyName } = useI18n();
   const closePicker = () => onPickerChange(null);
+  const [recents, setRecents] = useLocalStorage<City[]>('isfair:recent-cities', []);
   const [locating, setLocating] = useState(false);
   // Guardamos a chave/cidade, não o texto: assim o aviso muda junto com o idioma
   const [locationError, setLocationError] = useState<GeoErrorKey | null>(null);
@@ -91,119 +95,129 @@ export function Header({
     // Só ao abrir o app (ou ao religar a opção), não a cada nova referência de detectCity
   }, [autoLocate]);
 
+  const chooseCity = (next: City) => {
+    if (!next.curated) setRecents((prev) => [next, ...prev.filter((c) => c.id !== next.id)].slice(0, MAX_RECENTS));
+    setLocatedCity(null);
+    setLocationError(null);
+    onCityChange(next);
+  };
+
+  // Pedido de trocar a cidade vindo de outra tela (Configurações, notificação): leva ao campo da barra
+  useEffect(() => {
+    if (picker !== 'city') return;
+    onPickerChange(null);
+    document.getElementById(CITY_FIELD)?.focus();
+  }, [picker, onPickerChange]);
+
   const errorText = locationError ? t(locationError as UiKey) : null;
   const locatedText = locatedCity
     ? t(locatedCity.curated ? 'header.located' : 'header.locatedEstimated', { city: locatedCity.name })
     : null;
 
   return (
-    <header className="sticky top-0 z-30 print:hidden border-b border-line bg-white/95 backdrop-blur">
-      <div className="px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:mx-auto lg:max-w-7xl lg:px-6">
-        {/* No site as duas faixas viram uma só: `contents` solta os itens da primeira nesta linha */}
-        <div className="lg:flex lg:items-center lg:gap-2">
-          <div className="flex items-center gap-2.5 lg:contents">
-            <Link to="landing" aria-label="IsFair" className="shrink-0">
-              <span className="lg:hidden">
-                <Logo tagline={t('header.tagline')} />
+    <header className="sticky top-0 z-30 print:hidden">
+      {/* Faixa institucional: marca, telas (no site) e conta */}
+      <div className="bg-navy pt-[env(safe-area-inset-top)] text-white">
+        <div className="flex h-14 items-center gap-1 px-4 lg:mx-auto lg:h-16 lg:max-w-7xl lg:px-6">
+          <Link to="landing" aria-label="IsFair" className="shrink-0">
+            <Logo inverted />
+          </Link>
+          <nav className="ms-8 hidden h-full shrink-0 lg:flex">
+            {NAV_ITEMS.map((item) => {
+              const active = isNavActive(item.tab, tab);
+              return (
+                <button
+                  key={item.tab}
+                  type="button"
+                  data-tab={item.tab}
+                  onClick={() => onTabChange(item.tab)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'h-full whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent px-4 text-[15px] font-semibold transition-colors',
+                    active ? 'border-b-white text-white' : 'border-b-transparent text-white/75 hover:text-white',
+                  )}
+                >
+                  {t(item.label)}
+                </button>
+              );
+            })}
+          </nav>
+          <button
+            type="button"
+            onClick={onNotificationsOpen}
+            aria-label={
+              unreadNotifications > 0 ? t('header.notificationsUnread', { n: unreadNotifications }) : t('menu.notifications')
+            }
+            className="relative ms-auto grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-navy-2"
+          >
+            <Bell className="h-6 w-6" />
+            {unreadNotifications > 0 && (
+              <span className="absolute end-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 font-mono text-[10px] font-bold leading-none text-navy tabular-nums">
+                {unreadNotifications > 9 ? '9+' : unreadNotifications}
               </span>
-              <span className="hidden lg:block">
-                <Logo />
-              </span>
-            </Link>
-            <nav className="ms-4 hidden shrink-0 gap-1 lg:flex">
-              {NAV_ITEMS.map((item) => {
-                const active = isNavActive(item.tab, tab);
-                return (
-                  <button
-                    key={item.tab}
-                    type="button"
-                    data-tab={item.tab}
-                    onClick={() => onTabChange(item.tab)}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'h-10 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors',
-                      active ? 'bg-ink text-white' : 'text-ink-2 hover:bg-muted hover:text-ink',
-                    )}
-                  >
-                    {t(item.label)}
-                  </button>
-                );
-              })}
-            </nav>
-            <button
-              type="button"
-              onClick={onNotificationsOpen}
-              aria-label={
-                unreadNotifications > 0 ? t('header.notificationsUnread', { n: unreadNotifications }) : t('menu.notifications')
-              }
-              className="relative ms-auto grid h-10 w-10 shrink-0 place-items-center lg:order-2 lg:ms-0 rounded-full transition-colors hover:bg-muted"
-            >
-              <Bell className="h-6 w-6" />
-              {unreadNotifications > 0 && (
-                <span className="absolute end-1 top-1 grid h-[18px] min-w-[18px] animate-scale-in place-items-center rounded-full bg-abusive px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white tabular-nums">
-                  {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={onMenuOpen}
-              aria-label={t('header.openMenu')}
-              className="-me-2 grid h-10 w-10 shrink-0 place-items-center lg:order-2 rounded-full transition-colors hover:bg-muted"
-            >
-              <Menu className="h-6 w-6" />
-            </button>
-          </div>
-
-          {/* Faixa com rolagem lateral: no celular nada é cortado, basta arrastar para o lado */}
-          <div className="no-scrollbar -mx-4 mt-3 flex snap-x scroll-px-4 items-center gap-2 overflow-x-auto overscroll-x-contain px-4 lg:order-1 lg:mx-0 lg:ms-auto lg:mt-0 lg:min-w-0 lg:px-0">
-            <button
-              type="button"
-              onClick={() => {
-                setLocationError(null);
-                onPickerChange('city');
-              }}
-              className="flex h-9 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border border-line pe-2.5 ps-3 text-sm font-semibold transition-colors hover:border-ink-3"
-            >
-              <MapPin className="h-4 w-4 shrink-0 text-ink-2" />
-              <span className="lg:max-w-[180px] lg:truncate">{city.name}</span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-ink-2" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void detectCity()}
-              disabled={locating}
-              aria-label={t('header.locateAria')}
-              title={t('header.locate')}
-              className="grid h-9 w-9 shrink-0 snap-start place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-ink-3 hover:text-ink disabled:opacity-60"
-            >
-              {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => onPickerChange('currency')}
-              className="flex h-9 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border border-line pe-2.5 ps-3 text-sm font-semibold transition-colors hover:border-ink-3"
-            >
-              <Flag code={CURRENCIES.find((c) => c.code === currency)?.flag ?? 'US'} className="h-3.5" />
-              {currency}
-              <ChevronDown className="h-4 w-4 text-ink-2" />
-            </button>
-            {formatFx(currency, city.currency, rates) && (
-              <button
-                type="button"
-                onClick={() => onPickerChange('currency')}
-                className="flex h-9 shrink-0 snap-start items-center whitespace-nowrap rounded-full bg-muted px-3 text-xs font-medium tabular-nums text-ink-2 transition-colors hover:bg-muted-2 lg:hidden xl:flex"
-              >
-                <bdi dir="ltr">{formatFx(currency, city.currency, rates)}</bdi>
-              </button>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={onMenuOpen}
+            aria-label={t('header.openMenu')}
+            className="-me-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-navy-2"
+          >
+            <Menu className="h-6 w-6" />
+          </button>
+        </div>
+      </div>
+
+      {/* Faixa de situação: onde a pessoa está e o câmbio, sempre à vista */}
+      <div className="border-b border-line bg-white">
+        <div className="flex h-12 items-stretch px-4 lg:mx-auto lg:max-w-7xl lg:px-6">
+          <div className="min-w-0 flex-1 lg:w-64 lg:flex-none">
+            <CityAutocomplete
+              id={CITY_FIELD}
+              variant="bar"
+              label={t('settings.city')}
+              showLabel
+              placeholder={t('trip.cityPlaceholder')}
+              value={city}
+              recents={recents.filter((c) => c.id !== city.id)}
+              snap
+              onChange={(next) => next && chooseCity(next)}
+            />
           </div>
+          <button
+            type="button"
+            onClick={() => void detectCity()}
+            disabled={locating}
+            aria-label={t('header.locateAria')}
+            title={t('header.locate')}
+            className="grid w-12 shrink-0 place-items-center border-x border-line text-action transition-colors hover:bg-ground disabled:opacity-60"
+          >
+            {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => onPickerChange('currency')}
+            aria-label={`${t('settings.currency')}: ${currency}`}
+            className="-me-2 flex shrink-0 items-center gap-2 px-2 ps-3 text-start transition-colors hover:bg-ground lg:me-0 lg:px-4"
+          >
+            <span className="font-mono tabular-nums">
+              <bdi dir="ltr" className="block text-sm font-semibold leading-5">
+                {currency === city.currency ? currency : `${currency} → ${city.currency}`}
+              </bdi>
+              {formatFx(currency, city.currency, rates) && (
+                <bdi dir="ltr" className="block whitespace-nowrap text-[11px] leading-4 text-ink-2">
+                  {formatFx(currency, city.currency, rates)}
+                </bdi>
+              )}
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-ink-2" />
+          </button>
         </div>
 
-        {(locatedText || (errorText && picker !== 'city')) && (
+        {(locatedText || errorText) && (
           <p
             className={cn(
-              'mt-2 flex animate-fade-in items-start gap-1.5 text-xs',
+              'flex animate-fade-in items-start gap-1.5 border-t border-line px-4 py-2 text-xs lg:mx-auto lg:max-w-7xl lg:px-6',
               errorText ? 'text-abusive-text' : 'text-ink-2',
             )}
           >
@@ -213,23 +227,10 @@ export function Header({
         )}
       </div>
 
-      <CityPicker
-        open={picker === 'city'}
-        onClose={closePicker}
-        current={city}
-        onSelect={(next) => {
-          setLocatedCity(null);
-          onCityChange(next);
-        }}
-        locating={locating}
-        locationError={errorText}
-        onLocate={() => void detectCity()}
-      />
-
       <Sheet open={picker === 'currency'} onClose={closePicker} title={t('currency.title')}>
         {CURRENCY_GROUPS.map((group) => (
           <section key={group}>
-            <h3 className="mb-1 mt-4 text-sm font-semibold text-ink-2 first:mt-0">{t(`currencyGroup.${group}`)}</h3>
+            <h3 className="label mb-1 mt-5 first:mt-0">{t(`currencyGroup.${group}`)}</h3>
             <ul className="divide-y divide-line">
               {CURRENCIES.filter((c) => c.group === group).map((c) => (
                 <li key={c.code}>
@@ -243,7 +244,7 @@ export function Header({
                     title={c.code}
                     subtitle={currencyName(c.code)}
                     trailing={
-                      <span dir="ltr" className="shrink-0 text-end text-sm tabular-nums text-ink-2">
+                      <span dir="ltr" className="shrink-0 text-end text-sm font-mono tabular-nums text-ink-2">
                         {formatFx(c.code, city.currency, rates)}
                       </span>
                     }
@@ -287,11 +288,11 @@ function PickerRow({ selected, onClick, flag, title, subtitle, trailing }: Picke
     >
       <FlagCircle code={flag} />
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{title}</span>
+        <span className="block font-mono font-semibold">{title}</span>
         {subtitle && <span className="block truncate text-sm text-ink-2">{subtitle}</span>}
       </span>
       {trailing}
-      <Check className={cn('h-5 w-5 shrink-0', !selected && 'invisible')} strokeWidth={2.5} />
+      <Check className={cn('h-5 w-5 shrink-0', !selected && 'invisible')} />
     </button>
   );
 }

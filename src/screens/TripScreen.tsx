@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, CalendarDays, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, Sparkles, X } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, X } from '../components/icons';
 import { CityAutocomplete } from '../components/CityAutocomplete';
 import { ActivityEditor, DayEditor } from '../components/TripEditors';
-import { RangeCalendar } from '../components/RangeCalendar';
+import { DateRow } from '../components/DateRow';
 import { Button } from '../components/ui/Button';
 import { ConfirmSheet } from '../components/ui/ConfirmSheet';
-import { Divider, IconCircle, ListRow, PageTitle, SectionHeading } from '../components/ui/Section';
+import { Datum, IconCircle, ListRow, PageTitle, SectionHeading } from '../components/ui/Section';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useTripSuggestions } from '../hooks/useTripSuggestions';
 import type { TripsState } from '../hooks/useTrips';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
+import { cityCode } from '../lib/cityCode';
 import { cityContext } from '../lib/estimate';
 import { convert, formatClock, formatDay, formatMoney, formatMoneyRounded, isSameCurrency } from '../lib/format';
 import {
@@ -21,13 +22,13 @@ import {
   MAX_TRIP_DAYS,
   TRIP_BUDGETS,
   TRIP_INTERESTS,
-  addDays,
   tripDate,
   tripDays,
 } from '../lib/tripConfig';
+import { EMPTY_DRAFT, EMPTY_STOP, TRIP_DRAFT_KEY, validDates, type Draft, type Stop } from '../lib/tripDraft';
 import { MAX_ACTIVITIES_PER_DAY, removeActivity, saveActivity, saveDay, type ActivitySpot } from '../lib/tripEdit';
 import { downloadTripCalendar, downloadTripSheet, printTrip } from '../lib/tripExport';
-import type { City, FxContext, Trip, TripBudget, TripInterest, TripPlan } from '../types';
+import type { City, CityContext, FxContext, Trip, TripInterest, TripPlan } from '../types';
 
 const INTEREST_EMOJI: Record<TripInterest, string> = {
   nature: '🏔️',
@@ -40,70 +41,12 @@ const INTEREST_EMOJI: Record<TripInterest, string> = {
   kids: '🎡',
 };
 
-interface Stop {
-  city: City | null;
-  /** Dia da chegada; na primeira parada, é a ida. Vazio = ainda não escolhido */
-  arrival: string;
-}
-
-const EMPTY_STOP: Stop = { city: null, arrival: '' };
-
-/** O que a pessoa está preenchendo; fica salvo para não se perder ao trocar de aba */
-interface Draft {
-  /** De onde a pessoa sai (opcional; formulários antigos não têm) */
-  origin?: City | null;
-  /** Multidestino: cada parada com a sua data. Desligado, vale só a primeira parada. */
-  multi: boolean;
-  stops: Stop[];
-  endDate: string;
-  adults: number;
-  childAges: number[];
-  interests: string[];
-  budget: TripBudget;
-  notes: string;
-}
-
-const EMPTY_DRAFT: Draft = {
-  multi: false,
-  stops: [EMPTY_STOP],
-  endDate: '',
-  adults: 1,
-  childAges: [],
-  interests: [],
-  budget: 'medium',
-  notes: '',
-};
-
 const NEW_CHILD_AGE = 6;
 
 /** Valor na moeda de casa; vazio quando é a mesma da viagem ou falta cotação */
 function inHome(value: number, fx: FxContext, currency: string) {
   const converted = isSameCurrency(fx, currency) ? null : convert(value, currency, fx.code, fx.rates);
   return converted === null ? '' : formatMoneyRounded(converted, fx.code);
-}
-
-/** Hoje no fuso do aparelho, em "AAAA-MM-DD" */
-function today() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-/**
- * Apaga as datas que deixaram de fazer sentido: passadas, fora de ordem ou além do limite de dias.
- * `dates` são as chegadas em ordem e, por último, a volta (que pode ser no dia da última chegada).
- */
-function validDates(dates: string[]): string[] {
-  const valid: string[] = [];
-  let previous = '';
-  dates.forEach((date, i) => {
-    const last = i === dates.length - 1;
-    const inOrder = !previous || date > previous || (last && date === previous);
-    const inLimit = i === 0 || !valid[0] || date <= addDays(valid[0], MAX_TRIP_DAYS - 1);
-    const ok = date >= today() && inOrder && inLimit;
-    valid.push(ok ? date : '');
-    if (ok) previous = date;
-  });
-  return valid;
 }
 
 const placesOf = (trip: Trip) => trip.request.destinations.map((d) => d.name).join(' · ');
@@ -132,7 +75,7 @@ export function TripScreen({ state, fx }: { state: TripsState; fx: FxContext }) 
 
 function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
   const { t, tp, info } = useI18n();
-  const [draft, setDraft] = useLocalStorage<Draft>('isfair:trip-form', EMPTY_DRAFT);
+  const [draft, setDraft] = useLocalStorage<Draft>(TRIP_DRAFT_KEY, EMPTY_DRAFT);
   const update = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   const { multi, origin = null } = draft;
@@ -224,10 +167,11 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
       <PageTitle title={t('trip.title')} subtitle={t('trip.subtitle')} />
 
       {/* No site: formulário à esquerda; viagens salvas e resumo com o botão à direita */}
-      <div className="lg:mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-12">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-8">
         {state.trips.length > 0 && (
-          <section className="mt-6 lg:col-start-2 lg:row-start-1">
-            <SectionHeading title={t('trip.saved')} />
+          <section className="mt-5 lg:col-start-2 lg:row-start-1">
+            <h3 className="label mb-2">{t('trip.saved')}</h3>
+            <div className="panel divide-y divide-line overflow-hidden px-4">
             {state.trips.map((trip) => {
               const { total } = totalsOf(trip);
               return (
@@ -235,19 +179,26 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
                   key={trip.id}
                   icon={<IconCircle><CalendarDays className="h-5 w-5" /></IconCircle>}
                   title={placesOf(trip)}
-                  subtitle={`${datesOf(trip)} · ${inHome(total, fx, trip.plan.currency) || formatMoneyRounded(total, trip.plan.currency)}`}
+                  subtitle={
+                    <span className="font-mono text-xs tabular-nums">
+                      {datesOf(trip)}
+                      <bdi dir="ltr" className="block font-semibold text-ink">
+                        {inHome(total, fx, trip.plan.currency) || formatMoneyRounded(total, trip.plan.currency)}
+                      </bdi>
+                    </span>
+                  }
                   trailing={<ChevronRight className="h-5 w-5 self-center text-ink-3 rtl:-scale-x-100" />}
                   onClick={() => state.open(trip.id)}
                 />
               );
             })}
-            <Divider className="lg:hidden" />
+            </div>
           </section>
         )}
 
-        <fieldset disabled={state.loading} className="mt-6 min-w-0 space-y-7 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:space-y-10">
+        <fieldset disabled={state.loading} className="mt-5 min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <Field label={t('trip.route')}>
-            <div className="mb-4 flex gap-2">
+            <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
               <Chip selected={!multi} onClick={() => update({ multi: false })}>
                 {t('trip.oneCity')}
               </Chip>
@@ -266,14 +217,14 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
                   <DateRow key={index} dates={dates} fields={[index]} multi onChange={setDates}>
                     {(dateFields) => (
                       <>
-                        <div className="mb-2 flex h-9 items-center justify-between">
+                        <div className="mb-1 flex h-11 items-center justify-between">
                           <p className="font-semibold">{t('trip.stop', { n: index + 1 })}</p>
                           {stops.length > 2 && (
                             <button
                               type="button"
                               aria-label={t('trip.removeStop', { n: index + 1 })}
                               onClick={() => update({ stops: draft.stops.filter((_, i) => i !== index) })}
-                              className="-me-2 grid h-9 w-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-muted"
+                              className="-me-2 grid h-11 w-11 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -341,7 +292,7 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
           </Field>
 
           <Field label={t('trip.who')}>
-            <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
+            <div className="lg:grid lg:grid-cols-2 lg:gap-x-8">
               <Stepper label={t('trip.adults')} value={draft.adults} min={1} max={MAX_ADULTS} onChange={(adults) => update({ adults })} />
               <Stepper label={t('trip.children')} value={draft.childAges.length} min={0} max={MAX_CHILDREN} onChange={setChildren} />
             </div>
@@ -353,7 +304,7 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
                     <select
                       value={age}
                       onChange={(e) => update({ childAges: draft.childAges.map((a, i) => (i === index ? Number(e.target.value) : a)) })}
-                      className="mt-1 h-12 w-full rounded-lg bg-muted px-3 text-base font-semibold text-ink outline-none focus:ring-2 focus:ring-ink"
+                      className="mt-1 h-12 w-full rounded-lg border border-line bg-muted px-3 text-base font-semibold text-ink outline-none focus:border-action focus:ring-1 focus:ring-action"
                     >
                       {Array.from({ length: 18 }, (_, i) => (
                         <option key={i} value={i}>
@@ -403,8 +354,8 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
             </div>
           </Field>
 
-          <div>
-            <label htmlFor="trip-notes" className="text-lg font-bold">
+          <div className="panel p-4 lg:p-6">
+            <label htmlFor="trip-notes" className="font-bold">
               {t('trip.notes')}
             </label>
             <textarea
@@ -414,19 +365,19 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
               value={draft.notes}
               onChange={(e) => update({ notes: e.target.value })}
               placeholder={t('trip.notesPlaceholder')}
-              className="mt-3 w-full resize-none rounded-lg bg-muted p-4 text-base outline-none transition-colors placeholder:text-ink-3 focus:bg-white focus:ring-2 focus:ring-ink"
+              className="mt-3 block w-full resize-none rounded-lg border border-line bg-muted p-4 text-base outline-none transition-colors placeholder:text-ink-2 focus:border-action focus:bg-white focus:ring-1 focus:ring-action"
             />
             <p className="mt-1 text-sm text-ink-2">{t('trip.notesPrivacy')}</p>
           </div>
         </fieldset>
 
-        <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:mt-6 lg:self-start lg:rounded-2xl lg:bg-muted lg:p-6">
+        <div className="lg:sticky lg:top-32 lg:col-start-2 lg:row-start-2 lg:mt-5 lg:self-start lg:rounded-xl lg:border lg:border-line lg:bg-white lg:p-6">
           {cities.length > 0 && (
             <div className="hidden lg:block">
               <p className="text-xl font-bold tracking-tight">{cities.map((c) => c.name).join(' · ')}</p>
               {origin && <p className="mt-1 text-ink-2">{t('trip.leaving', { city: origin.name })}</p>}
               {days >= 1 && (
-                <p className="mt-1 text-ink-2">
+                <p className="mt-2 font-mono text-sm tabular-nums text-ink-2">
                   {formatDay(tripDate(startDate, 0))} – {formatDay(tripDate(endDate, 0))} · {tp('trip.days', days)}
                 </p>
               )}
@@ -438,9 +389,10 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
               {t(`trip.err.${state.error}`)}
             </p>
           )}
-          <Button size="lg" className={cn('mt-6 w-full lg:disabled:bg-muted-2 lg:disabled:text-ink-2', cities.length === 0 && 'lg:mt-0')} disabled={!ready || state.loading} onClick={submit}>
-            {state.loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+          <Button size="lg" className={cn('mt-5 w-full', cities.length === 0 && 'lg:mt-0')} disabled={!ready || state.loading} onClick={submit}>
+            {state.loading && <Loader2 className="h-5 w-5 animate-spin" />}
             {state.loading ? t('trip.creating') : t('trip.create')}
+            {!state.loading && <ArrowRight className="h-5 w-5 rtl:-scale-x-100" />}
           </Button>
           <p role="status" className="mt-3 text-center text-sm text-ink-2">
             {state.loading ? t('trip.creatingHint') : !ready && t(multi ? 'trip.missingMulti' : 'trip.missing')}
@@ -471,100 +423,9 @@ function InterestChips({ items, selected, onToggle }: InterestChipsProps) {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label}>
-      <p className="mb-3 text-lg font-bold">{label}</p>
+    <div role="group" aria-label={label} className="panel p-4 lg:p-6">
+      <p className="mb-3 font-bold">{label}</p>
       {children}
-    </div>
-  );
-}
-
-interface DateRowProps {
-  /** Todas as datas da viagem: as chegadas e, por último, a volta */
-  dates: string[];
-  /** Quais delas são preenchidas nesta linha */
-  fields: number[];
-  multi?: boolean;
-  onChange: (dates: string[]) => void;
-  /** Recebe os botões das datas para encaixar no layout da linha */
-  children: (dateFields: ReactNode) => ReactNode;
-}
-
-/** Linha com campos de data e o calendário embaixo. Escolheu a ida, ele continua aberto para a volta. */
-function DateRow({ dates, fields, multi = false, onChange, children }: DateRowProps) {
-  const { t } = useI18n();
-  const root = useRef<HTMLDivElement>(null);
-  /** Data sendo escolhida; null = calendário fechado */
-  const [open, setOpen] = useState<number | null>(null);
-  const last = dates.length - 1;
-  const [start] = dates;
-
-  useEffect(() => {
-    if (open === null) return;
-    const onPointerDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(null);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
-  const labelOf = (index: number) => t(index === last ? 'trip.end' : multi ? 'trip.arrival' : 'trip.start');
-
-  const pick = (index: number, date: string) => {
-    // Escolhendo a volta, um dia antes da ida recomeça pela ida
-    const target = !multi && index === last && start && date < start ? 0 : index;
-    onChange(dates.map((d, i) => (i === target ? date : d)));
-    // Com só uma das duas escolhida, continua aberto para a outra
-    setOpen(multi ? null : target === 0 ? last : start ? null : 0);
-  };
-
-  /** Primeiro dia possível: depois da chegada anterior, ou no mesmo dia se for a volta */
-  const minOf = (index: number) => {
-    const previous = dates.slice(0, index).filter(Boolean).pop();
-    if (!previous || !multi) return today();
-    return index === last ? previous : addDays(previous, 1);
-  };
-
-  return (
-    <div ref={root} className="relative">
-      {children(
-        fields.map((index) => (
-          <button
-            key={index}
-            type="button"
-            aria-expanded={open === index}
-            onClick={() => setOpen(open === index ? null : index)}
-            className={cn(
-              'flex h-14 w-full min-w-0 items-center justify-between gap-2 rounded-lg px-4 text-start transition-colors',
-              open === index ? 'bg-white ring-2 ring-ink' : 'bg-muted hover:bg-muted-2',
-            )}
-          >
-            <span className="min-w-0">
-              <span className="block text-xs text-ink-2">{labelOf(index)}</span>
-              <span className={cn('block truncate', dates[index] ? 'font-semibold' : 'text-ink-2')}>
-                {dates[index] ? formatDay(tripDate(dates[index], 0)) : t('trip.pickDate')}
-              </span>
-            </span>
-            <CalendarDays className="hidden h-5 w-5 shrink-0 text-ink-2 min-[380px]:block" />
-          </button>
-        )),
-      )}
-      {open !== null && (
-        <RangeCalendar
-          title={multi ? labelOf(open) : t(open === last ? 'trip.pickEnd' : 'trip.pickStart')}
-          hint={open > 0 ? t('trip.datesHint', { max: MAX_TRIP_DAYS }) : undefined}
-          selected={dates[open]}
-          start={start}
-          end={dates[last]}
-          marks={dates}
-          previewRange={open === last}
-          min={minOf(open)}
-          max={open > 0 && start ? addDays(start, MAX_TRIP_DAYS - 1) : undefined}
-          onPick={(date) => pick(open, date)}
-        />
-      )}
     </div>
   );
 }
@@ -575,7 +436,10 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={cn('h-11 rounded-full px-4 text-sm font-semibold transition-colors', selected ? 'bg-ink text-white' : 'bg-muted hover:bg-muted-2')}
+      className={cn(
+        'min-h-[44px] rounded-lg border px-3.5 py-2 text-start text-sm font-semibold transition-colors',
+        selected ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
+      )}
     >
       {children}
     </button>
@@ -592,7 +456,7 @@ interface StepperProps {
 
 function Stepper({ label, value, min, max, onChange }: StepperProps) {
   const { t } = useI18n();
-  const button = 'grid h-11 w-11 place-items-center rounded-full bg-muted transition-colors hover:bg-muted-2 disabled:text-ink-3';
+  const button = 'grid h-11 w-11 place-items-center rounded-lg border border-ink-3 bg-white transition-colors hover:bg-muted disabled:border-line disabled:text-ink-3/60';
   return (
     <div className="flex items-center justify-between py-1.5">
       <span className="font-medium">{label}</span>
@@ -600,7 +464,7 @@ function Stepper({ label, value, min, max, onChange }: StepperProps) {
         <button type="button" aria-label={t('trip.less', { label })} disabled={value <= min} onClick={() => onChange(value - 1)} className={button}>
           <Minus className="h-5 w-5" />
         </button>
-        <span aria-live="polite" className="w-8 text-center text-lg font-bold tabular-nums">
+        <span aria-live="polite" className="w-8 text-center text-lg font-bold font-mono tabular-nums">
           {value}
         </span>
         <button type="button" aria-label={t('trip.more', { label })} disabled={value >= max} onClick={() => onChange(value + 1)} className={button}>
@@ -614,6 +478,20 @@ function Stepper({ label, value, min, max, onChange }: StepperProps) {
 /* ------------------------------------------------------------------ */
 /* Roteiro                                                             */
 /* ------------------------------------------------------------------ */
+
+type Place = Pick<CityContext, 'name' | 'currency'>;
+
+/** "De → Para" em destaque. Com o código da cidade quando ele é conhecido; senão, só o nome. */
+function Leg({ label, place }: { label: string; place: Place }) {
+  const code = cityCode(place);
+  return (
+    <div className="min-w-0">
+      <p className="label">{label}</p>
+      {code && <p className="font-mono text-3xl font-semibold leading-tight tracking-tight lg:text-4xl">{code}</p>}
+      <p className={cn('break-words', code ? 'text-sm text-ink-2' : 'text-xl font-bold leading-tight tracking-tight lg:text-2xl')}>{place.name}</p>
+    </div>
+  );
+}
 
 const mapUrl = (place: string, city: string) =>
   `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${place}, ${city}` })}`;
@@ -679,61 +557,75 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
       }}
     />
   );
-  const pencil = 'grid h-9 w-9 shrink-0 scroll-mb-28 scroll-mt-40 place-items-center rounded-full text-ink-2 transition-colors hover:bg-muted hover:text-ink print:hidden';
+  const pencil = 'grid h-11 w-11 shrink-0 scroll-mb-28 scroll-mt-32 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted hover:text-ink print:hidden';
 
   return (
     <div>
-      <button type="button" onClick={onBack} className="-ms-2 mb-3 inline-flex h-11 items-center gap-1.5 rounded-full px-2 font-semibold hover:bg-muted print:hidden">
+      <button type="button" onClick={onBack} className="-ms-2 mb-3 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 font-semibold hover:bg-muted print:hidden">
         <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" /> {t('trip.title')}
       </button>
-      <PageTitle
-        title={placesOf(trip)}
-        subtitle={`${datesOf(trip)} · ${tp('trip.people', request.adults + request.childAges.length)}`}
-      />
-      {request.origin && <p className="text-ink-2 lg:text-lg">{t('trip.leaving', { city: request.origin.name })}</p>}
-      {plan.summary && <p className="mt-4 lg:max-w-3xl lg:text-lg">{plan.summary}</p>}
+      {/* Cartão de embarque da viagem */}
+      <header className="panel">
+        <h2 className="sr-only">{placesOf(trip)}</h2>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 lg:gap-x-8 lg:p-6">
+          {[...(request.origin ? [request.origin] : []), ...request.destinations].map((place, i) => (
+            <Fragment key={i}>
+              {i > 0 && <ArrowRight className="h-6 w-6 shrink-0 text-action rtl:-scale-x-100" />}
+              <Leg label={request.origin && i === 0 ? t('trip.from') : t('trip.to')} place={place} />
+            </Fragment>
+          ))}
+        </div>
+        <div className="perforation" />
+        <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:grid-cols-4 lg:px-6 lg:text-base">
+          <Datum label={t('trip.start')}>{formatDay(tripDate(request.startDate, 0))}</Datum>
+          <Datum label={t('trip.end')}>{formatDay(tripDate(request.endDate, 0))}</Datum>
+          <Datum label={t('trip.who')}>{tp('trip.people', request.adults + request.childAges.length)}</Datum>
+          <Datum label={t('trip.route')}>{tp('trip.days', plan.days.length)}</Datum>
+        </div>
+      </header>
+      {plan.summary && <p className="mt-4 text-ink-2 lg:max-w-3xl">{plan.summary}</p>}
 
       {/* No site: dias à esquerda; custo, clima e atalhos dos dias acompanham a rolagem à direita */}
-      <div className="lg:mt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12">
-        <aside className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:self-start">
-          <section className="mt-5 rounded-2xl bg-muted p-5 lg:p-6">
-            <p className="text-sm text-ink-2">{t('trip.total')}</p>
-            <p className="text-3xl font-bold tabular-nums">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-x-8">
+        <aside className="lg:sticky lg:top-32 lg:col-start-2 lg:row-start-1 lg:self-start">
+          <section className="panel mt-4 p-4 lg:p-6">
+            <p className="label">{t('trip.total')}</p>
+            <p className="text-3xl font-semibold tracking-tight font-mono tabular-nums">
               <span dir="ltr">{home(totals.total) || money(totals.total)}</span>
             </p>
             {home(totals.total) && (
-              <p className="text-sm text-ink-2">
+              <p className="font-mono text-sm tabular-nums text-ink-2">
                 <span dir="ltr">{money(totals.total)}</span>
               </p>
             )}
-            <dl className="mt-4 space-y-2 border-t border-muted-2 pt-4 text-sm">
+            <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
               {(['activities', 'food', 'transport'] as const).map((key) => (
                 <div key={key} className="flex justify-between gap-3">
                   <dt className="text-ink-2">{t(`trip.cost.${key}`)}</dt>
-                  <dd dir="ltr" className="font-semibold tabular-nums">
+                  <dd dir="ltr" className="font-semibold font-mono tabular-nums">
                     {home(totals[key]) || money(totals[key])}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-sm font-medium">{t('trip.notIncluded')}</p>
+            <p className="mt-4 text-sm text-ink-2">{t('trip.notIncluded')}</p>
             <div className="mt-4 grid grid-cols-2 gap-2 print:hidden">
-              <Button size="sm" variant="secondary" className="h-11 bg-white px-2" onClick={() => downloadTripSheet(trip, fx, i18n)}>
-                <FileSpreadsheet className="h-4 w-4 shrink-0" /> {t('trip.exportSheet')}
+              <Button size="sm" variant="secondary" className="h-12 px-2" onClick={() => downloadTripSheet(trip, fx, i18n)}>
+                <FileSpreadsheet className="h-5 w-5 shrink-0" /> {t('trip.exportSheet')}
               </Button>
-              <Button size="sm" variant="secondary" className="h-11 bg-white px-2" onClick={() => printTrip(trip)}>
-                <FileText className="h-4 w-4 shrink-0" /> {t('trip.exportPdf')}
+              <Button size="sm" variant="secondary" className="h-12 px-2" onClick={() => printTrip(trip)}>
+                <FileText className="h-5 w-5 shrink-0" /> {t('trip.exportPdf')}
               </Button>
               <Button
                 size="sm"
                 variant="secondary"
-                className="col-span-2 h-11 bg-white px-2"
+                className="col-span-2 h-12 px-2"
                 onClick={() => {
                   downloadTripCalendar(trip, i18n);
                   setCalendarHelp(true);
                 }}
               >
-                <CalendarPlus className="h-4 w-4 shrink-0" /> {t('trip.exportCalendar')}
+                <CalendarPlus className="h-5 w-5 shrink-0" /> {t('trip.exportCalendar')}
               </Button>
               <div role="status" className="col-span-2 text-sm text-ink-2 empty:hidden">
                 {calendarHelp && (
@@ -745,7 +637,7 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
                         href="https://calendar.google.com/calendar/r/settings/export"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-semibold text-ink underline underline-offset-2"
+                        className="font-semibold text-action underline underline-offset-2"
                       >
                         {t('trip.calendarGoogleLink')}
                       </a>
@@ -757,7 +649,7 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
           </section>
 
           {plan.season && (
-            <div className="mt-4">
+            <div className="panel mt-4 px-4 lg:px-6">
               <ListRow icon={<IconCircle><Info className="h-5 w-5" /></IconCircle>} title={t('trip.season')} subtitle={plan.season} />
             </div>
           )}
@@ -769,7 +661,7 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
                   key={index}
                   type="button"
                   onClick={() => dayRefs.current[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                  className="h-9 rounded-full bg-muted px-3.5 text-sm font-semibold transition-colors hover:bg-muted-2"
+                  className="h-11 rounded-lg border border-line bg-white px-3.5 text-sm font-semibold transition-colors hover:border-ink-3"
                 >
                   {t('trip.day', { n: index + 1 })}
                 </button>
@@ -779,75 +671,98 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
         </aside>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <p className="mt-6 flex items-center gap-2 text-sm text-ink-2 lg:mt-5 print:hidden">
+          <p className="mt-5 flex items-center gap-2 text-sm text-ink-2 print:hidden">
             <Pencil className="h-4 w-4 shrink-0" /> {t('trip.editHint')}
           </p>
-          <ol className="mt-4 space-y-8 lg:space-y-6">
-            {plan.days.map((day, index) => (
+          <ol className="mt-3 space-y-4">
+            {plan.days.map((day, index) => {
+              // Dia em que se troca de cidade (ou se chega da de origem): mostra o trecho, como um voo
+              const previous = index === 0 ? request.origin?.name : plan.days[index - 1].city;
+              const moved = Boolean(previous) && previous !== day.city;
+              return (
               <li
                 key={index}
                 ref={(el) => {
                   dayRefs.current[index] = el;
                 }}
-                className="lg:scroll-mt-24 lg:rounded-2xl lg:border lg:border-line lg:p-6"
+                className="panel scroll-mt-32"
               >
-                <p className="break-after-avoid text-sm text-ink-2">
-                  {t('trip.day', { n: index + 1 })} · {formatDay(tripDate(request.startDate, index))} · {day.city}
-                </p>
-                <h3 className="break-after-avoid text-xl font-bold tracking-tight">{day.title}</h3>
-                <ul className="mt-2 divide-y divide-line border-y border-line lg:mt-4 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6 lg:divide-y-0 lg:border-y-0">
+                <div className="break-after-avoid border-b border-line px-4 py-3 lg:px-6 lg:py-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <p className="font-mono text-sm tabular-nums text-ink-2">
+                      <span className="font-semibold text-action">{t('trip.day', { n: index + 1 })}</span> · {formatDay(tripDate(request.startDate, index))}
+                    </p>
+                    <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
+                      {moved && (
+                        <>
+                          {previous} <ArrowRight className="h-4 w-4 shrink-0 text-action rtl:-scale-x-100" />
+                        </>
+                      )}
+                      {day.city}
+                    </p>
+                  </div>
+                  <h3 className="mt-1 text-lg font-bold leading-snug tracking-tight">{day.title}</h3>
+                </div>
+                <ul className="px-4 pt-4 lg:px-6 lg:pt-5">
                   {day.activities.map((activity, i) => {
                     const open = editing?.day === index && editing.index === i;
                     return (
-                      <li key={i} className={cn('break-inside-avoid py-4 lg:!border-t lg:border-line lg:pb-0', open && 'lg:col-span-2')}>
+                      <li key={i} className={cn('break-inside-avoid', open && 'pb-5')}>
                         {open && activityEditor(editing)}
-                        {/* Com o formulário aberto, o passeio só aparece se a pessoa gerar o PDF */}
-                        <div className={cn(open && 'hidden print:block')}>
-                          <div className="flex items-baseline justify-between gap-3 text-sm">
-                            {activity.time ? (
-                              <span className="font-semibold tabular-nums">{formatClock(activity.time)}</span>
-                            ) : (
-                              <span className="text-ink-2">{t(`trip.period.${activity.period}`)}</span>
-                            )}
-                            <span dir="ltr" className="shrink-0 font-semibold tabular-nums">{activity.cost > 0 ? price(activity.cost) : t('trip.noCost')}</span>
+                        {/* Linha do tempo: horário, trilho e passeio, sempre nas mesmas colunas.
+                            Com o formulário aberto, o passeio só aparece se a pessoa gerar o PDF */}
+                        <div className={cn('grid grid-cols-[4.25rem_0.75rem_minmax(0,1fr)] gap-x-2.5 lg:grid-cols-[5rem_0.75rem_minmax(0,1fr)] lg:gap-x-4', open && 'hidden print:grid')}>
+                          <p className={cn('text-sm leading-6', activity.time ? 'whitespace-nowrap font-mono font-semibold tabular-nums' : 'break-words text-ink-2')}>
+                            {activity.time ? formatClock(activity.time) : t(`trip.period.${activity.period}`)}
+                          </p>
+                          <div aria-hidden className="relative">
+                            <span className="absolute inset-y-0 start-[5.5px] w-px bg-ink-3/50" />
+                            <span className="absolute start-0 top-1.5 h-3 w-3 rounded-full border-2 border-action bg-white" />
                           </div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 break-words">
-                              <p className="font-semibold">{activity.title}</p>
-                              {activity.description && <p className="mt-0.5 text-sm text-ink-2">{activity.description}</p>}
+                          <div className="min-w-0 pb-5">
+                            <div className="flex items-start justify-between gap-1">
+                              <p className="min-w-0 break-words font-semibold leading-6">{activity.title}</p>
+                              {idle && (
+                                <button
+                                  type="button"
+                                  id={`trip-edit-${index}-${i}`}
+                                  aria-label={`${t('trip.editActivity')}: ${activity.title}`}
+                                  onClick={() => setEditing({ day: index, index: i })}
+                                  className={cn(pencil, '-me-3 -mt-2.5')}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </button>
+                              )}
                             </div>
-                            {idle && (
-                              <button
-                                type="button"
-                                id={`trip-edit-${index}-${i}`}
-                                aria-label={`${t('trip.editActivity')}: ${activity.title}`}
-                                onClick={() => setEditing({ day: index, index: i })}
-                                className={cn(pencil, '-me-2')}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                            )}
+                            {activity.description && <p className="break-words text-sm text-ink-2">{activity.description}</p>}
+                            <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
+                              {activity.cost > 0 ? (
+                                <span dir="ltr" className="font-mono font-semibold tabular-nums">{price(activity.cost)}</span>
+                              ) : (
+                                <span className="text-ink-2">{t('trip.noCost')}</span>
+                              )}
+                              {activity.kind !== 'transfer' && (
+                                <a
+                                  href={mapUrl(activity.title, day.city)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex min-h-[2.25rem] items-center gap-1 font-semibold text-action underline-offset-4 hover:underline print:hidden"
+                                >
+                                  <MapPin className="h-4 w-4" /> {t('trip.map')}
+                                </a>
+                              )}
+                            </div>
                           </div>
-                          {activity.kind !== 'transfer' && (
-                            <a
-                              href={mapUrl(activity.title, day.city)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="mt-1 inline-flex min-h-[2.25rem] items-center gap-1 text-sm font-semibold underline underline-offset-2 print:hidden"
-                            >
-                              <MapPin className="h-4 w-4" /> {t('trip.map')}
-                            </a>
-                          )}
                         </div>
                       </li>
                     );
                   })}
                   {editing?.day === index && editing.index === null && (
-                    <li className="py-4 lg:col-span-2 lg:!border-t lg:border-line lg:pb-0 print:hidden">{activityEditor(editing)}</li>
+                    <li className="pb-5 print:hidden">{activityEditor(editing)}</li>
                   )}
                 </ul>
                 {editingDay === index && (
-                  <div className="mt-4 lg:mt-6">
+                  <div className="px-4 pb-4 lg:px-6 lg:pb-6">
                     <DayEditor
                       day={day}
                       currency={plan.currency}
@@ -859,11 +774,11 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
                     />
                   </div>
                 )}
-                <div className={cn('mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:mt-6', editingDay === index && 'hidden print:flex')}>
+                <div className={cn('flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line px-4 py-2 lg:px-6 lg:py-3', editingDay === index && 'hidden print:flex')}>
                   <div className="flex items-center gap-1">
                     <p className="text-sm text-ink-2">
-                      {t('trip.cost.food')}: <span dir="ltr" className="font-semibold text-ink">{price(day.food)}</span> · {t('trip.cost.transport')}:{' '}
-                      <span dir="ltr" className="font-semibold text-ink">{price(day.transport)}</span>
+                      {t('trip.cost.food')}: <span dir="ltr" className="font-mono font-semibold tabular-nums text-ink">{price(day.food)}</span> · {t('trip.cost.transport')}:{' '}
+                      <span dir="ltr" className="font-mono font-semibold tabular-nums text-ink">{price(day.transport)}</span>
                     </p>
                     {idle && (
                       <button
@@ -884,19 +799,22 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
                   )}
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
 
           {plan.tips.length > 0 && (
-            <section className="mt-8">
+            <section className="mt-6">
               <SectionHeading title={t('trip.tips')} />
+              <div className="panel divide-y divide-line px-4 lg:px-6">
               {plan.tips.map((tip, i) => (
                 <ListRow key={i} icon={<IconCircle><Lightbulb className="h-5 w-5" /></IconCircle>} title={<span className="font-normal">{tip}</span>} />
               ))}
+              </div>
             </section>
           )}
 
-          <p className="mt-6 rounded-xl bg-tourist/15 p-4 text-sm">{t('trip.disclaimer')}</p>
+          <p className="mt-4 rounded-lg border border-tourist-line bg-tourist-soft p-4 text-sm text-tourist">{t('trip.disclaimer')}</p>
           <Button variant="ghost" className="mt-4 w-full text-abusive-text lg:w-auto print:hidden" onClick={() => setConfirming(true)}>
             {t('trip.remove')}
           </Button>

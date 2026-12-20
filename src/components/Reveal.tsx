@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { cn } from '../lib/cn';
+
+/** A pessoa pediu menos movimento no aparelho */
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Dispara uma vez quando o elemento entra na tela (para animações e contadores). */
 export function useInView<T extends Element>(threshold = 0.2) {
@@ -30,11 +33,21 @@ export function useInView<T extends Element>(threshold = 0.2) {
 }
 
 /** Surge suavemente de baixo para cima ao rolar até ele. Sem animação se o usuário pediu menos movimento. */
-export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
-  const [ref, inView] = useInView<HTMLDivElement>(0.15);
+interface RevealProps {
+  children: ReactNode;
+  /** Atraso em ms, para itens em sequência */
+  delay?: number;
+  className?: string;
+  as?: 'div' | 'li';
+}
+
+export function Reveal({ children, delay = 0, className, as = 'div' }: RevealProps) {
+  const [ref, inView] = useInView<HTMLElement>(0.15);
+  // As duas tags aceitam as mesmas propriedades usadas aqui
+  const Tag = as as 'div';
   return (
-    <div
-      ref={ref}
+    <Tag
+      ref={ref as RefObject<HTMLDivElement>}
       style={{ transitionDelay: `${delay}ms` }}
       className={cn(
         'transition-all duration-700 ease-out motion-reduce:transition-none',
@@ -43,7 +56,7 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
       )}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 

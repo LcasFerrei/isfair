@@ -1,45 +1,25 @@
-import { useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Check,
-  CheckCircle2,
-  Lightbulb,
-  MapPin,
-  MessageCircle,
-  Minus,
-  Plus,
-  ShieldAlert,
-  Sparkles,
-  Store,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ArrowLeft, Check, Lightbulb, MapPin, MessageCircle, Minus, Plus, Sparkles, Store, type IconType } from '../components/icons';
 import { AdSlot } from '../components/AdSlot';
 import { Button } from '../components/ui/Button';
-import { IconCircle, ListRow, Divider } from '../components/ui/Section';
-import { CityBadge } from '../components/CityPicker';
+import { Datum, IconCircle, ListRow } from '../components/ui/Section';
+import { Stamp } from '../components/ui/Stamp';
+import { CityBadge } from '../components/CityBadge';
 import { GoogleLink, ItemThumb, PhotoCredit } from '../components/DetectedItem';
 import { PriceRangeBar } from '../components/PriceRangeBar';
 import { cityOf } from '../data/cities';
 import { CUSTOM_EMOJI, findProduct } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
-import { formatMoney, formatForeign, isSameCurrency } from '../lib/format';
+import { cityCode } from '../lib/cityCode';
+import { formatDate, formatMoney, formatForeign, isSameCurrency } from '../lib/format';
 import { negotiationPhrase } from '../lib/negotiate';
 import { COMMUNITY_SHARED } from '../config';
 import { Flag, type FlagCode } from '../components/ui/Flag';
 import { Switch } from '../components/ui/Switch';
 import { useCommunityStats } from '../lib/community';
 import { MIN_REPORTS } from '../lib/communityConfig';
-import { VERDICT_META } from '../lib/pricing';
-import type { Consultation, FxContext, VerdictLevel } from '../types';
-
-const VERDICT_ICONS: Record<VerdictLevel, LucideIcon> = {
-  fair: CheckCircle2,
-  tourist: AlertTriangle,
-  abusive: ShieldAlert,
-};
+import type { Consultation, FxContext } from '../types';
 
 interface ResultScreenProps {
   consultation: Consultation;
@@ -54,14 +34,11 @@ interface ResultScreenProps {
 }
 
 export function ResultScreen({ consultation: c, fx, origin, communityRefresh, onBack, onPay, onReport }: ResultScreenProps) {
-  const { t, tp, productName, productTip, cityArea, cityTip } = useI18n();
-  const stats = useCommunityStats(c, communityRefresh);
+  const { t, productName, productTip, cityArea, cityTip } = useI18n();
   // null para itens fora do catálogo, cujo preço veio só da IA
   const product = findProduct(c.productId);
   const name = c.item?.name ?? (product ? productName(product) : '');
   const city = cityOf(c);
-  const meta = VERDICT_META[c.verdict];
-  const Icon = VERDICT_ICONS[c.verdict];
   const { range } = c;
   const overFair = c.price - range.fairMax;
   const overPct = Math.round((overFair / range.fairMax) * 100);
@@ -73,6 +50,8 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
   // Consultas antigas não guardavam a moeda: eram todas em reais
   const currency = c.currency ?? 'BRL';
   const money = (value: number) => formatMoney(value, currency);
+  const home = isSameCurrency(fx, currency) ? '' : formatForeign(c.price, fx, currency);
+  const code = cityCode(city);
   const phrase = negotiationPhrase(city.countryCode, askFor, currency);
 
   const summary =
@@ -89,128 +68,182 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
         type="button"
         onClick={onBack}
         aria-label={t('common.back')}
-        className="-ms-2 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
+        className="-ms-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
       </button>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
-        <div className="lg:mt-3 lg:rounded-2xl lg:border lg:border-line lg:p-6">
-          <div className="mt-3 lg:mt-0">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-ink"
-              style={{ background: meta.color }}
-            >
-              <Icon className="h-4 w-4" strokeWidth={2.5} /> {t(`verdict.${c.verdict}`)}
-            </span>
-            <p dir="ltr" className="mt-4 text-start text-[44px] font-bold leading-none tracking-tight tabular-nums">
-              {money(c.price)}
-            </p>
-            <p className="mt-2 text-ink-2">
-              {!isSameCurrency(fx, currency) && <>≈ {formatForeign(c.price, fx, currency)} · </>}
-              {city.name}
-            </p>
-            <div className="mt-4 flex items-center gap-3">
-              <ItemThumb image={c.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{name}</p>
-                {c.ai?.unit && <p className="text-sm text-ink-2">{c.ai.unit}</p>}
+      <div className="mt-1 grid items-start gap-4 lg:grid-cols-2 lg:gap-8">
+        <div className="min-w-0 space-y-4">
+          {/* Bilhete: item e selo em cima do picote, valores embaixo */}
+          <article className="panel">
+            <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3 lg:px-6">
+              <p className="flex min-w-0 gap-2 text-sm font-semibold">
+                {code && <span className="font-mono">{code}</span>}
+                <span className="truncate">{city.name}</span>
+              </p>
+              <p className="shrink-0 font-mono text-xs tabular-nums text-ink-2">{formatDate(c.createdAt)}</p>
+            </div>
+            <div className="px-4 pt-4 lg:px-6">
+              <div className="flex items-center gap-3">
+                <ItemThumb image={c.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} />
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-bold leading-tight">{name}</h2>
+                  {c.ai?.unit && <p className="text-sm text-ink-2">{c.ai.unit}</p>}
+                </div>
+                <Stamp verdict={c.verdict} />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 pb-1">
+                <GoogleLink query={c.item?.name ?? (product && currency !== 'BRL' ? product.nameEn : product?.name) ?? name} />
+                {c.item?.image && <PhotoCredit image={c.item.image} />}
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <GoogleLink query={c.item?.name ?? (product && currency !== 'BRL' ? product.nameEn : product?.name) ?? name} />
-              {c.item?.image && <PhotoCredit image={c.item.image} />}
+
+            <div className="perforation" />
+
+            <div className="p-4 lg:p-6">
+              <div className={cn('grid gap-4', home && 'grid-cols-2 divide-x divide-line rtl:divide-x-reverse')}>
+                <Datum label={`${t('result.presetCharged')} · ${currency}`} className="flex flex-col justify-between">
+                  <bdi dir="ltr" className="text-2xl tracking-tight sm:text-3xl">
+                    {money(c.price)}
+                  </bdi>
+                </Datum>
+                {home && (
+                  <Datum label={`${t('settings.currency')} · ${fx.code}`} className="flex flex-col justify-between ps-4">
+                    <bdi dir="ltr" className="text-2xl tracking-tight sm:text-3xl">
+                      {home}
+                    </bdi>
+                  </Datum>
+                )}
+              </div>
+              <p className="mt-4 text-sm sm:text-base">{summary}</p>
+              <div className="mt-5">
+                <PriceRangeBar range={range} verdict={c.verdict} currency={currency} />
+              </div>
             </div>
-            <p className="mt-4">{summary}</p>
-          </div>
+          </article>
 
-          <div className="mt-6">
-            <PriceRangeBar range={range} verdict={c.verdict} currency={currency} />
-          </div>
-        </div>
-
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <Divider className="lg:hidden" />
-
-          <div className="divide-y divide-line">
-            <ListRow
-              icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
-              title={
-                c.ai
-                  ? t('scanner.fairPriceIn', { city: city.name })
-                  : city.curated
-                    ? t('result.fairRangeIn', { area: cityArea(city) })
-                    : t('result.fairRangeEstimated', { city: city.name })
-              }
-              subtitle={
-                <>
-                  {money(range.fairMin)} – {money(range.fairMax)}
-                  {!isSameCurrency(fx, currency) &&
-                    ` (${formatForeign(range.fairMin, fx, currency)} – ${formatForeign(range.fairMax, fx, currency)})`}
-                  <span className="mt-1.5 flex">
-                    {c.ai ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ink/5 px-2 py-0.5 text-xs font-semibold text-ink">
-                        <Sparkles className="h-3 w-3" /> {t('scanner.aiEstimate')}
-                      </span>
-                    ) : (
-                      <CityBadge city={city} />
-                    )}
-                  </span>
-                </>
-              }
-            />
-            {stats !== null && (
-              <ListRow
-                icon={<IconCircle><Users className="h-5 w-5" /></IconCircle>}
-                title={t('result.community')}
-                subtitle={
-                  stats === undefined
-                    ? '…'
-                    : stats.median !== null
-                      ? `${tp('result.communityStats', stats.reports, { avg: money(stats.median) })} · ${t('result.communityWindow')}`
-                      : stats.reports > 0
-                        ? tp('result.fewReports', stats.reports, { min: MIN_REPORTS })
-                        : t('result.noReports')
-                }
-              />
-            )}
-            {c.ai?.explanation && (
-              <ListRow
-                icon={<IconCircle><Sparkles className="h-5 w-5" /></IconCircle>}
-                title={t('result.whyThisPrice')}
-                subtitle={c.ai.explanation}
-              />
-            )}
-            {tip && <ListRow icon={<IconCircle><Lightbulb className="h-5 w-5" /></IconCircle>} title={t('result.localTip')} subtitle={tip} />}
-            <ListRow
-              icon={<IconCircle><Store className="h-5 w-5" /></IconCircle>}
-              title={t('result.inCity', { city: city.name })}
-              subtitle={cityTip(city)}
-            />
-            {c.verdict !== 'fair' && (
-              <ListRow
-                icon={<IconCircle><MessageCircle className="h-5 w-5" /></IconCircle>}
-                // A frase fica no idioma da cidade: é o que o turista vai dizer ao vendedor
-                title={<span lang={phrase.lang}>{phrase.text}</span>}
-                subtitle={city.countryCode === 'BR' ? t('result.negotiateHint', { n: askFor }) : t('result.negotiateHintLocal')}
-              />
-            )}
-          </div>
-
-          <Divider className="lg:hidden" />
-        </div>
-
-        <div className="space-y-2 lg:mt-6">
           <Button size="lg" className="w-full" onClick={onPay}>
             {t('result.payWithWallet')}
           </Button>
-          <ReportPanel consultation={c} fx={fx} origin={origin} onReport={onReport} />
+
+          <Community consultation={c} refresh={communityRefresh}>
+            <ReportPanel consultation={c} fx={fx} origin={origin} onReport={onReport} />
+          </Community>
+        </div>
+
+        <div className="panel min-w-0 divide-y divide-line overflow-hidden px-4 py-1 lg:px-6 lg:py-2">
+          {c.verdict !== 'fair' && (
+            <ListRow
+              icon={<IconCircle><MessageCircle className="h-5 w-5" /></IconCircle>}
+              // A frase fica no idioma da cidade: é o que o turista vai dizer ao vendedor
+              title={<span lang={phrase.lang}>{phrase.text}</span>}
+              subtitle={city.countryCode === 'BR' ? t('result.negotiateHint', { n: askFor }) : t('result.negotiateHintLocal')}
+            />
+          )}
+          <ListRow
+            icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
+            title={
+              c.ai
+                ? t('scanner.fairPriceIn', { city: city.name })
+                : city.curated
+                  ? t('result.fairRangeIn', { area: cityArea(city) })
+                  : t('result.fairRangeEstimated', { city: city.name })
+            }
+            subtitle={
+              <>
+                <bdi dir="ltr" className="block font-mono tabular-nums rtl:text-right">
+                  {money(range.fairMin)} – {money(range.fairMax)}
+                </bdi>
+                {!isSameCurrency(fx, currency) && (
+                  <bdi dir="ltr" className="block font-mono tabular-nums rtl:text-right">
+                    ≈ {formatForeign(range.fairMin, fx, currency)} – {formatForeign(range.fairMax, fx, currency)}
+                  </bdi>
+                )}
+                <span className="mt-1 block text-xs">{c.ai ? t('scanner.aiEstimate') : <CityBadge city={city} />}</span>
+              </>
+            }
+          />
+          {c.ai?.explanation && (
+            <ListRow
+              icon={<IconCircle><Sparkles className="h-5 w-5" /></IconCircle>}
+              title={t('result.whyThisPrice')}
+              subtitle={c.ai.explanation}
+            />
+          )}
+          {tip && <ListRow icon={<IconCircle><Lightbulb className="h-5 w-5" /></IconCircle>} title={t('result.localTip')} subtitle={tip} />}
+          <ListRow
+            icon={<IconCircle><Store className="h-5 w-5" /></IconCircle>}
+            title={t('result.inCity', { city: city.name })}
+            subtitle={cityTip(city)}
+          />
         </div>
       </div>
 
       {/* Longe dos botões: o Google pune anúncio que leva a clique acidental */}
       <AdSlot placement="result" className="mt-10" />
     </div>
+  );
+}
+
+interface CommunityProps {
+  consultation: Consultation;
+  refresh: number;
+  /** O convite e o formulário do relato */
+  children: ReactNode;
+}
+
+/** Relatos de quem já pagou. A média só aparece com MIN_REPORTS relatos: até lá, as casas mostram quantos faltam. */
+function Community({ consultation: c, refresh, children }: CommunityProps) {
+  const { t, tp } = useI18n();
+  const stats = useCommunityStats(c, refresh);
+  const currency = c.currency ?? 'BRL';
+
+  return (
+    <section className="panel p-4 lg:p-6">
+      {/* null = comunidade desligada ou fora do ar: fica só o relato */}
+      {stats !== null && (
+        <div className="mb-4">
+          <h3 className="label">{t('result.community')}</h3>
+          {stats === undefined ? (
+            <p className="mt-1 text-ink-2">…</p>
+          ) : stats.median !== null ? (
+            <>
+              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">
+                <bdi dir="ltr">{formatMoney(stats.median, currency)}</bdi>
+              </p>
+              <p className="mt-1 text-sm text-ink-2">
+                {tp('result.communityStats', stats.reports, { avg: formatMoney(stats.median, currency) })} · {t('result.communityWindow')}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="mt-2 flex items-center gap-1.5">
+                {Array.from({ length: MIN_REPORTS }, (_, i) => (
+                  <span
+                    key={i}
+                    aria-hidden
+                    className={cn(
+                      'grid h-9 flex-1 place-items-center rounded-md border',
+                      i < stats.reports ? 'border-navy bg-navy text-white' : 'border-dashed border-ink-3',
+                    )}
+                  >
+                    {i < stats.reports && <Check className="h-4 w-4" />}
+                  </span>
+                ))}
+                <span dir="ltr" className="ps-2 font-mono text-sm font-semibold tabular-nums">
+                  {stats.reports}/{MIN_REPORTS}
+                </span>
+              </div>
+              <p className="mt-3 font-semibold">
+                {stats.reports > 0 ? tp('result.fewReports', stats.reports, { min: MIN_REPORTS }) : t('result.noReports')}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+      {children}
+    </section>
   );
 }
 
@@ -233,8 +266,8 @@ function ReportPanel({ consultation: c, fx, origin, onReport }: ReportPanelProps
     return (
       <ListRow
         icon={
-          <IconCircle className="bg-fair">
-            <Check className="h-5 w-5" strokeWidth={3} />
+          <IconCircle className="text-fair">
+            <Check className="h-5 w-5" />
           </IconCircle>
         }
         title={t('result.thanks')}
@@ -261,13 +294,13 @@ function ReportPanel({ consultation: c, fx, origin, onReport }: ReportPanelProps
   ];
 
   return (
-    <div className="animate-fade-in rounded-xl bg-muted p-4">
+    <div className="animate-fade-in border-t border-line pt-4 first:border-0 first:pt-0">
       <p className="font-semibold">{t('result.howMuch')}</p>
       <p className="text-sm text-ink-2">{t(COMMUNITY_SHARED ? 'result.anonymous' : 'result.savedOnDevice')}</p>
       <div dir="ltr" className="mt-5 flex items-center justify-between">
         <StepperButton label={t('result.decrease')} icon={Minus} onClick={() => setPaid((p) => Math.max(0.5, p - 1))} />
         <div className="text-center">
-          <p className="text-3xl font-bold tabular-nums">{money(paid)}</p>
+          <p className="text-3xl font-semibold font-mono tabular-nums">{money(paid)}</p>
           {!isSameCurrency(fx, currency) && <p className="text-sm text-ink-2">≈ {formatForeign(paid, fx, currency)}</p>}
         </div>
         <StepperButton label={t('result.increase')} icon={Plus} onClick={() => setPaid((p) => p + 1)} />
@@ -279,8 +312,8 @@ function ReportPanel({ consultation: c, fx, origin, onReport }: ReportPanelProps
             type="button"
             onClick={() => setPaid(p.value)}
             className={cn(
-              'h-8 rounded-full px-3 text-sm font-medium transition-colors',
-              paid === p.value ? 'bg-ink text-white' : 'bg-white',
+              'h-11 rounded-lg border px-4 text-sm font-semibold transition-colors',
+              paid === p.value ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
             )}
           >
             {p.label}
@@ -301,13 +334,13 @@ function ReportPanel({ consultation: c, fx, origin, onReport }: ReportPanelProps
   );
 }
 
-function StepperButton({ label, icon: Icon, onClick }: { label: string; icon: LucideIcon; onClick: () => void }) {
+function StepperButton({ label, icon: Icon, onClick }: { label: string; icon: IconType; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid h-12 w-12 place-items-center rounded-full bg-white transition-colors hover:bg-muted-2"
+      className="grid h-14 w-14 place-items-center rounded-lg border border-ink-3 bg-white transition-colors hover:bg-muted"
     >
       <Icon className="h-5 w-5" />
     </button>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from './icons';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { currencySymbol, formatDay, parseMoney, sanitizeMoneyInput, toInputValue } from '../lib/format';
@@ -9,7 +9,7 @@ import type { Trip, TripActivity, TripDay, TripPeriod } from '../types';
 import { Button } from './ui/Button';
 
 const input =
-  'mt-1.5 block w-full min-w-0 rounded-lg bg-white px-3.5 text-base outline-none transition-shadow placeholder:text-ink-3 focus:ring-2 focus:ring-ink';
+  'mt-1.5 block w-full min-w-0 rounded-lg border border-line bg-white px-3.5 text-base outline-none transition-shadow placeholder:text-ink-3 focus:ring-2 focus:ring-action';
 
 /** Campo vazio ou inválido vale 0 (grátis) */
 const amount = (text: string) => {
@@ -32,7 +32,7 @@ function Field({ id, label, children }: { id?: string; label: string; children: 
 function MoneyInput({ id, currency, value, onChange }: { id: string; currency: string; value: string; onChange: (value: string) => void }) {
   return (
     // Valores em dinheiro ficam sempre da esquerda para a direita, também em árabe
-    <div dir="ltr" className="mt-1.5 flex h-12 items-center gap-2 rounded-lg bg-white px-3.5 transition-shadow focus-within:ring-2 focus-within:ring-ink">
+    <div dir="ltr" className="mt-1.5 flex h-12 items-center gap-2 rounded-lg border border-line bg-white px-3.5 transition-shadow focus-within:ring-2 focus-within:ring-action">
       <span className="text-sm font-semibold text-ink-2">{currencySymbol(currency)}</span>
       <input
         id={id}
@@ -41,7 +41,7 @@ function MoneyInput({ id, currency, value, onChange }: { id: string; currency: s
         placeholder="0"
         value={value}
         onChange={(e) => onChange(sanitizeMoneyInput(e.target.value))}
-        className="w-full min-w-0 bg-transparent text-base font-semibold tabular-nums outline-none placeholder:text-ink-3"
+        className="w-full min-w-0 bg-transparent text-base font-semibold font-mono tabular-nums outline-none placeholder:text-ink-3"
       />
     </div>
   );
@@ -83,14 +83,14 @@ function InlineForm({ label, focusFirst, disabled, onSubmit, onCancel, extra, ch
       onKeyDown={(e) => {
         if (e.key === 'Escape') onCancel();
       }}
-      className="scroll-mb-28 scroll-mt-32 space-y-4 rounded-2xl bg-muted p-4 outline-none lg:scroll-mb-6 lg:scroll-mt-24 lg:p-5 print:hidden"
+      className="scroll-mb-28 scroll-mt-32 space-y-4 rounded-xl border border-action bg-ground p-4 outline-none lg:scroll-mb-6 lg:scroll-mt-32 lg:p-5 print:hidden"
     >
       {children}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" className="h-11 rounded-full px-6" disabled={disabled}>
+        <Button type="submit" className="h-11 rounded-lg px-6" disabled={disabled}>
           {t('trip.save')}
         </Button>
-        <Button variant="ghost" className="h-11 rounded-full hover:bg-muted-2" onClick={onCancel}>
+        <Button variant="ghost" className="h-11 rounded-lg hover:bg-muted-2" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         {extra}
@@ -144,7 +144,7 @@ export function ActivityEditor({ trip, spot, hasRoom, onCancel, onSave, onDelete
         original && (
           <Button
             variant="ghost"
-            className={cn('ms-auto h-11 rounded-full text-abusive-text hover:bg-muted-2', confirming && 'bg-abusive text-white hover:bg-abusive')}
+            className={cn('ms-auto h-11 rounded-lg text-abusive-text hover:bg-muted-2', confirming && 'bg-abusive text-white hover:bg-abusive')}
             onBlur={() => setConfirming(false)}
             onClick={() => (confirming ? onDelete() : setConfirming(true))}
           >
@@ -197,7 +197,7 @@ export function ActivityEditor({ trip, spot, hasRoom, onCancel, onSave, onDelete
               type="button"
               aria-pressed={p === period}
               onClick={() => setPeriod(p)}
-              className={cn('h-10 rounded-full px-4 text-sm font-semibold transition-colors', p === period ? 'bg-ink text-white' : 'bg-white hover:bg-muted-2')}
+              className={cn('h-11 rounded-lg px-4 text-sm font-semibold transition-colors', p === period ? 'bg-navy text-white' : 'border border-line bg-white hover:border-ink-3')}
             >
               {t(`trip.period.${p}`)}
             </button>

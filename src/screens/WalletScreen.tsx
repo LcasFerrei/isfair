@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, Check, Minus, Pencil, Plus, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Banknotes, Check, Minus, Pencil, Plus, ShieldAlert } from '../components/icons';
 import { Banknote, Coin, MoneyStack } from '../components/Money';
 import { Button } from '../components/ui/Button';
 import { MoneyField } from '../components/ui/MoneyField';
@@ -171,54 +171,73 @@ function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions,
       <CurrencyTabs value={currency} onChange={onCurrencyChange} label={t('wallet.chooseCurrency')} className="mt-4" />
 
       {unsupportedCurrency && (
-        <p className="mt-4 rounded-lg bg-tourist/15 px-4 py-3 text-sm text-ink">
+        <p className="mt-4 rounded-lg border border-tourist-line bg-tourist-soft px-4 py-3 text-sm text-tourist">
           {t('wallet.unsupported', { currency: unsupportedCurrency })}
         </p>
       )}
 
       {noticeText && (
-        <p className="mt-4 flex animate-fade-in items-start gap-2 rounded-lg bg-fair/10 px-4 py-3 text-sm font-medium text-fair-text">
-          <Check className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={3} /> {noticeText}
+        <p className="mt-4 flex animate-fade-in items-start gap-2 rounded-lg border border-fair-line bg-fair-soft px-4 py-3 text-sm font-medium text-fair-text">
+          <Check className="mt-0.5 h-4 w-4 shrink-0" /> {noticeText}
         </p>
       )}
 
-      <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12">
-        <section className="mt-5 rounded-2xl bg-ink p-5 text-white lg:p-8">
-          <p className="text-sm text-white/70">{t('wallet.cash')}</p>
-          <p dir="ltr" className="mt-1 text-start text-4xl font-bold lg:text-5xl tracking-tight tabular-nums">
-            {money(totalCents / 100)}
-          </p>
-          <p className="mt-1 text-sm text-white/70">
-            {!isSameCurrency(fx, currency) && <>≈ {formatForeign(totalCents / 100, fx, currency)} · </>}
-            {tp('wallet.notes', notes)} · {tp('wallet.coins', coins)}
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-2">
-            <Button className="bg-fair text-ink hover:bg-fair/90" onClick={onPay} disabled={empty}>
-              {t('wallet.pay')}
-            </Button>
-            <Button className="bg-white/10 text-white hover:bg-white/20" onClick={onEdit}>
+      <div className="lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-8">
+        <section className="mt-4 rounded-xl bg-navy text-white">
+          <div className="p-4 lg:p-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="label !text-white/75">{t('wallet.cash')}</p>
+              <p className="text-xs text-white/75">
+                {tp('wallet.notes', notes)} · {tp('wallet.coins', coins)}
+              </p>
+            </div>
+            <p className="mt-1 font-mono text-4xl font-semibold tabular-nums tracking-tight lg:text-5xl">
+              <bdi dir="ltr">{money(totalCents / 100)}</bdi>
+            </p>
+            {!isSameCurrency(fx, currency) && (
+              <p className="mt-1 font-mono text-sm tabular-nums text-white/75">
+                <bdi dir="ltr">≈ {formatForeign(totalCents / 100, fx, currency)}</bdi>
+              </p>
+            )}
+          </div>
+          {/* Altos e na largura toda: dá para usar com o polegar, com a outra mão ocupada */}
+          <div className="grid grid-cols-2 divide-x divide-white/20 border-t border-white/20 rtl:divide-x-reverse">
+            <button
+              type="button"
+              onClick={onPay}
+              disabled={empty}
+              className="flex h-16 items-center justify-center gap-2 rounded-es-xl px-3 font-bold transition-colors hover:bg-navy-2 disabled:text-white/50 disabled:hover:bg-transparent"
+            >
+              <Banknotes className="h-6 w-6 shrink-0" /> {t('wallet.pay')}
+            </button>
+            <button
+              type="button"
+              onClick={onEdit}
+              className="flex h-16 items-center justify-center gap-2 rounded-ee-xl px-3 font-bold transition-colors hover:bg-navy-2"
+            >
+              {empty ? <Plus className="h-6 w-6 shrink-0" /> : <Pencil className="h-5 w-5 shrink-0" />}
               {empty ? t('wallet.addMoney') : t('wallet.update')}
-            </Button>
+            </button>
           </div>
         </section>
 
         {empty ? (
-          <div className="mt-6 rounded-xl border border-dashed border-line p-4 lg:col-start-2 lg:row-start-1 lg:mt-5 lg:self-start lg:p-6">
+          <div className="mt-4 rounded-xl border border-dashed border-ink-3 p-4 lg:col-start-2 lg:row-start-1 lg:self-start lg:p-6">
             <p className="font-semibold">{t('wallet.emptyTitle')}</p>
             <p className="mt-1 text-sm text-ink-2">{t('wallet.emptyText')}</p>
           </div>
         ) : (
-          <section className="mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-5">
+          <section className="mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-4">
             <SectionHeading title={t('wallet.pieces')} />
-            <div className="divide-y divide-line">
+            <div className="panel divide-y divide-line px-3 sm:px-4">
               {walletPieces(wallet, currency).map(({ denom, count }) => (
                 <PieceRow
                   key={denom.value}
                   denom={denom}
                   trailing={
                     <span className="text-end">
-                      <span className="block font-semibold tabular-nums">×{count}</span>
-                      <span className="block text-sm tabular-nums text-ink-2">
+                      <span className="block font-semibold font-mono tabular-nums">×{count}</span>
+                      <span dir="ltr" className="block text-sm font-mono tabular-nums text-ink-2 ltr:text-right rtl:text-left">
                         {money((toCents(denom.value) * count) / 100)}
                       </span>
                     </span>
@@ -232,9 +251,9 @@ function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions,
         <section className="mt-8 lg:col-start-1 lg:row-start-2">
           <SectionHeading title={t('wallet.activity')} />
           {transactions.length === 0 ? (
-            <p className="text-sm text-ink-2">{t('wallet.noActivity')}</p>
+            <p className="border-t border-line pt-3 text-sm text-ink-2">{t('wallet.noActivity')}</p>
           ) : (
-            <div className="divide-y divide-line">
+            <div className="panel divide-y divide-line px-3 sm:px-4">
               {transactions.slice(0, 20).map((tx) => (
                 <TxRow key={tx.id} tx={tx} />
               ))}
@@ -255,7 +274,7 @@ function TxRow({ tx }: { tx: WalletTx }) {
   const positive = tx.deltaCents > 0;
   const amount = `${positive ? '+' : '−'} ${money(Math.abs(tx.deltaCents) / 100)}`;
   const amountEl = (
-    <span dir="ltr" className={cn('self-center font-semibold tabular-nums', tx.type === 'adjust' && positive && 'text-fair-text')}>
+    <span dir="ltr" className={cn('self-center font-semibold font-mono tabular-nums', tx.type === 'adjust' && positive && 'text-fair-text')}>
       {amount}
     </span>
   );
@@ -306,7 +325,7 @@ function EditWallet({ wallet, onCancel, onSave }: { wallet: Wallet; onCancel: ()
     list.length > 0 && (
     <section className="mt-6">
       <SectionHeading title={title} />
-      <div className="divide-y divide-line">
+      <div className="panel divide-y divide-line px-3 sm:px-4">
         {list.map((denom) => (
           <PieceRow
             key={denom.value}
@@ -322,15 +341,15 @@ function EditWallet({ wallet, onCancel, onSave }: { wallet: Wallet; onCancel: ()
     <div>
       <BackButton onClick={onCancel} />
       <PageTitle title={t('wallet.editTitle')} subtitle={t('wallet.editSubtitle')} />
-      <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-8">
         {renderGroup(t('wallet.banknotes'), MONEY[currency].notes)}
         {renderGroup(t('wallet.coinsTitle'), MONEY[currency].coins)}
       </div>
 
-      <div className="sticky bottom-[64px] -mx-4 mt-6 border-t border-line bg-white px-4 pb-4 pt-3 lg:bottom-0 lg:mx-0 lg:flex lg:items-center lg:justify-end lg:gap-8 lg:px-0">
+      <div className="sticky bottom-[calc(61px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 border-t border-line bg-white px-4 py-3 lg:bottom-0 lg:mx-0 lg:flex lg:items-center lg:justify-end lg:gap-8 lg:border-x lg:px-6">
         <div className="mb-3 flex items-baseline justify-between lg:mb-0 lg:gap-3">
           <span className="text-ink-2">{t('wallet.total')}</span>
-          <span dir="ltr" className="text-xl font-bold tabular-nums">
+          <span dir="ltr" className="text-xl font-bold font-mono tabular-nums">
             {money(walletTotal(draft) / 100)}
           </span>
         </div>
@@ -383,9 +402,9 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
       <BackButton onClick={onBack} />
       <PageTitle title={t('wallet.payTitle')} subtitle={label} />
 
-      <div className="lg:mt-3 lg:grid lg:grid-cols-2 lg:gap-x-12">
+      <div className="lg:grid lg:grid-cols-2 lg:gap-x-8">
         <div>
-          <div className="mt-5">
+          <div className="panel mt-4 p-4 lg:p-6">
             <MoneyField
               id="total"
               currency={currency}
@@ -400,7 +419,7 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
           </div>
 
           {totalCents > 0 && balanceCents < totalCents && (
-            <div className="mt-6 rounded-xl bg-abusive/10 p-4">
+            <div className="mt-4 rounded-lg border border-abusive-line bg-abusive-soft p-4">
               <p className="font-semibold text-abusive-text">{t('wallet.insufficient')}</p>
               <p className="mt-1 text-sm text-ink-2">
                 {t('wallet.missingCash', { amount: money((totalCents - balanceCents) / 100) })}
@@ -414,11 +433,11 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
         </div>
         {totalCents > 0 && pay && (
           <div>
-            <section className="mt-6 lg:mt-5 animate-fade-in overflow-hidden rounded-xl border border-line">
+            <section className="panel mt-4 animate-fade-in">
               <div className="p-4">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold">{t('wallet.handOver')}</span>
-                  <span dir="ltr" className="text-lg font-bold tabular-nums">
+                  <span dir="ltr" className="text-lg font-bold font-mono tabular-nums">
                     {money(payCents / 100)}
                   </span>
                 </div>
@@ -427,13 +446,14 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
                   <MoneyStack pieces={walletPieces(pay, currency)} />
                 </div>
               </div>
-              <div className="border-t border-line bg-muted p-4">
+              <div className="perforation" />
+              <div className="p-4">
                 {changeCents > 0 ? (
                   <>
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-semibold">{t('wallet.changeDue')}</span>
                       <span className="text-end">
-                        <span dir="ltr" className="block text-2xl font-bold tabular-nums text-fair-text">
+                        <span dir="ltr" className="block text-2xl font-bold font-mono tabular-nums text-fair-text">
                           {money(changeCents / 100)}
                         </span>
                         {!isSameCurrency(fx, currency) && <span className="block text-sm text-ink-2">≈ {formatForeign(changeCents / 100, fx, currency)}</span>}
@@ -457,13 +477,13 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
             <button
               type="button"
               onClick={() => setManual(manual ? null : { ...(suggested ?? {}) })}
-              className="mt-3 text-sm font-semibold underline underline-offset-2"
+              className="mt-1 flex min-h-[44px] items-center text-sm font-semibold text-action underline-offset-4 hover:underline"
             >
               {manual ? t('wallet.backToSuggestion') : t('wallet.otherNotes')}
             </button>
 
             {manual && (
-              <section className="mt-2 animate-fade-in divide-y divide-line">
+              <section className="mt-2 panel animate-fade-in divide-y divide-line px-3 sm:px-4">
                 {walletPieces(wallet, currency).map(({ denom, count }) => (
                   <PieceRow
                     key={denom.value}
@@ -480,7 +500,7 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
             <div className="mt-5">
               <ListRow
                 icon={
-                  <IconCircle className="bg-tourist">
+                  <IconCircle className="text-tourist">
                     <ShieldAlert className="h-5 w-5" />
                   </IconCircle>
                 }
@@ -510,12 +530,12 @@ function PieceRow({ denom, subtitle, trailing }: { denom: Denomination; subtitle
       ? noteLabel(denom) || t('wallet.banknote')
       : denom.label || t('wallet.coin');
   return (
-    <div className="flex items-center gap-3 py-3">
-      <div className="flex w-[100px] shrink-0 justify-center">
+    <div className="flex items-center gap-2 py-3 sm:gap-3">
+      <div className="flex w-24 shrink-0 justify-center sm:w-[100px]">
         {denom.kind === 'note' ? <Banknote denom={denom} compact /> : <Coin denom={denom} scale={1.4} />}
       </div>
       <div className="min-w-0 flex-1">
-        <p dir="ltr" className="text-start font-semibold tabular-nums">
+        <p dir="ltr" className="whitespace-nowrap text-left rtl:text-right font-semibold font-mono text-[15px] tabular-nums sm:text-base">
           {money(denom.value)}
         </p>
         <p className="truncate text-sm text-ink-2">
@@ -529,13 +549,13 @@ function PieceRow({ denom, subtitle, trailing }: { denom: Denomination; subtitle
 
 function Stepper({ value, onChange, max }: { value: number; onChange: (n: number) => void; max?: number }) {
   const { t } = useI18n();
-  const btn = 'grid h-9 w-9 place-items-center rounded-full border border-line transition-colors hover:bg-muted disabled:opacity-30';
+  const btn = 'grid h-11 w-11 place-items-center rounded-lg border border-ink-3 bg-white transition-colors hover:bg-muted active:bg-muted-2 disabled:border-line disabled:text-ink-3/60';
   return (
     <div dir="ltr" className="flex shrink-0 items-center gap-1">
       <button type="button" aria-label={t('common.less')} className={btn} disabled={value === 0} onClick={() => onChange(value - 1)}>
-        <Minus className="h-4 w-4" />
+        <Minus className="h-5 w-5" />
       </button>
-      <span className="w-7 text-center font-semibold tabular-nums">{value}</span>
+      <span className="w-8 text-center text-lg font-semibold font-mono tabular-nums">{value}</span>
       <button
         type="button"
         aria-label={t('common.more')}
@@ -543,7 +563,7 @@ function Stepper({ value, onChange, max }: { value: number; onChange: (n: number
         disabled={max !== undefined && value >= max}
         onClick={() => onChange(value + 1)}
       >
-        <Plus className="h-4 w-4" />
+        <Plus className="h-5 w-5" />
       </button>
     </div>
   );
@@ -556,7 +576,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label={t('common.back')}
-      className="-ms-2 mb-2 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
+      className="-ms-2 mb-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-muted"
     >
       <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
     </button>

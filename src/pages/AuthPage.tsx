@@ -1,11 +1,11 @@
 import { useId, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
-import { ArrowLeft, Eye, EyeOff, Info, Loader2, Lock, Mail, MailCheck, User, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Info, Loader2, Lock, Mail, MailCheck, User, type IconType } from '../components/icons';
 import { AuthError, useAuth, type AuthErrorCode } from '../auth/AuthContext';
 import { LanguageSheet } from '../components/LanguageSheet';
 import { Logo } from '../components/Logo';
-import { Banknote } from '../components/Money';
+import { PhotoCredit } from '../components/PhotoCredit';
 import { Flag } from '../components/ui/Flag';
-import { BANKNOTES } from '../data/mockData';
+import { PLACES } from '../data/places';
 import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import { Link, useRouter } from '../router';
@@ -51,15 +51,16 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     <div className="min-h-dvh bg-white md:grid md:grid-cols-[1fr_1.1fr]">
       <SidePanel />
 
-      <div className="flex min-h-dvh flex-col px-5 pb-10 pt-5 sm:px-10">
-        <div className="flex items-center justify-between">
-          <Link to="landing" aria-label="IsFair" className="md:invisible">
+      <div className="relative flex min-h-dvh flex-col px-5 pb-5 pt-5 sm:px-10 md:py-2">
+        {/* No computador o logo fica na foto, e o idioma no canto, sem ocupar altura do formulário */}
+        <div className="flex items-center justify-between md:absolute md:end-5 md:top-5">
+          <Link to="landing" aria-label="IsFair" className="md:hidden">
             <Logo />
           </Link>
           <button
             type="button"
             onClick={() => setLangOpen(true)}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-semibold transition-colors hover:border-ink-3"
+            className="flex h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold transition-colors hover:border-ink-3"
             aria-label={t('language.title')}
           >
             <Flag code={info.flag} className="h-3.5" />
@@ -67,7 +68,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           </button>
         </div>
 
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-6 md:py-2">
           {/* key: ao trocar de modo o formulário entra de novo com animação */}
           <div key={mode} className="animate-fade-in">
             {mode === 'forgot' ? <ForgotForm /> : mode === 'reset' ? <ResetForm /> : <CredentialsForm mode={mode} />}
@@ -82,36 +83,35 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
 /* ------------------------------------------------------------------ */
 
-/** Painel azul-marinho (só em telas largas) com as cédulas flutuando. */
+const PHOTO = PLACES.find((p) => p.id === 'kyoto')!;
+
+/** Foto de viagem (só em telas largas) com a mesma placa azul do topo da página inicial. */
 function SidePanel() {
-  const { t } = useI18n();
-  const notes = [BANKNOTES[6], BANKNOTES[4], BANKNOTES[2]];
+  const { t, lang, info } = useI18n();
+  const country = new Intl.DisplayNames([info.intl], { type: 'region' }).of(PHOTO.countryCode);
   return (
-    <aside className="relative hidden overflow-hidden bg-ink p-10 text-white md:flex md:flex-col">
-      <div aria-hidden className="pointer-events-none absolute -end-24 -top-24 h-80 w-80 rounded-full bg-fair/20 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 -start-24 h-80 w-80 rounded-full bg-tourist/15 blur-3xl" />
-      <Link to="landing" aria-label="IsFair" className="relative">
-        <Logo inverted />
-      </Link>
-      <div className="relative my-auto">
-        <div className="relative mx-auto h-56 w-72">
-          {notes.map((note, i) => (
-            <span
-              key={note.value}
-              className={cn('absolute block w-56 motion-safe:animate-float', i === 1 && 'motion-safe:animate-float-slow')}
-              style={{
-                left: `${i * 18}px`,
-                top: `${i * 46}px`,
-                transform: `rotate(${(i - 1) * 8}deg)`,
-                animationDelay: `${i * 0.8}s`,
-              }}
-            >
-              <Banknote denom={note} />
-            </span>
-          ))}
+    <aside className="relative hidden overflow-hidden bg-navy text-white md:block">
+      <div className="sticky top-0 flex h-dvh flex-col justify-between overflow-hidden">
+        <picture className="absolute inset-0">
+          {/* No celular o painel fica escondido: um pixel vazio no lugar, para não baixar a foto à toa */}
+          <source media="(max-width: 767px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+          <img
+            src={`/places/${PHOTO.id}.webp`}
+            alt={`${PHOTO.names[lang]}, ${country}`}
+            className="absolute inset-0 h-full w-full object-cover object-[32%_50%] motion-safe:animate-kenburns"
+          />
+        </picture>
+        <Link to="landing" aria-label="IsFair" className="relative self-start bg-navy py-5 pe-7 ps-10">
+          <Logo inverted />
+        </Link>
+        <div className="relative me-10 max-w-lg self-start bg-navy pb-6 pe-10 ps-10 pt-8">
+          <h2 className="text-balance text-3xl font-bold tracking-tight motion-safe:animate-rise">{t('auth.sideTitle')}</h2>
+          <p className="mt-2 text-white/75 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">{t('auth.sideText')}</p>
+          <p className="mt-5 border-t border-white/15 pt-3 text-sm font-semibold">
+            {PHOTO.names[lang]} <span className="font-normal text-white/75">· {country}</span>
+          </p>
+          <PhotoCredit place={PHOTO} />
         </div>
-        <h2 className="mt-10 text-3xl font-extrabold tracking-tight">{t('auth.sideTitle')}</h2>
-        <p className="mt-3 max-w-sm text-lg text-white/70">{t('auth.sideText')}</p>
       </div>
     </aside>
   );
@@ -182,7 +182,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <>
-      <h1 className="text-3xl font-extrabold tracking-tight">{t(isSignup ? 'auth.signupTitle' : 'auth.loginTitle')}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t(isSignup ? 'auth.signupTitle' : 'auth.loginTitle')}</h1>
       <p className="mt-2 text-ink-2">{t(isSignup ? 'auth.signupSubtitle' : 'auth.loginSubtitle')}</p>
 
       {isLocalOnly && (
@@ -191,7 +191,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
         </p>
       )}
 
-      <form onSubmit={submit} noValidate className="mt-6 space-y-4">
+      <form onSubmit={submit} noValidate className={cn('mt-5', isSignup ? 'space-y-3' : 'space-y-4')}>
         {isSignup && (
           <TextField
             icon={User}
@@ -255,7 +255,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
                   setTerms(e.target.checked);
                   clear('terms');
                 }}
-                className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-ink"
+                className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-action"
               />
               <span className={errors.terms ? 'text-abusive-text' : 'text-ink-2'}>{t('auth.acceptTerms')}</span>
             </label>
@@ -272,7 +272,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
         )}
 
         {errors.form && (
-          <div key={`form-${shakeKey}`} role="alert" className="animate-shake rounded-xl bg-abusive/10 px-4 py-3 text-sm font-medium text-abusive-text">
+          <div key={`form-${shakeKey}`} role="alert" className="animate-shake rounded-lg border border-abusive-line bg-abusive-soft px-4 py-3 text-sm font-medium text-abusive-text">
             {t(errors.form)}
             {unconfirmed && <ResendButton onResend={() => resendConfirmation(email)} className="mt-2 block" />}
           </div>
@@ -281,48 +281,45 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-ink text-lg font-semibold text-white transition-all hover:bg-ink/90 active:scale-[0.99] disabled:opacity-80"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark disabled:opacity-80"
         >
           {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin" />}
           {t(isSignup ? 'auth.signupButton' : 'auth.loginButton')}
         </button>
       </form>
 
-      <div className="my-6 flex items-center gap-3 text-sm text-ink-3">
+      <div className="my-4 flex items-center gap-3 text-sm text-ink-2">
         <span className="h-px flex-1 bg-line" />
         {t('auth.or')}
         <span className="h-px flex-1 bg-line" />
       </div>
 
       <div className="space-y-2">
-        {/* Leva à tela do Google e volta logado para /app */}
-        <button
-          type="button"
-          disabled={!googleEnabled}
-          onClick={() =>
-            signInWithGoogle().catch((error: unknown) => {
-              setErrors({ form: errorKey(error) });
-              setShakeKey((k) => k + 1);
-            })
-          }
-          className={cn(
-            'flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-line font-semibold',
-            googleEnabled ? 'transition-colors hover:bg-muted' : 'text-ink-2',
-          )}
-        >
-          <GoogleIcon />
-          {t('auth.google')}
-          {!googleEnabled && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{t('common.soon')}</span>}
-        </button>
+        {/* Só aparece quando o login do Google estiver ligado. Leva à tela dele e volta logado para /app */}
+        {googleEnabled && (
+          <button
+            type="button"
+            onClick={() =>
+              signInWithGoogle().catch((error: unknown) => {
+                setErrors({ form: errorKey(error) });
+                setShakeKey((k) => k + 1);
+              })
+            }
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-line font-semibold transition-colors hover:bg-ground"
+          >
+            <GoogleIcon />
+            {t('auth.google')}
+          </button>
+        )}
         <Link
           to="app"
-          className="flex h-12 w-full items-center justify-center rounded-xl bg-muted font-semibold transition-colors hover:bg-muted-2"
+          className="flex h-12 w-full items-center justify-center rounded-xl border border-line font-semibold transition-colors hover:bg-ground"
         >
           {t('auth.guest')}
         </Link>
       </div>
 
-      <p className="mt-8 text-center text-ink-2">
+      <p className="mt-5 text-center text-ink-2">
         {t(isSignup ? 'auth.hasAccount' : 'auth.noAccount')}{' '}
         <Link to={isSignup ? 'login' : 'signup'} className="font-semibold text-ink underline-offset-2 hover:underline">
           {t(isSignup ? 'auth.loginButton' : 'auth.signupButton')}
@@ -360,17 +357,17 @@ function ForgotForm() {
 
   return (
     <>
-      <Link to="login" className="-ms-2 mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted" aria-label={t('auth.backToLogin')}>
+      <Link to="login" className="-ms-2 mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-muted" aria-label={t('auth.backToLogin')}>
         <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" />
       </Link>
-      <h1 className="text-3xl font-extrabold tracking-tight">{t('auth.forgotTitle')}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t('auth.forgotTitle')}</h1>
       <p className="mt-2 text-ink-2">{t('auth.forgotSubtitle')}</p>
 
       {status === 'sent' ? (
         <div className="mt-8 animate-fade-in text-center">
           <AnimatedCheck />
           <p className="mt-5 text-ink-2">{t('auth.linkSent', { email: email.trim() })}</p>
-          <Link to="login" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-ink px-6 font-semibold text-white">
+          <Link to="login" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-action px-6 font-semibold text-white transition-colors hover:bg-action-dark">
             {t('auth.backToLogin')}
           </Link>
         </div>
@@ -396,7 +393,7 @@ function ForgotForm() {
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-ink text-lg font-semibold text-white transition-all hover:bg-ink/90 disabled:opacity-80"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark disabled:opacity-80"
           >
             {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin" />}
             {t('auth.sendLink')}
@@ -431,9 +428,9 @@ function ResetForm() {
   if (!user) {
     return (
       <>
-        <h1 className="text-3xl font-extrabold tracking-tight">{t('auth.resetTitle')}</h1>
-        <p className="mt-4 rounded-xl bg-abusive/10 px-4 py-3 text-sm font-medium text-abusive-text">{t('auth.errLinkExpired')}</p>
-        <Link to="forgot" className="mt-6 flex h-14 items-center justify-center rounded-xl bg-ink text-lg font-semibold text-white">
+        <h1 className="text-3xl font-bold tracking-tight">{t('auth.resetTitle')}</h1>
+        <p className="mt-4 rounded-lg border border-abusive-line bg-abusive-soft px-4 py-3 text-sm font-medium text-abusive-text">{t('auth.errLinkExpired')}</p>
+        <Link to="forgot" className="mt-6 flex h-14 items-center justify-center rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark">
           {t('auth.sendNewLink')}
         </Link>
       </>
@@ -461,7 +458,7 @@ function ResetForm() {
 
   return (
     <>
-      <h1 className="text-3xl font-extrabold tracking-tight">{t('auth.resetTitle')}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t('auth.resetTitle')}</h1>
       <p className="mt-2 text-ink-2">{t('auth.resetSubtitle', { email: user.email })}</p>
       <form onSubmit={submit} noValidate className="mt-6 space-y-4">
         <PasswordField
@@ -478,7 +475,7 @@ function ResetForm() {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-ink text-lg font-semibold text-white transition-all hover:bg-ink/90 disabled:opacity-80"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark disabled:opacity-80"
         >
           {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin" />}
           {t('auth.resetButton')}
@@ -493,14 +490,12 @@ function CheckEmail({ email, onResend }: { email: string; onResend: () => Promis
   const { t } = useI18n();
   return (
     <div className="animate-fade-in text-center" role="status">
-      <span className="mx-auto grid h-20 w-20 animate-scale-in place-items-center rounded-full bg-fair">
-        <MailCheck className="h-9 w-9 text-ink" />
-      </span>
-      <h1 className="mt-6 text-2xl font-extrabold tracking-tight">{t('auth.checkEmailTitle')}</h1>
+      <MailCheck className="mx-auto h-14 w-14 text-action" />
+      <h1 className="mt-6 text-2xl font-bold tracking-tight">{t('auth.checkEmailTitle')}</h1>
       <p className="mt-3 text-ink-2">{t('auth.checkEmailText', { email })}</p>
       <p className="mt-2 text-sm text-ink-3">{t('auth.checkEmailSpam')}</p>
       <ResendButton onResend={onResend} className="mt-6" />
-      <Link to="login" className="mt-3 flex h-12 items-center justify-center rounded-xl bg-muted font-semibold transition-colors hover:bg-muted-2">
+      <Link to="login" className="mt-3 flex h-12 items-center justify-center rounded-xl border border-line font-semibold transition-colors hover:bg-ground">
         {t('auth.backToLogin')}
       </Link>
     </div>
@@ -535,7 +530,7 @@ function ResendButton({ onResend, className }: { onResend: () => Promise<void>; 
 /* ------------------------------------------------------------------ */
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
-  icon: LucideIcon;
+  icon: IconType;
   label: string;
   error?: string;
   shakeKey: number;
@@ -547,13 +542,13 @@ function TextField({ icon: Icon, label, error, shakeKey, trailing, id, ...input 
   const fieldId = id ?? autoId;
   return (
     <div key={error ? `err-${shakeKey}` : 'ok'} className={cn(error && 'animate-shake')}>
-      <label htmlFor={fieldId} className="text-sm font-medium text-ink-2">
+      <label htmlFor={fieldId} className="text-sm font-semibold">
         {label}
       </label>
       <div
         className={cn(
-          'mt-1.5 flex h-12 items-center gap-3 rounded-xl bg-muted px-4 ring-inset transition-all focus-within:bg-white focus-within:ring-2',
-          error ? 'ring-2 ring-abusive focus-within:ring-abusive' : 'focus-within:ring-ink',
+          'mt-1.5 flex h-12 items-center gap-3 rounded-lg border border-line bg-muted px-4 ring-inset transition-colors focus-within:border-action focus-within:bg-white focus-within:ring-1',
+          error ? 'border-abusive ring-1 ring-abusive focus-within:border-abusive focus-within:ring-abusive' : 'focus-within:ring-action',
         )}
       >
         <Icon className={cn('h-5 w-5 shrink-0', error ? 'text-abusive-text' : 'text-ink-3')} />
@@ -602,7 +597,8 @@ function PasswordField({ value, onChange, error, shakeKey, showStrength, autoCom
         type={visible ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={t('auth.passwordPlaceholder')}
+        // A regra dos 8 caracteres só interessa a quem está criando a senha
+        placeholder={showStrength ? t('auth.passwordPlaceholder') : undefined}
         autoComplete={autoComplete}
         dir="ltr"
         trailing={
@@ -610,7 +606,7 @@ function PasswordField({ value, onChange, error, shakeKey, showStrength, autoCom
             type="button"
             onClick={() => setVisible((v) => !v)}
             aria-label={t(visible ? 'auth.hidePassword' : 'auth.showPassword')}
-            className="grid h-8 w-8 place-items-center rounded-full text-ink-2 transition-colors hover:bg-muted-2"
+            className="-me-2 grid h-10 w-10 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted-2"
           >
             {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -636,12 +632,12 @@ function PasswordField({ value, onChange, error, shakeKey, showStrength, autoCom
 
 function AnimatedCheck() {
   return (
-    <span className="mx-auto grid h-20 w-20 animate-scale-in place-items-center rounded-full bg-fair">
+    <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-fair">
       <svg viewBox="0 0 24 24" className="h-10 w-10" aria-hidden>
         <path
           d="M5 12.5l4.5 4.5L19 7.5"
           fill="none"
-          stroke="#0B1B3D"
+          stroke="#fff"
           strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"

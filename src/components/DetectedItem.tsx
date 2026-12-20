@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink } from './icons';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import type { ItemImage } from '../types';
@@ -10,7 +10,7 @@ export const googleSearchUrl = (query: string) => `https://www.google.com/search
 export function ItemThumb({ image, emoji, className }: { image: ItemImage | null | undefined; emoji: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   return (
-    <span className={cn('grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-2xl', className)}>
+    <span className={cn('grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg text-[28px] leading-none', className)}>
       {image && !failed ? (
         <img
           src={image.url}
@@ -36,7 +36,7 @@ export function GoogleLink({ query, className }: { query: string; className?: st
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium transition-colors hover:bg-muted-2',
+        'inline-flex min-h-[2.75rem] items-center gap-1.5 text-sm font-semibold text-action underline-offset-4 hover:underline',
         className,
       )}
     >

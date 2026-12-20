@@ -12,8 +12,8 @@ import {
   TrendingUp,
   Wallet as WalletIcon,
   X,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconType,
+} from '../components/icons';
 import { ConfirmSheet } from '../components/ui/ConfirmSheet';
 import { IconCircle, ListRow, PageTitle } from '../components/ui/Section';
 import { Switch } from '../components/ui/Switch';
@@ -67,18 +67,18 @@ export function describeNotification(n: AppNotification, i18n: I18n, rates: Reco
   }
 }
 
-function iconOf(n: AppNotification): { Icon: LucideIcon; tone: string } {
+function iconOf(n: AppNotification): { Icon: IconType; tone: string } {
   switch (n.kind) {
     case 'welcome':
-      return { Icon: Sparkles, tone: 'bg-ink text-white' };
+      return { Icon: Sparkles, tone: 'text-navy' };
     case 'city':
-      return { Icon: MapPin, tone: 'bg-muted text-ink' };
+      return { Icon: MapPin, tone: 'text-navy' };
     case 'fx':
-      return n.pct > 0 ? { Icon: TrendingUp, tone: 'bg-fair/20 text-ink' } : { Icon: TrendingDown, tone: 'bg-tourist/25 text-ink' };
+      return n.pct > 0 ? { Icon: TrendingUp, tone: 'text-navy' } : { Icon: TrendingDown, tone: 'text-navy' };
     case 'payment':
-      return { Icon: WalletIcon, tone: 'bg-fair/20 text-ink' };
+      return { Icon: WalletIcon, tone: 'text-navy' };
     case 'gringoTax':
-      return { Icon: ShieldAlert, tone: 'bg-abusive/15 text-abusive-text' };
+      return { Icon: ShieldAlert, tone: 'text-abusive' };
   }
 }
 
@@ -91,7 +91,7 @@ interface NotificationsScreenProps {
   onBack: () => void;
 }
 
-const PREF_ROWS: { key: Exclude<keyof NotificationPrefs, 'device'>; Icon: LucideIcon }[] = [
+const PREF_ROWS: { key: Exclude<keyof NotificationPrefs, 'device'>; Icon: IconType }[] = [
   { key: 'city', Icon: MapPin },
   { key: 'fx', Icon: TrendingUp },
   { key: 'payment', Icon: WalletIcon },
@@ -130,11 +130,11 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
         type="button"
         onClick={onBack}
         aria-label={t('common.back')}
-        className="-ms-2 mb-2 grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-muted"
+        className="-ms-2 mb-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-muted"
       >
         <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
       </button>
-      <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-16">
+      <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-x-8">
         <div>
           <div className="flex items-end justify-between gap-3">
             <PageTitle
@@ -145,7 +145,7 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
               <button
                 type="button"
                 onClick={notifications.markAllRead}
-                className="mb-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium transition-colors hover:bg-muted-2"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-sm font-semibold transition-colors hover:border-ink-3"
               >
                 <CheckCheck className="h-4 w-4" /> {t('notif.markAllRead')}
               </button>
@@ -156,30 +156,30 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
             <button
               type="button"
               onClick={onDemo}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-3 py-3 text-sm font-semibold text-ink-2 transition-colors hover:border-ink hover:text-ink"
             >
               <BellRing className="h-4 w-4" /> {t('notif.demo')}
             </button>
           )}
 
           {items.length === 0 ? (
-            <div className="mt-10 flex animate-fade-in flex-col items-center text-center">
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-muted">
-                <Bell className="h-7 w-7 text-ink-2" />
-              </span>
-              <p className="mt-4 text-lg font-semibold">{t('notif.emptyTitle')}</p>
-              <p className="mt-1 max-w-xs text-ink-2">{t('notif.emptyText')}</p>
+            <div className="panel mt-5 flex animate-fade-in gap-4 p-5">
+              <Bell className="h-6 w-6 shrink-0 text-ink-2" />
+              <div>
+                <p className="font-bold">{t('notif.emptyTitle')}</p>
+                <p className="mt-1 text-ink-2">{t('notif.emptyText')}</p>
+              </div>
             </div>
           ) : (
             <>
-              <ul className="mt-5 divide-y divide-line">
+              <ul className="panel mt-5 divide-y divide-line overflow-hidden">
                 {items.map((n, i) => {
                   const { title, body } = describeNotification(n, i18n, rates);
                   const { Icon, tone } = iconOf(n);
                   return (
                     <li
                       key={n.id}
-                      className={cn('relative -mx-4 flex animate-fade-in items-start lg:hover:bg-muted', !n.read && 'bg-fair/5')}
+                      className={cn('relative flex animate-fade-in items-start lg:hover:bg-ground', !n.read && 'bg-action-soft')}
                       style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
                     >
                       <button
@@ -190,23 +190,23 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
                         }}
                         className="flex min-w-0 flex-1 items-start gap-3 py-4 ps-4 text-start transition-colors active:bg-muted"
                       >
-                        <span className={cn('relative grid h-10 w-10 shrink-0 place-items-center rounded-full', tone)}>
-                          <Icon className="h-5 w-5" />
+                        <span className={cn('relative grid h-7 w-7 shrink-0 place-items-center', tone)}>
+                          <Icon className="h-6 w-6" />
                           {!n.read && (
-                            <span className="absolute -end-0.5 -top-0.5 h-3 w-3 rounded-full bg-fair ring-2 ring-white" aria-hidden />
+                            <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-action ring-2 ring-white" aria-hidden />
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className={cn('block', n.read ? 'font-medium' : 'font-semibold')}>{title}</span>
                           <span className="mt-0.5 block text-sm text-ink-2">{body}</span>
-                          <span className="mt-1 block text-xs text-ink-3">{formatRelative(n.createdAt)}</span>
+                          <span className="mt-1 block text-xs text-ink-2">{formatRelative(n.createdAt)}</span>
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => notifications.remove(n.id)}
                         aria-label={t('notif.remove')}
-                        className="me-2 mt-3 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-muted hover:text-ink"
+                        className="me-1 mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-muted hover:text-ink"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -217,7 +217,7 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="mt-3 text-sm font-medium text-ink-2 underline-offset-4 hover:underline"
+                className="mt-1 min-h-[44px] text-sm font-semibold text-action underline-offset-4 hover:underline"
               >
                 {t('notif.clearAll')}
               </button>
@@ -227,8 +227,8 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
         </div>
         <div>
           <section className="mt-8 lg:mt-2">
-            <h3 className="mb-1 text-sm font-semibold text-ink-2">{t('notif.prefsTitle')}</h3>
-            <div className="divide-y divide-line">
+            <h3 className="label mb-2">{t('notif.prefsTitle')}</h3>
+            <div className="panel divide-y divide-line px-4">
               {PREF_ROWS.map(({ key, Icon }) => (
                 <ListRow
                   key={key}
@@ -244,7 +244,8 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
           </section>
 
           <section className="mt-6">
-            <h3 className="mb-1 text-sm font-semibold text-ink-2">{t('notif.deviceTitle')}</h3>
+            <h3 className="label mb-2">{t('notif.deviceTitle')}</h3>
+            <div className="panel px-4">
             <ListRow
               icon={<IconCircle>{prefs.device ? <BellRing className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}</IconCircle>}
               title={t('notif.deviceToggle')}
@@ -255,6 +256,7 @@ export function NotificationsScreen({ notifications, rates, onOpen, onDemo, onBa
                 )
               }
             />
+            </div>
           </section>
 
         </div>

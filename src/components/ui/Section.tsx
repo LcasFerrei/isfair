@@ -4,8 +4,8 @@ import { cn } from '../../lib/cn';
 export function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div>
-      <h2 className="text-[28px] font-bold leading-tight tracking-tight lg:text-4xl">{title}</h2>
-      {subtitle && <p className="mt-1 text-ink-2 lg:mt-2 lg:text-lg">{subtitle}</p>}
+      <h2 className="text-2xl font-bold leading-tight tracking-tight lg:text-[32px]">{title}</h2>
+      {subtitle && <p className="mt-1 text-ink-2 lg:text-lg">{subtitle}</p>}
     </div>
   );
 }
@@ -21,8 +21,8 @@ export function SectionHeading({ title, eyebrow, subtitle, action }: SectionHead
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
-        {eyebrow && <p className="text-sm text-ink-2">{eyebrow}</p>}
-        <h3 className="text-xl font-bold tracking-tight">{title}</h3>
+        {eyebrow && <p className="label">{eyebrow}</p>}
+        <h3 className="text-lg font-bold tracking-tight">{title}</h3>
         {subtitle && <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p>}
       </div>
       {action}
@@ -31,15 +31,22 @@ export function SectionHeading({ title, eyebrow, subtitle, action }: SectionHead
 }
 
 export function Divider({ className }: { className?: string }) {
-  return <hr className={cn('my-7 border-line', className)} />;
+  return <hr className={cn('my-6 border-line', className)} />;
 }
 
-export function IconCircle({ children, className }: { children: ReactNode; className?: string }) {
+/** Dado com rótulo curto em cima, como nos campos de um cartão de embarque */
+export function Datum({ label, children, className, mono = true }: { label: ReactNode; children: ReactNode; className?: string; mono?: boolean }) {
   return (
-    <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted', className)}>
-      {children}
-    </span>
+    <div className={cn('min-w-0', className)}>
+      <p className="label">{label}</p>
+      <div className={cn('mt-0.5 font-semibold', mono && 'font-mono tabular-nums')}>{children}</div>
+    </div>
   );
+}
+
+/** Ícone de linha de lista: solto, sem fundo, numa coluna de largura fixa para os textos alinharem */
+export function IconCircle({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn('grid h-6 w-6 shrink-0 place-items-center text-navy', className)}>{children}</span>;
 }
 
 interface ListRowProps {
@@ -61,9 +68,9 @@ export function ListRow({ icon, title, subtitle, trailing, onClick }: ListRowPro
       {trailing}
     </>
   );
-  const className = 'flex w-full items-start gap-4 py-3 text-start';
+  const className = 'flex w-full items-start gap-3 py-3.5 text-start';
   return onClick ? (
-    <button type="button" onClick={onClick} className={cn(className, '-mx-4 w-[calc(100%+2rem)] px-4 text-start active:bg-muted lg:transition-colors lg:hover:bg-muted')}>
+    <button type="button" onClick={onClick} className={cn(className, '-mx-4 w-[calc(100%+2rem)] px-4 text-start transition-colors hover:bg-ground active:bg-muted')}>
       {content}
     </button>
   ) : (

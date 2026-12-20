@@ -120,6 +120,15 @@ export function formatDay(utcMidnight: number) {
   return (cache.get(key) as Intl.DateTimeFormat).format(utcMidnight);
 }
 
+/** O mesmo dia sem o dia da semana ("10 de jul."), para campos estreitos */
+export function formatDayShort(utcMidnight: number) {
+  const key = 'd:day-short';
+  if (!cache.has(key)) {
+    cache.set(key, new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+  }
+  return (cache.get(key) as Intl.DateTimeFormat).format(utcMidnight);
+}
+
 /**
  * Lê um valor digitado em qualquer formato: "12,50", "12.50", "1.200,00" e "1,200.00".
  * Com os dois separadores, o último é o decimal. Retorna NaN para entradas inválidas.

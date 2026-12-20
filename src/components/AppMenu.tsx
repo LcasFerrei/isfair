@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, LogOut, User, X, type LucideIcon } from 'lucide-react';
+import { ChevronRight, LogOut, User, X, type IconType } from './icons';
 import { APP_VERSION } from '../config';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
@@ -10,7 +10,7 @@ import { Logo } from './Logo';
 export interface MenuItem {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
   /** Sem ação = recurso futuro, aparece como "Em breve" */
   onSelect?: () => void;
   active?: boolean;
@@ -60,13 +60,13 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
 
   return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t('header.openMenu')}>
-      <button type="button" aria-label={t('menu.closeMenu')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-ink/45 lg:bg-ink/10" />
+      <button type="button" aria-label={t('menu.closeMenu')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-navy/60 lg:bg-navy/20" />
       {/* Alinhado à coluna do app (480 px); em árabe abre pela direita. No site, é um cartão abaixo do botão */}
       <nav
         className={cn(
-          'absolute inset-y-0 flex w-[min(85vw,320px)] flex-col bg-white shadow-2xl',
+          'absolute inset-y-0 flex w-[min(85vw,320px)] flex-col border-line bg-white ltr:border-r rtl:border-l lg:border',
           'ltr:left-[max(0px,calc(50%-240px))] rtl:right-[max(0px,calc(50%-240px))]',
-          'lg:bottom-auto lg:top-[4.5rem] lg:max-h-[calc(100dvh-6rem)] lg:animate-fade-in lg:overflow-hidden lg:rounded-2xl',
+          'lg:bottom-auto lg:top-[4.25rem] lg:max-h-[calc(100dvh-6rem)] lg:animate-fade-in lg:overflow-hidden lg:rounded-2xl',
           'lg:ltr:left-auto lg:ltr:right-[max(1.5rem,calc(50%-38.5rem))] lg:rtl:left-[max(1.5rem,calc(50%-38.5rem))] lg:rtl:right-auto',
           dir === 'rtl' ? 'animate-drawer-in-rtl' : 'animate-drawer-in',
         )}
@@ -77,7 +77,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
             type="button"
             onClick={onClose}
             aria-label={t('menu.closeMenu')}
-            className="-me-2 grid h-9 w-9 place-items-center rounded-full bg-muted transition-colors hover:bg-muted-2"
+            className="-me-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-muted"
           >
             <X className="h-5 w-5" />
           </button>
@@ -86,8 +86,8 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {/* Perfil: conta conectada ou convite para entrar */}
           {account ? (
-            <div className="mx-5 mt-2 flex items-center gap-3 rounded-2xl bg-muted p-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-lg font-bold uppercase text-white">
+            <div className="mx-5 mt-2 flex items-center gap-3 rounded-2xl border border-line p-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-navy text-lg font-bold uppercase text-white">
                 {account.name.trim().charAt(0) || <User className="h-6 w-6" />}
               </span>
               <span className="min-w-0 flex-1">
@@ -104,11 +104,9 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                 onClose();
                 onSignIn();
               }}
-              className="mx-5 mt-2 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-2xl bg-ink p-4 text-start text-white transition-colors hover:bg-ink/90"
+              className="mx-5 mt-2 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-2xl bg-navy p-4 text-start text-white transition-colors hover:bg-navy-2"
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10">
-                <User className="h-6 w-6" />
-              </span>
+              <User className="h-6 w-6 shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{t('menu.signInCta')}</span>
                 <span className="block text-sm text-white/70">{t('menu.guestHint')}</span>
@@ -119,7 +117,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
 
           {sections.map((section) => (
             <section key={section.title} className={cn('mt-5', section.mobileOnly && 'lg:hidden')}>
-              <h3 className="px-5 pb-1 text-sm font-semibold text-ink-2">{section.title}</h3>
+              <h3 className="label px-5 pb-1">{section.title}</h3>
               <ul>
                 {section.items.map((item) => {
                   const Icon = item.icon;
@@ -134,7 +132,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                         className={cn(
                           'flex w-full items-center gap-4 px-5 py-3 text-start transition-colors',
                           soon ? 'cursor-default' : 'hover:bg-muted',
-                          item.active && 'bg-muted',
+                          item.active && 'bg-action-soft',
                         )}
                       >
                         <Icon className={cn('h-5 w-5 shrink-0', soon ? 'text-ink-3' : 'text-ink')} />
@@ -142,7 +140,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                         {soon ? (
                           <SoonBadge label={t('common.soon')} />
                         ) : item.badge ? (
-                          <span className="grid h-6 min-w-6 place-items-center rounded-full bg-fair px-1.5 text-xs font-bold text-ink tabular-nums">
+                          <span className="grid h-6 min-w-6 place-items-center rounded-md bg-action px-1.5 text-xs font-bold text-white font-mono tabular-nums">
                             {item.badge > 9 ? '9+' : item.badge}
                           </span>
                         ) : (
@@ -170,7 +168,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                 onClose();
                 onLogout();
               }}
-              className="-mx-5 flex w-[calc(100%+2.5rem)] items-center gap-4 px-5 py-3 text-start font-medium text-abusive-text transition-colors hover:bg-abusive/5"
+              className="-mx-5 flex w-[calc(100%+2.5rem)] items-center gap-4 px-5 py-3 text-start font-medium text-abusive-text transition-colors hover:bg-abusive-soft"
             >
               <LogOut className="h-5 w-5 rtl:-scale-x-100" /> {t('menu.logout')}
             </button>
@@ -184,5 +182,5 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
 }
 
 function SoonBadge({ label }: { label: string }) {
-  return <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-ink-2 ring-1 ring-line">{label}</span>;
+  return <span className="shrink-0 text-xs font-medium text-ink-2">{label}</span>;
 }

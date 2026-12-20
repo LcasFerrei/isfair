@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { AdSlot } from '../components/AdSlot';
 import { Button } from '../components/ui/Button';
 import { ItemThumb } from '../components/DetectedItem';
-import { PageTitle } from '../components/ui/Section';
+import { Datum, PageTitle } from '../components/ui/Section';
+import { Stamp } from '../components/ui/Stamp';
 import { cityOf } from '../data/cities';
 import { CUSTOM_EMOJI, findProduct } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { convert, formatMoney, formatDate, formatForeign, isSameCurrency } from '../lib/format';
-import { VERDICT_META } from '../lib/pricing';
 import type { Consultation, FxContext } from '../types';
 
 interface HistoryScreenProps {
@@ -26,11 +26,13 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
     return (
       <div>
         <PageTitle title={t('history.title')} />
-        <p className="mt-6 text-lg font-semibold">{t('history.emptyTitle')}</p>
-        <p className="mt-1 text-ink-2">{t('history.emptyText')}</p>
-        <Button className="mt-5" onClick={onStart}>
-          {t('history.start')}
-        </Button>
+        <div className="panel mt-5 p-5 lg:p-8">
+          <p className="text-lg font-bold">{t('history.emptyTitle')}</p>
+          <p className="mt-1 text-ink-2">{t('history.emptyText')}</p>
+          <Button className="mt-5" onClick={onStart}>
+            {t('history.start')}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -51,7 +53,7 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
         <Button
           variant="secondary"
           size="sm"
-          className={confirming ? 'bg-abusive text-white hover:bg-abusive' : ''}
+          className={confirming ? '!border-abusive !bg-abusive !text-white' : ''}
           onClick={() => {
             if (confirming) onClear();
             setConfirming(!confirming);
@@ -62,42 +64,47 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
         </Button>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 divide-x divide-line border-y border-line py-4 rtl:divide-x-reverse lg:mt-8 lg:gap-4 lg:divide-x-0 lg:border-y-0 lg:py-0">
-        <Stat label={t('history.checks')} value={String(history.length)} />
-        <Stat label={t('history.fairShare')} value={`${fairShare}%`} />
-        <Stat label={t('history.gringoTax')} value={formatMoney(gringoTax, taxCurrency)} />
+      <div className="panel mt-4 grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse">
+        {[
+          { label: t('history.checks'), value: String(history.length) },
+          { label: t('history.fairShare'), value: `${fairShare}%` },
+          { label: t('history.gringoTax'), value: formatMoney(gringoTax, taxCurrency) },
+        ].map((stat) => (
+          // Valores alinhados pela base mesmo quando um rótulo quebra em duas linhas
+          <Datum key={stat.label} label={stat.label} className="flex flex-col justify-between p-3 sm:text-xl lg:px-6 lg:py-4 lg:text-2xl">
+            <bdi dir="ltr">{stat.value}</bdi>
+          </Datum>
+        ))}
       </div>
 
-      <ul className="divide-y divide-line lg:mt-6 lg:grid lg:grid-cols-2 lg:gap-4 lg:divide-y-0">
+      <ul className="panel mt-4 divide-y divide-line overflow-hidden">
         {history.map((h) => {
           const product = findProduct(h.productId);
-          const meta = VERDICT_META[h.verdict];
           const currency = h.currency ?? 'BRL';
           return (
             <li key={h.id}>
+              {/* No celular, duas linhas; no site, colunas de tabela */}
               <button
                 type="button"
                 onClick={() => onOpen(h)}
-                className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-4 px-4 py-4 text-start active:bg-muted lg:mx-0 lg:w-full lg:rounded-2xl lg:border lg:border-line lg:p-5 lg:transition-colors lg:hover:border-ink-3"
+                className="flex w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-ground active:bg-muted lg:grid lg:grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.5fr)_9rem_9rem_10rem] lg:gap-4 lg:px-6"
               >
-                <ItemThumb image={h.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} className="rounded-lg" />
-                <span className="min-w-0 flex-1">
+                <ItemThumb image={h.item?.image} emoji={product?.emoji ?? CUSTOM_EMOJI} className="h-10 w-10 text-2xl" />
+                <span className="min-w-0 flex-1 lg:contents">
                   <span className="block truncate font-semibold">{h.item?.name ?? (product ? productName(product) : '')}</span>
                   <span className="block truncate text-sm text-ink-2">
-                    {cityOf(h).name} · {formatDate(h.createdAt)}
+                    {cityOf(h).name}
+                    <span className="block font-mono text-xs tabular-nums">{formatDate(h.createdAt)}</span>
                   </span>
                 </span>
-                <span className="shrink-0 text-end">
-                  <span dir="ltr" className="block font-semibold tabular-nums">
+                <span className="flex shrink-0 flex-col items-end font-mono tabular-nums lg:contents">
+                  <span dir="ltr" className="font-semibold lg:text-right">
                     {formatMoney(h.price, currency)}
                   </span>
-                  {!isSameCurrency(fx, currency) && (
-                    <span className="block text-sm text-ink-2">{formatForeign(h.price, fx, currency)}</span>
-                  )}
-                  <span className="mt-0.5 flex items-center justify-end gap-1.5 text-xs font-semibold" style={{ color: meta.text }}>
-                    <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
-                    {t(`verdict.${h.verdict}.short`)}
+                  <span dir="ltr" className="text-xs text-ink-2 empty:hidden lg:text-right lg:text-sm lg:empty:block">
+                    {!isSameCurrency(fx, currency) && formatForeign(h.price, fx, currency)}
                   </span>
+                  <Stamp verdict={h.verdict} size="sm" className="mt-1 font-sans lg:mt-0 lg:justify-self-end" />
                 </span>
               </button>
             </li>
@@ -106,15 +113,6 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
       </ul>
 
       <AdSlot placement="history" className="mt-8" />
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-3 first:ps-0 lg:rounded-2xl lg:bg-muted lg:p-6 lg:first:ps-6">
-      <p className="text-xl font-bold tabular-nums leading-tight lg:text-3xl">{value}</p>
-      <p className="mt-0.5 text-xs leading-tight text-ink-2 lg:mt-1 lg:text-sm">{label}</p>
     </div>
   );
 }

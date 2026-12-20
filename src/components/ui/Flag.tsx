@@ -21,11 +21,11 @@ export function Flag({ code, className }: { code: FlagCode; className?: string }
   );
 }
 
-/** Bandeira dentro do círculo cinza usado nas listas de moeda e idioma. */
+/** Bandeira das listas de moeda e idioma, em coluna de largura fixa. */
 export function FlagCircle({ code }: { code: FlagCode }) {
   return (
-    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted">
-      <Flag code={code} className="h-4" />
+    <span className="grid w-8 shrink-0 place-items-center">
+      <Flag code={code} className="h-5" />
     </span>
   );
 }
