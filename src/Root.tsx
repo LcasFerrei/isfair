@@ -8,6 +8,7 @@ const Landing = lazy(() => import('./pages/Landing').then((m) => ({ default: m.L
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 // Página inicial 2.0 em construção: só existe no `npm run dev`. No build de produção o Vite remove
 // este import, então ela nem vai para o ar.
+const MktInstagram = import.meta.env.DEV ? lazy(() => import('./pages/MktInstagram').then((m) => ({ default: m.MktInstagram }))) : null;
 const LandingV2 = import.meta.env.DEV ? lazy(() => import('./pages/LandingV2').then((m) => ({ default: m.LandingV2 }))) : null;
 const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
 
@@ -28,6 +29,8 @@ export function Root() {
         <App />
       ) : route === 'login' || route === 'signup' || route === 'forgot' || route === 'reset' ? (
         <AuthPage mode={route} />
+      ) : route === 'mkt' && MktInstagram ? (
+        <MktInstagram />
       ) : route === 'landingV2' && LandingV2 ? (
         <LandingV2 />
       ) : route === 'terms' || route === 'privacy' ? (

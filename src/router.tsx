@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react';
 
 /** Rotas do site. Sem biblioteca: usa a History API e o servidor devolve o index.html em qualquer caminho. */
-export type Route = 'landing' | 'landingV2' | 'app' | 'login' | 'signup' | 'forgot' | 'reset' | 'terms' | 'privacy';
+export type Route = 'landing' | 'landingV2' | 'mkt' | 'app' | 'login' | 'signup' | 'forgot' | 'reset' | 'terms' | 'privacy';
 
 const PATHS: Record<Route, string> = {
   landing: '/',
   // Prévia da página inicial 2.0: só no `npm run dev` (em produção, /v2 abre a página inicial)
   landingV2: '/v2',
+  // Peças do Instagram (pages/MktInstagram): também só no `npm run dev`
+  mkt: '/mkt-instagram',
   app: '/app',
   login: '/entrar',
   signup: '/cadastro',
@@ -20,7 +22,7 @@ const PATHS: Record<Route, string> = {
 function routeFromPath(path: string): Route {
   const clean = path.replace(/\/+$/, '') || '/';
   const match = (Object.keys(PATHS) as Route[]).find(
-    (route) => PATHS[route] === clean && (route !== 'landingV2' || import.meta.env.DEV),
+    (route) => PATHS[route] === clean && ((route !== 'landingV2' && route !== 'mkt') || import.meta.env.DEV),
   );
   return match ?? 'landing';
 }
