@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, X } from '../components/icons';
+import { ArrowLeft, ArrowRight, Bed, CalendarDays, Car, Luggage, type IconType, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, X } from '../components/icons';
 import { CityAutocomplete } from '../components/CityAutocomplete';
 import { ActivityEditor, DayEditor } from '../components/TripEditors';
 import { DateRow } from '../components/DateRow';
@@ -9,7 +9,8 @@ import { Datum, IconCircle, ListRow, PageTitle, SectionHeading } from '../compon
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useTripSuggestions } from '../hooks/useTripSuggestions';
 import type { TripsState } from '../hooks/useTrips';
-import { useI18n } from '../i18n';
+import { useI18n, type UiKey } from '../i18n';
+import { firstStay, StayTab, type Stay } from '../components/QuickPanel';
 import { cn } from '../lib/cn';
 import { cityCode } from '../lib/cityCode';
 import { cityContext } from '../lib/estimate';
@@ -61,11 +62,71 @@ function totalsOf(trip: Trip) {
   return { activities, food, transport, total: activities + food + transport };
 }
 
-export function TripScreen({ state, fx }: { state: TripsState; fx: FxContext }) {
-  return state.current ? (
-    <TripPlanView key={state.current.id} trip={state.current} fx={fx} onBack={() => state.open(null)} onEdit={state.edit} onRemove={state.remove} />
-  ) : (
-    <TripForm state={state} fx={fx} />
+export type TripSection = 'plan' | 'hotel' | 'car';
+
+const SECTIONS: { id: TripSection; label: UiKey; icon: IconType }[] = [
+  { id: 'plan', label: 'trip.sectionPlan', icon: Luggage },
+  { id: 'hotel', label: 'home.hotel', icon: Bed },
+  { id: 'car', label: 'home.car', icon: Car },
+];
+
+interface TripScreenProps {
+  state: TripsState;
+  fx: FxContext;
+  /** Cidade atual do app: hotel e carro começam nela quando não há viagem sendo montada */
+  city: City;
+  section: TripSection;
+  onSectionChange: (section: TripSection) => void;
+}
+
+/** Viagem: o roteiro e, ao lado, a busca de hotel e de carro (as mesmas do painel da página inicial) */
+export function TripScreen({ state, fx, city, section, onSectionChange }: TripScreenProps) {
+  const { t } = useI18n();
+  // Hotel e carro dividem a cidade e as datas, como no painel da página inicial
+  const [stay, setStay] = useState<Stay>(() => {
+    const first = firstStay();
+    return first.city ? first : { ...first, city };
+  });
+
+  if (state.current) {
+    return <TripPlanView key={state.current.id} trip={state.current} fx={fx} onBack={() => state.open(null)} onEdit={state.edit} onRemove={state.remove} />;
+  }
+
+  return (
+    <div>
+      <div role="tablist" aria-label={t('nav.trip')} className="-mt-1 mb-5 grid grid-cols-3 border-b border-line sm:flex lg:mb-8">
+        {SECTIONS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`trip-tab-${id}`}
+            aria-selected={section === id}
+            aria-controls="trip-section"
+            onClick={() => onSectionChange(id)}
+            className={cn(
+              'relative -mb-px flex min-h-[52px] min-w-0 items-center justify-center gap-2 px-2 text-sm font-semibold leading-tight transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-action after:transition-transform after:duration-300 sm:px-5 lg:text-base',
+              section === id ? 'text-action' : 'text-ink-2 after:scale-x-0 hover:text-ink',
+            )}
+          >
+            <Icon className="h-5 w-5 shrink-0" />
+            <span className="min-w-0 text-center">{t(label)}</span>
+          </button>
+        ))}
+      </div>
+      <div id="trip-section" role="tabpanel" aria-labelledby={`trip-tab-${section}`} key={section} className="motion-safe:animate-fade-in">
+        {section === 'plan' ? (
+          <TripForm state={state} fx={fx} />
+        ) : (
+          <>
+            <PageTitle title={t(section === 'hotel' ? 'home.hotel' : 'home.car')} subtitle={t(section === 'hotel' ? 'trip.hotelText' : 'trip.carText')} />
+            <div className="panel mt-5 p-4 sm:p-6">
+              <StayTab kind={section} stay={stay} onChange={setStay} />
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 

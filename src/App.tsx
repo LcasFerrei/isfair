@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { History as HistoryIcon, Home, LayoutDashboard, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
+import { Bed, Car, History as HistoryIcon, Home, LayoutDashboard, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
 import { useAuth } from './auth/AuthContext';
 import { AppFooter } from './components/AppFooter';
 import { AppMenu, type MenuSection } from './components/AppMenu';
@@ -29,7 +29,8 @@ import { NotificationsScreen, describeNotification } from './screens/Notificatio
 import { ResultScreen } from './screens/ResultScreen';
 import { ScannerScreen, type Verification } from './screens/ScannerScreen';
 import { SettingsScreen, type PickerKind } from './screens/SettingsScreen';
-import { TripScreen } from './screens/TripScreen';
+import { TripScreen, type TripSection } from './screens/TripScreen';
+import { PlaneScrollbar } from './components/PlaneScrollbar';
 import { WalletScreen } from './screens/WalletScreen';
 import type {
   CashRequest,
@@ -85,6 +86,7 @@ export default function App() {
   const [wallets, setWallets] = useLocalStorage<Wallets>('isfair:wallets', initialWallets());
   const [walletTx, setWalletTx] = useLocalStorage<WalletTx[]>('isfair:wallet-tx', []);
   const [autoLocate, setAutoLocate] = useLocalStorage('isfair:auto-locate', true);
+  const [tripSection, setTripSection] = useState<TripSection>('plan');
   const [menuOpen, setMenuOpen] = useState(false);
   const [picker, setPicker] = useState<PickerKind | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -235,6 +237,13 @@ export default function App() {
     setTab(next);
   };
 
+  /** Viagem já na parte pedida (roteiro, hotel ou carro), fora de um roteiro aberto */
+  const openTrip = (section: TripSection) => {
+    trips.open(null);
+    setTripSection(section);
+    changeTab('trip');
+  };
+
   // Sair da conta mantém os dados neste aparelho; apagar fica nas Configurações
   const logout = () => signOut();
 
@@ -245,7 +254,9 @@ export default function App() {
       items: [
         { id: 'dashboard', label: t('nav.home'), icon: LayoutDashboard, onSelect: () => changeTab('home'), active: tab === 'home' },
         { id: 'scanner', label: t('menu.checkPrice'), icon: ScanLine, onSelect: () => changeTab('scanner'), active: tab === 'scanner' || tab === 'result' },
-        { id: 'trip', label: t('trip.title'), icon: Luggage, onSelect: () => changeTab('trip'), active: tab === 'trip' },
+        { id: 'trip', label: t('trip.title'), icon: Luggage, onSelect: () => openTrip('plan'), active: tab === 'trip' && tripSection === 'plan' },
+        { id: 'hotel', label: t('home.hotel'), icon: Bed, onSelect: () => openTrip('hotel'), active: tab === 'trip' && tripSection === 'hotel' },
+        { id: 'car', label: t('home.car'), icon: Car, onSelect: () => openTrip('car'), active: tab === 'trip' && tripSection === 'car' },
         { id: 'cash', label: t('menu.myWallet'), icon: WalletIcon, onSelect: () => changeTab('cash'), active: tab === 'cash' },
         { id: 'history', label: t('menu.history'), icon: HistoryIcon, onSelect: () => changeTab('history'), active: tab === 'history' },
       ],
@@ -309,7 +320,9 @@ export default function App() {
 
   return (
     // Até 1023px é o app em coluna; a partir de `lg` vira site: menu no topo, telas em colunas e rodapé
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-ground sm:border-x sm:border-line lg:max-w-none lg:border-x-0 print:max-w-none print:border-0 print:bg-white">
+    // desk:pr-5: o lugar da barra de rolagem com o avião (computador com mouse)
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-ground sm:border-x sm:border-line lg:max-w-none lg:border-x-0 desk:pr-5 print:max-w-none print:border-0 print:bg-white print:pr-0">
+      <PlaneScrollbar />
       <Header
         tab={tab}
         onTabChange={changeTab}
@@ -339,7 +352,7 @@ export default function App() {
             onReport={(paid, origin) => handleReport(current, paid, origin)}
           />
         ) : tab === 'trip' ? (
-          <TripScreen state={trips} fx={fx} />
+          <TripScreen state={trips} fx={fx} city={city} section={tripSection} onSectionChange={setTripSection} />
         ) : tab === 'cash' ? (
           <WalletScreen
             wallet={wallet}
@@ -400,7 +413,7 @@ export default function App() {
             history={history}
             wallet={wallet}
             walletCurrency={walletCurrency}
-            onNavigate={changeTab}
+            onNavigate={(next) => (next === 'trip' ? openTrip('plan') : changeTab(next))}
             onOpenConsultation={openConsultation}
           />
         ) : tab === 'history' ? (

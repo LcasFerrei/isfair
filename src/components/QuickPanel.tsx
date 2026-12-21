@@ -271,7 +271,7 @@ function TripTab({ onStart }: TabProps) {
   );
 }
 
-interface Stay {
+export interface Stay {
   city: City | null;
   /** Entrada e saída, ou retirada e devolução */
   dates: string[];
@@ -279,7 +279,7 @@ interface Stay {
 }
 
 /** Começa com o destino da viagem que a pessoa já estava montando, se houver */
-function firstStay(): Stay {
+export function firstStay(): Stay {
   let city: City | null = null;
   try {
     const draft = JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null;
@@ -297,7 +297,7 @@ interface StayTabProps {
 }
 
 /** Hotel ou carro: a busca abre já preenchida no site parceiro, em outra aba */
-function StayTab({ kind, stay, onChange }: StayTabProps) {
+export function StayTab({ kind, stay, onChange }: StayTabProps) {
   const { t, lang } = useI18n();
   const { city, dates, adults } = stay;
   const [start, end] = dates;
