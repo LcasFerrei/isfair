@@ -1,7 +1,7 @@
 export const APP_VERSION = '1.0.0';
 
-/** Contato para privacidade e suporte (aparece nos Termos e na Política). TROCAR pelo e-mail real antes de publicar. */
-export const CONTACT_EMAIL = 'contato@isfair.app';
+/** Contato para privacidade e suporte (Termos, Política e o item Ajuda do menu). Quando houver domínio próprio, pode virar contato@<domínio>. */
+export const CONTACT_EMAIL = 'atendimento.fairuno@gmail.com';
 
 /**
  * Relatos da comunidade compartilhados entre usuários (tabela `reports` no Supabase, ver supabase/reports.sql).

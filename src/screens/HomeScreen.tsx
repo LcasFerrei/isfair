@@ -8,7 +8,9 @@ import {
   ChevronRight,
   MapPin,
   PlaneDeparture,
+  Plane,
   Receipt,
+  BookmarkPlus,
   ScanLine,
   Smartphone,
   Wallet as WalletIcon,
@@ -25,7 +27,9 @@ import { MOBILE_PAY } from '../data/mobilePay';
 import { tipCustom } from '../data/tipping';
 import type { TripsState } from '../hooks/useTrips';
 import { useI18n } from '../i18n';
-import { CAR_SITE, carUrl, HOTEL_SITE, hotelUrl } from '../lib/bookingLinks';
+import { CAR_SITE, carUrl, flightUrl, HOTEL_SITE, hotelUrl } from '../lib/bookingLinks';
+import { BookingList } from '../components/Bookings';
+import { useBookings } from '../lib/bookings';
 import { walletTotal } from '../lib/cash';
 import { cn } from '../lib/cn';
 import { convert, formatDate, formatDay, formatFx, formatMoney, formatForeign, isSameCurrency } from '../lib/format';
@@ -45,12 +49,15 @@ interface HomeScreenProps {
   wallet: Wallet;
   walletCurrency: WalletCurrency;
   onNavigate: (tab: Tab) => void;
+  /** Abre a Viagem na busca de passagem, hotel ou carro */
+  onOpenSearch: (section: 'flight' | 'hotel' | 'car') => void;
   onOpenConsultation: (consultation: Consultation) => void;
 }
 
 /** Painel de entrada do app: próxima viagem, dinheiro, preços consultados e o que saber na cidade atual. */
-export function HomeScreen({ name, city, fx, trips, history, wallet, walletCurrency, onNavigate, onOpenConsultation }: HomeScreenProps) {
+export function HomeScreen({ name, city, fx, trips, history, wallet, walletCurrency, onNavigate, onOpenSearch, onOpenConsultation }: HomeScreenProps) {
   const { t } = useI18n();
+  const { bookings } = useBookings();
   const firstName = name?.trim().split(/\s+/)[0];
 
   return (
@@ -61,6 +68,7 @@ export function HomeScreen({ name, city, fx, trips, history, wallet, walletCurre
       <div className="mt-5 grid gap-4 lg:mt-8 lg:grid-cols-3 lg:gap-6">
         <TripCard
           trips={trips.trips}
+          fxCode={fx.code}
           onOpen={(id) => {
             trips.open(id);
             onNavigate('trip');
@@ -72,8 +80,19 @@ export function HomeScreen({ name, city, fx, trips, history, wallet, walletCurre
           className="lg:col-span-2"
         />
         <WalletCard wallet={wallet} currency={walletCurrency} fx={fx} onOpen={() => onNavigate('cash')} />
-        <ChecksCard history={history} fx={fx} onOpen={onOpenConsultation} onNavigate={onNavigate} className="lg:col-span-2" />
-        <CityCard city={city} fx={fx} onOpen={() => onNavigate('cash')} />
+        {/* Com reservas: elas ao lado da cidade, e as consultas na largura toda embaixo */}
+        {bookings.length > 0 ? (
+          <>
+            <BookingsCard onOpenSearch={onOpenSearch} className="lg:col-span-2" />
+            <CityCard city={city} fx={fx} onOpen={() => onNavigate('cash')} />
+            <ChecksCard history={history} fx={fx} onOpen={onOpenConsultation} onNavigate={onNavigate} className="lg:col-span-3" />
+          </>
+        ) : (
+          <>
+            <ChecksCard history={history} fx={fx} onOpen={onOpenConsultation} onNavigate={onNavigate} className="lg:col-span-2" />
+            <CityCard city={city} fx={fx} onOpen={() => onNavigate('cash')} />
+          </>
+        )}
       </div>
 
       <AdSlot placement="history" className="mt-8" />
@@ -119,7 +138,7 @@ function nextTrip(trips: Trip[], now: string) {
     .sort((a, b) => a.request.startDate.localeCompare(b.request.startDate))[0];
 }
 
-function TripCard({ trips, onOpen, onPlan, className }: { trips: Trip[]; onOpen: (id: string) => void; onPlan: () => void; className?: string }) {
+function TripCard({ trips, fxCode, onOpen, onPlan, className }: { trips: Trip[]; fxCode: string; onOpen: (id: string) => void; onPlan: () => void; className?: string }) {
   const { t, tp, lang } = useI18n();
   const now = today();
   const trip = nextTrip(trips, now);
@@ -182,6 +201,15 @@ function TripCard({ trips, onOpen, onPlan, className }: { trips: Trip[]; onOpen:
 
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
         <Button onClick={() => onOpen(trip.id)}>{t('dash.openTrip')}</Button>
+        {request.origin && request.destinations.length === 1 && (
+          <ExternalButton
+            href={flightUrl(request.origin, request.destinations[0], request.startDate, request.endDate, lang, fxCode)}
+            site={t('home.flightSite')}
+            icon={<Plane className="h-5 w-5" />}
+          >
+            {t('home.searchFlight')}
+          </ExternalButton>
+        )}
         {stay && (
           <>
             <ExternalButton href={hotelUrl(stay, request.startDate, firstLeg, request.adults, lang)} site={HOTEL_SITE} icon={<Bed className="h-5 w-5" />}>
@@ -211,6 +239,25 @@ function ExternalButton({ href, site, icon, children }: { href: string; site: st
       {children}
       <ArrowUpRight className="h-4 w-4 text-ink-3 rtl:-scale-x-100" />
     </a>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Reservas salvas (voo, hotel, carro), as próximas primeiro */
+function BookingsCard({ onOpenSearch, className }: { onOpenSearch: (section: 'flight' | 'hotel' | 'car') => void; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <Card title={t('book.title')} icon={<BookmarkPlus className="h-5 w-5" />} className={className}>
+      <BookingList limit={5} className="-my-3" />
+      <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        {(['flight', 'hotel', 'car'] as const).map((kind) => (
+          <Button key={kind} variant="secondary" size="sm" onClick={() => onOpenSearch(kind)}>
+            {t(`home.${kind}`)}
+          </Button>
+        ))}
+      </div>
+    </Card>
   );
 }
 

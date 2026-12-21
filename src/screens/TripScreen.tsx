@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Bed, CalendarDays, Car, Luggage, type IconType, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, X } from '../components/icons';
+import { ArrowLeft, ArrowRight, Bed, CalendarDays, Car, Luggage, Plane, type IconType, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, X } from '../components/icons';
 import { CityAutocomplete } from '../components/CityAutocomplete';
 import { ActivityEditor, DayEditor } from '../components/TripEditors';
 import { DateRow } from '../components/DateRow';
@@ -11,7 +11,9 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useTripSuggestions } from '../hooks/useTripSuggestions';
 import type { TripsState } from '../hooks/useTrips';
 import { useI18n, type UiKey } from '../i18n';
-import { firstStay, StayTab, type Stay } from '../components/QuickPanel';
+import { firstFlight, firstStay, FlightTab, StayTab, type Flight, type Stay } from '../components/QuickPanel';
+import { BookingList } from '../components/Bookings';
+import { useBookings } from '../lib/bookings';
 import { cn } from '../lib/cn';
 import { cityContext } from '../lib/estimate';
 import { convert, formatClock, formatDay, formatMoney, formatMoneyRounded, isSameCurrency } from '../lib/format';
@@ -62,10 +64,11 @@ function totalsOf(trip: Trip) {
   return { activities, food, transport, total: activities + food + transport };
 }
 
-export type TripSection = 'plan' | 'hotel' | 'car';
+export type TripSection = 'plan' | 'flight' | 'hotel' | 'car';
 
 const SECTIONS: { id: TripSection; label: UiKey; icon: IconType }[] = [
   { id: 'plan', label: 'trip.sectionPlan', icon: Luggage },
+  { id: 'flight', label: 'home.flight', icon: Plane },
   { id: 'hotel', label: 'home.hotel', icon: Bed },
   { id: 'car', label: 'home.car', icon: Car },
 ];
@@ -87,6 +90,8 @@ export function TripScreen({ state, fx, city, section, onSectionChange }: TripSc
     const first = firstStay();
     return first.city ? first : { ...first, city };
   });
+  const [flight, setFlight] = useState<Flight>(firstFlight);
+  const { bookings } = useBookings();
 
   if (state.current) {
     return <TripPlanView key={state.current.id} trip={state.current} fx={fx} onBack={() => state.open(null)} onEdit={state.edit} onRemove={state.remove} />;
@@ -94,7 +99,7 @@ export function TripScreen({ state, fx, city, section, onSectionChange }: TripSc
 
   return (
     <div>
-      <div role="tablist" aria-label={t('nav.trip')} className="-mt-1 mb-5 grid grid-cols-3 border-b border-line sm:flex lg:mb-8">
+      <div role="tablist" aria-label={t('nav.trip')} className="-mt-1 mb-5 grid grid-cols-4 border-b border-line sm:flex lg:mb-8">
         {SECTIONS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -105,7 +110,7 @@ export function TripScreen({ state, fx, city, section, onSectionChange }: TripSc
             aria-controls="trip-section"
             onClick={() => onSectionChange(id)}
             className={cn(
-              'relative -mb-px flex min-h-[52px] min-w-0 items-center justify-center gap-2 px-2 text-sm font-semibold leading-tight transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-action after:transition-transform after:duration-300 sm:px-5 lg:text-base',
+              'relative -mb-px flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold leading-tight sm:min-h-[52px] sm:flex-row sm:gap-2 sm:px-5 sm:text-sm transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-action after:transition-transform after:duration-300 sm:px-5 lg:text-base',
               section === id ? 'text-action' : 'text-ink-2 after:scale-x-0 hover:text-ink',
             )}
           >
@@ -119,10 +124,18 @@ export function TripScreen({ state, fx, city, section, onSectionChange }: TripSc
           <TripForm state={state} fx={fx} />
         ) : (
           <>
-            <PageTitle title={t(section === 'hotel' ? 'home.hotel' : 'home.car')} subtitle={t(section === 'hotel' ? 'trip.hotelText' : 'trip.carText')} />
+            <PageTitle title={t(`home.${section}`)} subtitle={t(`trip.${section}Text`)} />
             <div className="panel mt-5 p-4 sm:p-6">
-              <StayTab kind={section} stay={stay} onChange={setStay} />
+              {section === 'flight' ? <FlightTab flight={flight} onChange={setFlight} /> : <StayTab kind={section} stay={stay} onChange={setStay} />}
             </div>
+            {bookings.some((b) => b.kind === section) && (
+              <section className="mt-8">
+                <h3 className="label mb-2">{t('book.title')}</h3>
+                <div className="panel px-4">
+                  <BookingList kind={section} />
+                </div>
+              </section>
+            )}
           </>
         )}
       </div>

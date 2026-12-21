@@ -29,6 +29,8 @@ export {
   IconWorld as Globe2,
   IconHistory as History,
   IconPlaneDeparture as PlaneDeparture,
+  IconPlane as Plane,
+  IconBookmarkPlus as BookmarkPlus,
   IconReceipt as Receipt,
   IconArrowsExchange as ArrowsExchange,
   IconHome as Home,

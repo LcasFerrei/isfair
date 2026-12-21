@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n';
-import type { City } from '../types';
+import type { City, CityContext } from '../types';
+import { cityCode } from './cityCode';
 
 /**
  * Links que abrem a busca já preenchida nos sites de reserva. Vão só a cidade, as datas e os adultos;
@@ -7,6 +8,25 @@ import type { City } from '../types';
  */
 export const HOTEL_SITE = 'Booking.com';
 export const CAR_SITE = 'Rentalcars.com';
+
+const GOOGLE_LANG: Record<Lang, string> = { 'pt-BR': 'pt-BR', en: 'en', es: 'es', fr: 'fr', it: 'it', ar: 'ar', zh: 'zh-CN', ja: 'ja' };
+
+type FlightPlace = Pick<CityContext, 'name' | 'country' | 'currency'>;
+
+/** Código da cidade quando conhecido (o Google entende "RIO", "PAR"); senão o nome com o país */
+const flightPlace = (place: FlightPlace) => cityCode(place) ?? [place.name, place.country].filter(Boolean).join(', ');
+
+/**
+ * Busca no Google Voos já preenchida. O Google lê a frase em inglês do parâmetro q
+ * ("Flights to X from Y on 2027-01-10 through 2027-01-17"); sem volta, vira só ida.
+ * Ainda sem afiliado: quando houver (Skyscanner, Kiwi.com), o link muda só aqui.
+ */
+export function flightUrl(from: FlightPlace, to: FlightPlace, depart: string, back: string | null, lang: Lang, currency?: string) {
+  const q = `Flights to ${flightPlace(to)} from ${flightPlace(from)} on ${depart}${back ? ` through ${back}` : ' one way'}`;
+  const query = new URLSearchParams({ q, hl: GOOGLE_LANG[lang] });
+  if (currency) query.set('curr', currency);
+  return `https://www.google.com/travel/flights?${query}`;
+}
 
 const BOOKING_LANG: Record<Lang, string> = { 'pt-BR': 'pt-br', en: 'en-us', es: 'es', fr: 'fr', it: 'it', ar: 'ar', zh: 'zh-cn', ja: 'ja' };
 

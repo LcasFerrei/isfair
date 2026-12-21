@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bed, Car, History as HistoryIcon, Home, LayoutDashboard, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
+import { Bed, Car, Plane, History as HistoryIcon, Home, LayoutDashboard, LifeBuoy, Bell, FileText, Languages, Luggage, ScanLine, Settings, Wallet as WalletIcon } from './components/icons';
 import { useAuth } from './auth/AuthContext';
 import { AppFooter } from './components/AppFooter';
 import { AppMenu, type MenuSection } from './components/AppMenu';
@@ -45,6 +45,7 @@ import type {
   WalletTx,
 } from './types';
 import { LanguageList } from './components/Choices';
+import { CONTACT_EMAIL } from './config';
 
 const HISTORY_LIMIT = 50;
 const WALLET_TX_LIMIT = 100;
@@ -255,6 +256,7 @@ export default function App() {
         { id: 'dashboard', label: t('nav.home'), icon: LayoutDashboard, onSelect: () => changeTab('home'), active: tab === 'home' },
         { id: 'scanner', label: t('menu.checkPrice'), icon: ScanLine, onSelect: () => changeTab('scanner'), active: tab === 'scanner' || tab === 'result' },
         { id: 'trip', label: t('trip.title'), icon: Luggage, onSelect: () => openTrip('plan'), active: tab === 'trip' && tripSection === 'plan' },
+        { id: 'flight', label: t('home.flight'), icon: Plane, onSelect: () => openTrip('flight'), active: tab === 'trip' && tripSection === 'flight' },
         { id: 'hotel', label: t('home.hotel'), icon: Bed, onSelect: () => openTrip('hotel'), active: tab === 'trip' && tripSection === 'hotel' },
         { id: 'car', label: t('home.car'), icon: Car, onSelect: () => openTrip('car'), active: tab === 'trip' && tripSection === 'car' },
         { id: 'cash', label: t('menu.myWallet'), icon: WalletIcon, onSelect: () => changeTab('cash'), active: tab === 'cash' },
@@ -281,8 +283,8 @@ export default function App() {
           active: tab === 'notifications',
           badge: notifications.unread,
         },
-        // Sem onSelect = aparece como "Em breve"
-        { id: 'help', label: t('menu.help'), icon: LifeBuoy },
+        // Ajuda: abre o e-mail de atendimento
+        { id: 'help', label: t('menu.help'), icon: LifeBuoy, onSelect: () => (window.location.href = `mailto:${CONTACT_EMAIL}`) },
         { id: 'terms', label: t('menu.terms'), icon: FileText, onSelect: () => navigate('terms') },
       ],
     },
@@ -418,6 +420,7 @@ export default function App() {
               if (next === 'trip') setTripSection('plan');
               changeTab(next);
             }}
+            onOpenSearch={openTrip}
             onOpenConsultation={openConsultation}
           />
         ) : tab === 'history' ? (

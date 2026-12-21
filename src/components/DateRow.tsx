@@ -50,7 +50,7 @@ export function DateRow({ dates, fields, multi = false, booking, short = Boolean
     const target = !multi && index === last && start && (booking ? date <= start : date < start) ? 0 : index;
     onChange(dates.map((d, i) => (i === target ? date : d)));
     // Com só uma das duas escolhida, continua aberto para a outra
-    setOpen(multi ? null : target === 0 ? last : start ? null : 0);
+    setOpen(multi || last === 0 ? null : target === 0 ? last : start ? null : 0);
   };
 
   /** Primeiro dia possível: depois da chegada anterior, ou no mesmo dia se for a volta */

@@ -7,7 +7,9 @@ import { useLiveRates } from '../hooks/useLiveRates';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useI18n, type UiKey } from '../i18n';
 import { walletTotal } from '../lib/cash';
-import { CAR_SITE, HOTEL_SITE, carUrl, hotelUrl } from '../lib/bookingLinks';
+import { CAR_SITE, HOTEL_SITE, carUrl, flightUrl, hotelUrl } from '../lib/bookingLinks';
+import { cityCode } from '../lib/cityCode';
+import { BookingSaver } from './Bookings';
 import { cn } from '../lib/cn';
 import { formatFx, formatMoney } from '../lib/format';
 import { setStartAt, type StartAt } from '../lib/startTab';
@@ -17,16 +19,17 @@ import { useRouter } from '../router';
 import type { City, CurrencyCode, Wallet, WalletCurrency } from '../types';
 import { CityAutocomplete } from './CityAutocomplete';
 import { DateRow } from './DateRow';
-import { ArrowRight, Bed, Camera, Car, ExternalLink, Luggage, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
+import { ArrowRight, Bed, Camera, Car, ExternalLink, Luggage, Plane, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
 import { Button } from './ui/Button';
 import { Datum } from './ui/Section';
 import { ProductIcon } from './ProductIcon';
 
-export type PanelTab = 'price' | 'trip' | 'hotel' | 'car' | 'wallet';
+export type PanelTab = 'price' | 'trip' | 'flight' | 'hotel' | 'car' | 'wallet';
 
 export const PANEL_TABS: { id: PanelTab; label: UiKey; icon: IconType }[] = [
   { id: 'price', label: 'menu.checkPrice', icon: ScanLine },
   { id: 'trip', label: 'home.trips', icon: Luggage },
+  { id: 'flight', label: 'home.flight', icon: Plane },
   { id: 'hotel', label: 'home.hotel', icon: Bed },
   { id: 'car', label: 'home.car', icon: Car },
   { id: 'wallet', label: 'nav.wallet', icon: WalletIcon },
@@ -45,11 +48,14 @@ export function QuickPanel({ tab, onTabChange, draftVersion = 0 }: QuickPanelPro
   const { navigate } = useRouter();
   // Hotel e carro dividem a cidade e as datas: quem procura um costuma procurar o outro
   const [stay, setStay] = useState<Stay>(firstStay);
+  const [flight, setFlight] = useState<Flight>(firstFlight);
   // Destino novo vindo da foto: hotel e carro passam a usar a mesma cidade (datas e hóspedes ficam)
   useEffect(() => {
     if (draftVersion === 0) return;
     const { city } = firstStay();
     if (city) setStay((s) => ({ ...s, city }));
+    const { to } = firstFlight();
+    if (to) setFlight((f) => ({ ...f, to }));
   }, [draftVersion]);
 
   const start = (at: StartAt) => {
@@ -59,7 +65,7 @@ export function QuickPanel({ tab, onTabChange, draftVersion = 0 }: QuickPanelPro
 
   return (
     <section className="panel text-ink" aria-label={t('landing.openApp')}>
-      <div role="tablist" className="grid grid-cols-5 border-b border-line sm:flex">
+      <div role="tablist" className="grid grid-cols-6 border-b border-line sm:flex">
         {PANEL_TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -83,6 +89,7 @@ export function QuickPanel({ tab, onTabChange, draftVersion = 0 }: QuickPanelPro
         <div key={`${tab}:${draftVersion}`} className="motion-safe:animate-fade-in">
           {tab === 'price' && <PriceTab onStart={start} />}
           {tab === 'trip' && <TripTab onStart={start} />}
+          {tab === 'flight' && <FlightTab flight={flight} onChange={setFlight} />}
           {(tab === 'hotel' || tab === 'car') && <StayTab kind={tab} stay={stay} onChange={setStay} />}
           {tab === 'wallet' && <WalletTab onStart={start} />}
         </div>
@@ -356,6 +363,127 @@ export function StayTab({ kind, stay, onChange }: StayTabProps) {
       <p role="status" className="mt-3 text-sm text-ink-2">
         {url ? t('home.opensPartner', { site: hotel ? HOTEL_SITE : CAR_SITE }) : t('home.missing')}
       </p>
+      {url && city && <BookingSaver kind={kind} title={city.name} start={start} end={end} currencies={[readHomeCurrency(), city.currency]} />}
+    </>
+  );
+}
+
+/** Moeda de casa escolhida no app; quem grava é o app */
+function readHomeCurrency(): string {
+  try {
+    return (JSON.parse(localStorage.getItem('isfair:currency') ?? 'null') as string | null) ?? detectCurrency();
+  } catch {
+    return detectCurrency();
+  }
+}
+
+export interface Flight {
+  from: City | null;
+  to: City | null;
+  /** Ida e volta (a volta fica vazia em "só ida") */
+  dates: string[];
+  oneWay: boolean;
+}
+
+/** Começa com a origem e o destino da viagem que a pessoa já estava montando, se houver */
+export function firstFlight(): Flight {
+  let from: City | null = null;
+  let to: City | null = null;
+  try {
+    const draft = JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null;
+    from = draft?.origin ?? null;
+    to = draft?.stops?.[0]?.city ?? null;
+  } catch {
+    // Rascunho ilegível: começa vazio
+  }
+  return { from, to, dates: ['', ''], oneWay: false };
+}
+
+const placeLabel = (city: City) => cityCode(city) ?? city.name;
+
+/** Passagens: a busca abre já preenchida no Google Voos, em outra aba */
+export function FlightTab({ flight, onChange }: { flight: Flight; onChange: (flight: Flight) => void }) {
+  const { t, lang } = useI18n();
+  const { from, to, dates, oneWay } = flight;
+  const [depart, back] = dates;
+  const home = readHomeCurrency();
+  const ready = from && to && depart && (oneWay || back);
+  const url = ready ? flightUrl(from, to, depart, oneWay ? null : back, lang, home) : null;
+
+  return (
+    <>
+      <div role="radiogroup" aria-label={t('home.flight')} className="mb-3 flex gap-2">
+        {([false, true] as const).map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            role="radio"
+            aria-checked={oneWay === value}
+            onClick={() => onChange({ ...flight, oneWay: value })}
+            className={cn(
+              'h-11 rounded-full border px-4 text-sm font-semibold transition-colors',
+              oneWay === value ? 'border-action bg-action-soft text-action' : 'border-line bg-white text-ink-2 hover:border-ink-3',
+            )}
+          >
+            {t(value ? 'home.oneWay' : 'home.roundTrip')}
+          </button>
+        ))}
+      </div>
+      <Row
+        action={
+          <Button size="lg" className={CTA} disabled={!url} onClick={() => url && window.open(url, '_blank', 'noopener,noreferrer')}>
+            {t('home.searchFlight')} <ExternalLink className="h-5 w-5 rtl:-scale-x-100" />
+          </Button>
+        }
+      >
+        <DateRow
+          key={oneWay ? 'one' : 'round'}
+          dates={oneWay ? [depart] : dates}
+          fields={oneWay ? [0] : [0, 1]}
+          booking={oneWay ? [t('home.depart'), ''] : [t('home.depart'), t('home.return')]}
+          onChange={(next) => onChange({ ...flight, dates: oneWay ? [next[0], back] : [next[0], next[1] >= next[0] ? next[1] : ''] })}
+        >
+          {(dateFields) => (
+            <div className={cn('grid grid-cols-2 gap-3', oneWay ? 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_1fr]' : 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_1fr_1fr]')}>
+              <div className="col-span-2 sm:col-span-1">
+                <CityAutocomplete
+                  id="quick-flight-from"
+                  label={t('trip.from')}
+                  showLabel
+                  placeholder={t('trip.fromPlaceholder')}
+                  value={from}
+                  exclude={to ? [to] : []}
+                  onChange={(city) => onChange({ ...flight, from: city })}
+                />
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <CityAutocomplete
+                  id="quick-flight-to"
+                  label={t('trip.to')}
+                  showLabel
+                  placeholder={t('trip.toPlaceholder')}
+                  value={to}
+                  exclude={from ? [from] : []}
+                  onChange={(city) => onChange({ ...flight, to: city })}
+                />
+              </div>
+              <div className={cn('contents', oneWay && '[&>*]:col-span-2 [&>*]:sm:col-span-1')}>{dateFields}</div>
+            </div>
+          )}
+        </DateRow>
+      </Row>
+      <p role="status" className="mt-3 text-sm text-ink-2">
+        {url ? t('home.opensPartner', { site: t('home.flightSite') }) : t('home.missingFlight')}
+      </p>
+      {url && from && to && (
+        <BookingSaver
+          kind="flight"
+          title={`${placeLabel(from)} → ${placeLabel(to)}`}
+          start={depart}
+          end={oneWay ? undefined : back}
+          currencies={[home, to.currency, from.currency]}
+        />
+      )}
     </>
   );
 }
