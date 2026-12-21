@@ -3,7 +3,7 @@ import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { ChevronLeft, ChevronRight, X } from './icons';
 
-const CONTROL = 'grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-navy-2';
+const CONTROL = 'grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-petrol-2';
 
 interface PhotoViewerProps {
   src: string;
@@ -65,7 +65,7 @@ export function PhotoViewer({ src, alt, caption, counter, action, onMove, onClos
         if (zoomed || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
         move((e.key === 'ArrowRight') === (info.dir === 'ltr') ? 1 : -1);
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-navy p-0 text-white motion-safe:animate-overlay-in"
+      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-petrol p-0 text-white motion-safe:animate-overlay-in"
     >
       <div className="flex h-full flex-col">
         <div

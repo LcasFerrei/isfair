@@ -114,7 +114,7 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 print:hidden">
       {/* Faixa institucional: marca, telas (no site) e conta */}
-      <div className="bg-navy pt-[env(safe-area-inset-top)] text-white">
+      <div className="bg-petrol pt-[env(safe-area-inset-top)] text-white">
         <div className="flex h-14 items-center gap-1 px-4 lg:mx-auto lg:h-16 lg:max-w-7xl lg:px-6">
           <Link to="landing" aria-label="Fairuno" className="shrink-0">
             <Logo inverted />
@@ -131,7 +131,7 @@ export function Header({
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'h-full whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent px-4 text-[15px] font-semibold transition-colors',
-                    active ? 'border-b-white text-white' : 'border-b-transparent text-white/75 hover:text-white',
+                    active ? 'border-b-gold text-white' : 'border-b-transparent text-white/75 hover:text-white',
                   )}
                 >
                   {t(item.label)}
@@ -145,11 +145,11 @@ export function Header({
             aria-label={
               unreadNotifications > 0 ? t('header.notificationsUnread', { n: unreadNotifications }) : t('menu.notifications')
             }
-            className="relative ms-auto grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-navy-2"
+            className="relative ms-auto grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-petrol-2"
           >
             <Bell className="h-6 w-6" />
             {unreadNotifications > 0 && (
-              <span className="absolute end-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 font-mono text-[10px] font-bold leading-none text-navy tabular-nums">
+              <span className="absolute end-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-white px-1 font-mono text-[10px] font-bold leading-none text-petrol tabular-nums">
                 {unreadNotifications > 9 ? '9+' : unreadNotifications}
               </span>
             )}
@@ -158,7 +158,7 @@ export function Header({
             type="button"
             onClick={onMenuOpen}
             aria-label={t('header.openMenu')}
-            className="-me-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-navy-2"
+            className="-me-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-petrol-2"
           >
             <Menu className="h-6 w-6" />
           </button>

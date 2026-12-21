@@ -76,7 +76,7 @@ function SidePanel() {
   const { t, lang, info } = useI18n();
   const country = new Intl.DisplayNames([info.intl], { type: 'region' }).of(PHOTO.countryCode);
   return (
-    <aside className="relative hidden overflow-hidden bg-navy text-white md:block">
+    <aside className="relative hidden overflow-hidden bg-petrol text-white md:block">
       <div className="sticky top-0 flex h-dvh flex-col justify-between overflow-hidden">
         <picture className="absolute inset-0">
           {/* No celular o painel fica escondido: um pixel vazio no lugar, para não baixar a foto à toa */}
@@ -88,11 +88,11 @@ function SidePanel() {
           />
         </picture>
         {/* Sem placa: o logo fica sobre a foto, com o topo escurecido aos poucos só para o branco aparecer no céu claro */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-navy/70 via-navy/30 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-petrol/70 via-petrol/30 to-transparent" />
         <Link to="landing" aria-label="Fairuno" className="relative self-start py-6 ps-10">
-          <Logo onPhoto />
+          <Logo inverted />
         </Link>
-        <div className="relative me-10 max-w-lg self-start bg-navy pb-6 pe-10 ps-10 pt-8">
+        <div className="relative me-10 max-w-lg self-start bg-petrol pb-6 pe-10 ps-10 pt-8">
           <h2 className="text-balance text-3xl font-bold tracking-tight motion-safe:animate-rise">{t('auth.sideTitle')}</h2>
           <p className="mt-2 text-white/75 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">{t('auth.sideText')}</p>
           <p className="mt-5 border-t border-white/15 pt-3 text-sm font-semibold">
@@ -269,7 +269,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark disabled:opacity-80"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold text-petrol transition-colors hover:bg-gold-dark disabled:opacity-80"
         >
           {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin" />}
           {t(isSignup ? 'auth.signupButton' : 'auth.loginButton')}
@@ -355,7 +355,7 @@ function ForgotForm() {
         <div className="mt-8 animate-fade-in text-center">
           <AnimatedCheck />
           <p className="mt-5 text-ink-2">{t('auth.linkSent', { email: email.trim() })}</p>
-          <Link to="login" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-action px-6 font-semibold text-white transition-colors hover:bg-action-dark">
+          <Link to="login" className="mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-gold px-6 font-semibold text-petrol transition-colors hover:bg-gold-dark">
             {t('auth.backToLogin')}
           </Link>
         </div>
@@ -381,7 +381,7 @@ function ForgotForm() {
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark disabled:opacity-80"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold text-petrol transition-colors hover:bg-gold-dark disabled:opacity-80"
           >
             {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin" />}
             {t('auth.sendLink')}
@@ -418,7 +418,7 @@ function ResetForm() {
       <>
         <h1 className="text-3xl font-bold tracking-tight">{t('auth.resetTitle')}</h1>
         <p className="mt-4 rounded-lg border border-abusive-line bg-abusive-soft px-4 py-3 text-sm font-medium text-abusive-text">{t('auth.errLinkExpired')}</p>
-        <Link to="forgot" className="mt-6 flex h-14 items-center justify-center rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark">
+        <Link to="forgot" className="mt-6 flex h-14 items-center justify-center rounded-xl bg-gold text-lg font-bold text-petrol transition-colors hover:bg-gold-dark">
           {t('auth.sendNewLink')}
         </Link>
       </>
@@ -463,7 +463,7 @@ function ResetForm() {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-action text-lg font-bold text-white transition-colors hover:bg-action-dark disabled:opacity-80"
+          className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gold text-lg font-bold text-petrol transition-colors hover:bg-gold-dark disabled:opacity-80"
         >
           {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin" />}
           {t('auth.resetButton')}

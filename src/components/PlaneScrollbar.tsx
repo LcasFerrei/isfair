@@ -48,7 +48,7 @@ export function PlaneScrollbar() {
       onPointerMove={(e) => grab.current !== null && scrollToPointer(e.clientY)}
       onPointerUp={release}
       onPointerCancel={release}
-      className="group fixed inset-y-0 right-0 z-30 hidden w-5 cursor-grab touch-none select-none border-l border-white/15 bg-navy active:cursor-grabbing desk:block print:!hidden"
+      className="group fixed inset-y-0 right-0 z-30 hidden w-5 cursor-grab touch-none select-none border-l border-white/15 bg-petrol active:cursor-grabbing desk:block print:!hidden"
     >
       <div className="pointer-events-none absolute inset-x-0 inset-y-4">
         <span className="absolute inset-y-0 left-1/2 -ml-px border-l-2 border-dotted border-white/25" />
@@ -60,7 +60,7 @@ export function PlaneScrollbar() {
           {/* Bico para baixo ao descer, para cima ao subir */}
           <svg
             viewBox="-2 -2 28 28"
-            className="absolute -top-3.5 left-1/2 -ml-3.5 h-7 w-7 fill-white stroke-navy stroke-[3] transition-transform duration-300 [paint-order:stroke] motion-reduce:transition-none"
+            className="absolute -top-3.5 left-1/2 -ml-3.5 h-7 w-7 fill-gold stroke-petrol stroke-[3] transition-transform duration-300 [paint-order:stroke] motion-reduce:transition-none"
             style={{ transform: 'rotate(calc(var(--facing, 1) * 90deg))' }}
           >
             <path d={PLANE_PATH} strokeLinejoin="round" />

@@ -87,7 +87,7 @@ function Card({ title, icon, action, children, className }: { title: string; ico
   return (
     <section className={cn('panel flex min-w-0 flex-col overflow-hidden', className)}>
       <div className="flex min-h-[52px] items-center gap-2 border-b border-line px-4 lg:px-5">
-        <span className="text-navy">{icon}</span>
+        <span className="text-petrol">{icon}</span>
         <h3 className="min-w-0 flex-1 truncate font-bold">{title}</h3>
         {action}
       </div>
@@ -211,7 +211,7 @@ function ExternalButton({ href, site, icon, children }: { href: string; site: st
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${children} · ${t('dash.opensSite', { site })}`}
-      className="inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-white px-4 font-semibold text-navy transition-colors hover:border-ink-3 hover:bg-ground"
+      className="inline-flex h-12 items-center gap-2 rounded-lg border border-line bg-white px-4 font-semibold text-petrol transition-colors hover:border-ink-3 hover:bg-ground"
     >
       {icon}
       {children}
@@ -389,7 +389,7 @@ function CityCard({ city, fx, onOpen }: { city: City; fx: FxContext; onOpen: () 
         <dl className="divide-y divide-line">
           {rows.map((row) => (
             <div key={row.label} className="flex items-center gap-3 py-3 first:pt-0">
-              <span className="text-navy">{row.icon}</span>
+              <span className="text-petrol">{row.icon}</span>
               <dt className="min-w-0 flex-1 text-ink-2">{row.label}</dt>
               <dd className="text-end font-semibold">{row.value}</dd>
             </div>

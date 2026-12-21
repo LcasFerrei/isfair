@@ -23,7 +23,7 @@ export function HeaderFlight() {
           <div onAnimationEnd={(e) => e.target === e.currentTarget && setOpening(false)} className="flex h-full animate-fly-across items-center">
             <div className="flex animate-fly-arc items-center">
               <span className="w-40 -translate-x-full border-t-2 border-dotted border-white/40" />
-              <svg viewBox="0 0 24 24" className="-ms-40 h-7 w-7 fill-white">
+              <svg viewBox="0 0 24 24" className="-ms-40 h-7 w-7 fill-gold">
                 <path d={PLANE_PATH} />
               </svg>
             </div>
@@ -43,7 +43,7 @@ export function HeaderFlight() {
             {/* Contorno azul: o avião fica metade no cabeçalho e metade sobre a página clara */}
             <svg
               viewBox="-2 -2 28 28"
-              className="absolute -left-3 -top-3 h-6 w-6 fill-white stroke-navy stroke-[3] transition-transform duration-300 [paint-order:stroke] motion-reduce:transition-none"
+              className="absolute -left-3 -top-3 h-6 w-6 fill-gold stroke-petrol stroke-[3] transition-transform duration-300 [paint-order:stroke] motion-reduce:transition-none"
               style={{ transform: 'scaleX(var(--facing, 1))' }}
             >
               <path d={PLANE_PATH} strokeLinejoin="round" />

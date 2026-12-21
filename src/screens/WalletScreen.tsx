@@ -219,7 +219,7 @@ function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions,
       )}
 
       <div className="lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-8">
-        <section className="mt-4 rounded-xl bg-navy text-white">
+        <section className="mt-4 rounded-xl bg-petrol text-white">
           <div className="p-4 lg:p-6">
             <div className="flex items-baseline justify-between gap-3">
               <p className="label !text-white/75">{t('wallet.cash')}</p>
@@ -242,14 +242,14 @@ function Overview({ wallet, onCurrencyChange, unsupportedCurrency, transactions,
               type="button"
               onClick={onPay}
               disabled={empty}
-              className="flex h-16 items-center justify-center gap-2 rounded-es-xl px-3 font-bold transition-colors hover:bg-navy-2 disabled:text-white/50 disabled:hover:bg-transparent"
+              className="flex h-16 items-center justify-center gap-2 rounded-es-xl px-3 font-bold transition-colors hover:bg-petrol-2 disabled:text-white/50 disabled:hover:bg-transparent"
             >
               <Banknotes className="h-6 w-6 shrink-0" /> {t('wallet.pay')}
             </button>
             <button
               type="button"
               onClick={onEdit}
-              className="flex h-16 items-center justify-center gap-2 rounded-ee-xl px-3 font-bold transition-colors hover:bg-navy-2"
+              className="flex h-16 items-center justify-center gap-2 rounded-ee-xl px-3 font-bold transition-colors hover:bg-petrol-2"
             >
               {empty ? <Plus className="h-6 w-6 shrink-0" /> : <Pencil className="h-5 w-5 shrink-0" />}
               {empty ? t('wallet.addMoney') : t('wallet.update')}

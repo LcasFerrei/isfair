@@ -197,7 +197,7 @@ export function ActivityEditor({ trip, spot, hasRoom, onCancel, onSave, onDelete
               type="button"
               aria-pressed={p === period}
               onClick={() => setPeriod(p)}
-              className={cn('h-11 rounded-lg px-4 text-sm font-semibold transition-colors', p === period ? 'bg-navy text-white' : 'border border-line bg-white hover:border-ink-3')}
+              className={cn('h-11 rounded-lg px-4 text-sm font-semibold transition-colors', p === period ? 'bg-petrol text-white' : 'border border-line bg-white hover:border-ink-3')}
             >
               {t(`trip.period.${p}`)}
             </button>

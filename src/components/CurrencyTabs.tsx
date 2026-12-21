@@ -231,7 +231,7 @@ export function CurrencyTabs({ value, onChange, label, autoPlay = false, classNa
                 title={currencyName(code)}
                 className={cn(
                   'flex h-11 shrink-0 snap-start items-center gap-2 rounded-lg border px-4 font-mono text-sm font-semibold transition-colors',
-                  selected ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
+                  selected ? 'border-petrol bg-petrol text-white' : 'border-line bg-white hover:border-ink-3',
                 )}
               >
                 {currency && <Flag code={currency.flag} className="pointer-events-none h-3.5" />}

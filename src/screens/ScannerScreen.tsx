@@ -411,7 +411,7 @@ function PhotoPanel({ photoUrl, scanning, label, onRetake, onClear }: PhotoPanel
       {scanning && (
         <>
           <div className="absolute inset-0 bg-white/40" />
-          <div className="absolute inset-x-0 h-0.5 bg-action motion-safe:animate-scan" />
+          <div className="absolute inset-x-0 h-0.5 bg-gold motion-safe:animate-scan" />
         </>
       )}
 

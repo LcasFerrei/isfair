@@ -31,7 +31,7 @@ export function NotificationToast({ toast, onOpen, onClose }: NotificationToastP
     >
       <div
         key={toast.id}
-        className="pointer-events-auto flex w-full max-w-[448px] animate-scale-in items-start gap-3 rounded-2xl border border-white/25 bg-navy p-4 pe-2 text-white"
+        className="pointer-events-auto flex w-full max-w-[448px] animate-scale-in items-start gap-3 rounded-2xl border border-white/25 bg-petrol p-4 pe-2 text-white"
       >
         <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-start gap-3 text-start">
           <Bell className="mt-0.5 h-5 w-5 shrink-0" />

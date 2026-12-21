@@ -9,12 +9,16 @@ export default {
     extend: {
       // Paleta institucional: cores sólidas, bordas no lugar de sombras
       colors: {
-        ground: '#F4F6F9',
-        ink: { DEFAULT: '#0F172A', 2: '#526071', 3: '#6B7788' },
-        muted: { DEFAULT: '#EDF0F5', 2: '#DCE2EA' },
-        line: '#DCE2EA',
-        navy: { DEFAULT: '#0B2545', 2: '#12325C' },
-        action: { DEFAULT: '#0066B3', dark: '#005494', soft: '#E6F0F8' },
+        ground: '#F4F7F6',
+        ink: { DEFAULT: '#11242A', 2: '#4C6166', 3: '#5E7176' },
+        muted: { DEFAULT: '#EBF1F0', 2: '#D7E1E0' },
+        line: '#D7E1E0',
+        petrol: { DEFAULT: '#102B32', 2: '#1C434D' },
+        // Botão principal e detalhes da marca. Sempre com texto petróleo: branco sobre dourado não dá leitura
+        gold: { DEFAULT: '#FFB700', dark: '#EBA500' },
+        mint: '#03D085',
+        // Links, seleção e foco. Verde-água, para não confundir com o verde de "preço justo"
+        action: { DEFAULT: '#0B6B73', dark: '#08545B', soft: '#E2F0F0' },
         // Só para o veredito de preço e avisos equivalentes (certo, atenção, erro)
         fair: { DEFAULT: '#0D6832', text: '#0D6832', soft: '#E8F5ED', line: '#B8E0C7' },
         tourist: { DEFAULT: '#8A5300', text: '#8A5300', soft: '#FEF4E0', line: '#F3D396' },

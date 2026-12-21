@@ -33,7 +33,7 @@ export function PriceRangeBar({ range, verdict, currency }: PriceRangeBarProps) 
           <div key={s.level}>
             <div
               className="h-2 transition-colors"
-              style={{ background: dimmed ? '#DCE2EA' : VERDICT_META[s.level].color }}
+              style={{ background: dimmed ? '#D7E1E0' : VERDICT_META[s.level].color }}
             />
             <p className={cn('mt-2 text-xs', active ? 'font-bold' : 'text-ink-2')}>{t(`verdict.${s.level}.short`)}</p>
             <p dir="ltr" className={cn('text-left rtl:text-right font-mono text-xs tabular-nums sm:text-sm', active ? 'font-semibold' : 'text-ink-2')}>

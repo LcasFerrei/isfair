@@ -16,7 +16,7 @@ export function Flag({ code, className }: { code: FlagCode; className?: string }
   return (
     <Svg
       aria-hidden
-      className={cn('inline-block h-[0.75em] w-auto shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(11,27,61,0.12)]', className)}
+      className={cn('inline-block h-[0.75em] w-auto shrink-0 rounded-[2px] shadow-[0_0_0_1px_rgba(16,43,50,0.12)]', className)}
     />
   );
 }

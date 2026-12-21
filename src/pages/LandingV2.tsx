@@ -215,13 +215,13 @@ function Hero() {
         <div>
           <h1 className="text-[40px] font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
             {c('heroLine1', { asked })}
-            <span className="mt-2 block text-[#6CFDAE]">{c('heroLine2')}</span>
+            <span className="mt-2 block text-[#03D085]">{c('heroLine2')}</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">{c('heroText')}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link
               to="app"
-              className="inline-flex h-14 items-center gap-2 rounded-md bg-[#6CFDAE] px-7 text-lg font-bold text-ink transition-colors hover:bg-[#8dffc0]"
+              className="inline-flex h-14 items-center gap-2 rounded-md bg-[#03D085] px-7 text-lg font-bold text-ink transition-colors hover:bg-[#4BE3AC]"
             >
               {c('heroCta')} <ArrowRight className="h-5 w-5 rtl:-scale-x-100" />
             </Link>
@@ -612,7 +612,7 @@ function FinalCta() {
         <h2 className="max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">{c('finalTitle')}</h2>
         <Link
           to="app"
-          className="inline-flex h-14 shrink-0 items-center gap-2 rounded-md bg-[#6CFDAE] px-7 text-lg font-bold text-ink transition-colors hover:bg-[#8dffc0]"
+          className="inline-flex h-14 shrink-0 items-center gap-2 rounded-md bg-[#03D085] px-7 text-lg font-bold text-ink transition-colors hover:bg-[#4BE3AC]"
         >
           {c('finalCta')} <ArrowRight className="h-5 w-5 rtl:-scale-x-100" />
         </Link>

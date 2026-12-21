@@ -499,7 +499,7 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
       onClick={onClick}
       className={cn(
         'min-h-[44px] rounded-lg border px-3.5 py-2 text-start text-sm font-semibold transition-colors',
-        selected ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
+        selected ? 'border-petrol bg-petrol text-white' : 'border-line bg-white hover:border-ink-3',
       )}
     >
       {children}

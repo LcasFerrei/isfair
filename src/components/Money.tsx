@@ -81,7 +81,7 @@ export function Banknote({ denom, compact = false, className }: BanknoteProps) {
           ? t('money.noteAria', { value: formatMoney(denom.value, denom.currency), animal: noteLabel(denom) })
           : formatMoney(denom.value, denom.currency)
       }
-      className={cn('block h-auto shrink-0 select-none rounded-[3px] shadow-[0_1px_3px_rgba(11,27,61,0.25)]', className)}
+      className={cn('block h-auto shrink-0 select-none rounded-[3px] shadow-[0_1px_3px_rgba(16,43,50,0.25)]', className)}
       // A arte da cédula não espelha em idiomas da direita para a esquerda
       style={{ width: compact ? wMm * COMPACT_SCALE : '100%', direction: 'ltr' }}
     >

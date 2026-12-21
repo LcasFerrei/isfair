@@ -72,7 +72,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
 
   return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t('header.openMenu')}>
-      <button type="button" aria-label={t('menu.closeMenu')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-navy/60 lg:bg-navy/20" />
+      <button type="button" aria-label={t('menu.closeMenu')} onClick={onClose} className="absolute inset-0 animate-overlay-in bg-petrol/60 lg:bg-petrol/20" />
       {/* Alinhado à coluna do app (480 px); em árabe abre pela direita. No site, é um cartão abaixo do botão */}
       <nav
         className={cn(
@@ -99,7 +99,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
           {/* Perfil: conta conectada ou convite para entrar */}
           {account ? (
             <div className="mx-5 mt-2 flex items-center gap-3 rounded-2xl border border-line p-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-navy text-lg font-bold uppercase text-white">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-petrol text-lg font-bold uppercase text-white">
                 {account.name.trim().charAt(0) || <User className="h-6 w-6" />}
               </span>
               <span className="min-w-0 flex-1">
@@ -116,7 +116,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
                 onClose();
                 onSignIn();
               }}
-              className="mx-5 mt-2 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-2xl bg-navy p-4 text-start text-white transition-colors hover:bg-navy-2"
+              className="mx-5 mt-2 flex w-[calc(100%-2.5rem)] items-center gap-3 rounded-2xl bg-petrol p-4 text-start text-white transition-colors hover:bg-petrol-2"
             >
               <User className="h-6 w-6 shrink-0" />
               <span className="min-w-0 flex-1">

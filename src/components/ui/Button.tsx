@@ -5,9 +5,9 @@ type Variant = 'primary' | 'secondary' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-action text-white hover:bg-action-dark',
-  secondary: 'border border-line bg-white text-navy hover:border-ink-3 hover:bg-ground',
-  ghost: 'text-navy hover:bg-muted',
+  primary: 'bg-gold text-petrol hover:bg-gold-dark',
+  secondary: 'border border-line bg-white text-petrol hover:border-ink-3 hover:bg-ground',
+  ghost: 'text-petrol hover:bg-muted',
 };
 
 const sizes: Record<Size, string> = {

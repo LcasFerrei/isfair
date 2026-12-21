@@ -192,7 +192,7 @@ export function TipPanel({ currency, countryCode, cityCurrency, walletEmpty, onP
     <section className="mt-8">
       <SectionHeading title={t('tip.title')} subtitle={t('tip.subtitle')} />
       <div className="panel p-4 lg:p-6">
-        {customText && <p className="mb-4 border-s-2 border-navy ps-3 text-sm">{customText}</p>}
+        {customText && <p className="mb-4 border-s-2 border-petrol ps-3 text-sm">{customText}</p>}
         <MoneyField id="tip-bill" label={t('tip.bill')} value={billInput} onChange={setBillInput} currency={currency} />
 
         <fieldset className="mt-4">
@@ -206,7 +206,7 @@ export function TipPanel({ currency, countryCode, cityCurrency, walletEmpty, onP
                 onClick={() => setPct(option)}
                 className={cn(
                   'h-11 min-w-[3.5rem] rounded-lg border px-3 font-mono text-sm font-semibold tabular-nums transition-colors',
-                  pct === option ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
+                  pct === option ? 'border-petrol bg-petrol text-white' : 'border-line bg-white hover:border-ink-3',
                 )}
               >
                 <bdi dir="ltr">{format.percent(option)}</bdi>
@@ -269,7 +269,7 @@ function StepButton({ label, disabled, onClick, children }: { label: string; dis
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white text-navy transition-colors hover:border-ink-3 disabled:text-ink-3 disabled:hover:border-line"
+      className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white text-petrol transition-colors hover:border-ink-3 disabled:text-ink-3 disabled:hover:border-line"
     >
       {children}
     </button>
@@ -297,7 +297,7 @@ export function MobilePayPanel({ currency }: { currency: WalletCurrency }) {
       <SectionHeading title={t('pay.title')} subtitle={t('pay.subtitle')} />
       <div className="panel p-4 lg:p-6">
         <p className="flex items-center gap-2 font-semibold">
-          <Smartphone className="h-5 w-5 shrink-0 text-navy" />
+          <Smartphone className="h-5 w-5 shrink-0 text-petrol" />
           <span>
             <bdi>{pay.name}</bdi> <span className="font-normal text-ink-2">· {format.country(pay.countryCode)}</span>
           </span>

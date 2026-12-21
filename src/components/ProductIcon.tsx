@@ -61,5 +61,5 @@ const ICONS: Record<string, Icon> = {
 /** Item fora do catálogo (veio da foto ou foi digitado): sacola de compras. */
 export function ProductIcon({ productId, className }: { productId?: string | null; className?: string }) {
   const Glyph = (productId && ICONS[productId]) || IconShoppingBag;
-  return <Glyph aria-hidden className={cn('h-6 w-6 shrink-0 text-navy', className)} />;
+  return <Glyph aria-hidden className={cn('h-6 w-6 shrink-0 text-petrol', className)} />;
 }

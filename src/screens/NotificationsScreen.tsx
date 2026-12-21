@@ -70,13 +70,13 @@ export function describeNotification(n: AppNotification, i18n: I18n, rates: Reco
 function iconOf(n: AppNotification): { Icon: IconType; tone: string } {
   switch (n.kind) {
     case 'welcome':
-      return { Icon: Sparkles, tone: 'text-navy' };
+      return { Icon: Sparkles, tone: 'text-petrol' };
     case 'city':
-      return { Icon: MapPin, tone: 'text-navy' };
+      return { Icon: MapPin, tone: 'text-petrol' };
     case 'fx':
-      return n.pct > 0 ? { Icon: TrendingUp, tone: 'text-navy' } : { Icon: TrendingDown, tone: 'text-navy' };
+      return n.pct > 0 ? { Icon: TrendingUp, tone: 'text-petrol' } : { Icon: TrendingDown, tone: 'text-petrol' };
     case 'payment':
-      return { Icon: WalletIcon, tone: 'text-navy' };
+      return { Icon: WalletIcon, tone: 'text-petrol' };
     case 'gringoTax':
       return { Icon: ShieldAlert, tone: 'text-abusive' };
   }

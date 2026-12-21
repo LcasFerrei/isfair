@@ -7,7 +7,7 @@ import { PhotoCredit } from './PhotoCredit';
 import { PhotoViewer } from './PhotoViewer';
 
 const COUNT = PLACES.length;
-const CONTROL = 'grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-navy-2';
+const CONTROL = 'grid h-11 w-11 shrink-0 place-items-center rounded-lg transition-colors hover:bg-petrol-2';
 
 /**
  * Topo da página inicial: fotos de destinos com o título (children) numa placa azul encaixada embaixo.
@@ -54,7 +54,7 @@ export function PlacesCarousel({ className, children, onPlan }: PlacesCarouselPr
     <section
       aria-roledescription="carousel"
       aria-label={t('home.photos')}
-      className="bg-navy text-white"
+      className="bg-petrol text-white"
       // Só mouse e teclado: o toque deixaria as fotos presas, porque não tem "sair de cima"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
@@ -105,7 +105,7 @@ export function PlacesCarousel({ className, children, onPlan }: PlacesCarouselPr
       </div>
 
       {/* O tempo da foto: a barra enche e, no fim, chama a próxima. Pausar a barra pausa tudo. */}
-      <div aria-hidden className="relative h-[3px] bg-navy-2">
+      <div aria-hidden className="relative h-[3px] bg-petrol-2">
         <div
           key={index}
           onAnimationEnd={() => move(1)}
@@ -115,7 +115,7 @@ export function PlacesCarousel({ className, children, onPlan }: PlacesCarouselPr
 
       <div className={cn(className, 'flex flex-col-reverse pb-24 lg:flex-row lg:items-start lg:justify-between lg:gap-8')}>
         {/* No computador a placa do título sobe sobre a foto */}
-        <div className="relative pt-3 lg:-mt-16 lg:-ms-8 lg:max-w-2xl lg:bg-navy lg:pe-10 lg:ps-8 lg:pt-8">{children}</div>
+        <div className="relative pt-3 lg:-mt-16 lg:-ms-8 lg:max-w-2xl lg:bg-petrol lg:pe-10 lg:ps-8 lg:pt-8">{children}</div>
 
         <div className="flex items-center gap-1 border-b border-white/15 py-1.5 lg:border-0 lg:py-3">
           <div className="me-auto min-w-0 lg:me-4 lg:text-end">
@@ -191,7 +191,7 @@ function PlanButton({ label, onClick, compact = false, className }: PlanButtonPr
       onClick={onClick}
       title={compact ? label : undefined}
       className={cn(
-        'flex h-11 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-navy transition-colors hover:bg-muted',
+        'flex h-11 max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-lg bg-white px-4 text-sm font-bold text-petrol transition-colors hover:bg-muted',
         compact && 'max-w-none max-sm:w-11 max-sm:justify-center max-sm:px-0',
         className,
       )}

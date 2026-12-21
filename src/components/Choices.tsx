@@ -250,7 +250,7 @@ export function LanguageMenu({ tone, className }: { tone: 'dark' | 'light'; clas
         aria-label={t('language.title')}
         className={cn(
           'flex h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold transition-colors',
-          tone === 'dark' ? 'hover:bg-navy-2' : 'border border-line px-3 hover:border-ink-3',
+          tone === 'dark' ? 'hover:bg-petrol-2' : 'border border-line px-3 hover:border-ink-3',
         )}
       >
         <Flag code={info.flag} className="h-3.5" />

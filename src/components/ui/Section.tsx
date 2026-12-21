@@ -46,7 +46,7 @@ export function Datum({ label, children, className, mono = true }: { label: Reac
 
 /** Ícone de linha de lista: solto, sem fundo, numa coluna de largura fixa para os textos alinharem */
 export function IconCircle({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn('grid h-6 w-6 shrink-0 place-items-center text-navy', className)}>{children}</span>;
+  return <span className={cn('grid h-6 w-6 shrink-0 place-items-center text-petrol', className)}>{children}</span>;
 }
 
 interface ListRowProps {

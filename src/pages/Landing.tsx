@@ -128,7 +128,7 @@ function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
   const { t } = useI18n();
   const { user, ready } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-white/15 bg-navy text-white">
+    <header className="sticky top-0 z-30 border-b border-white/15 bg-petrol text-white">
       <HeaderFlight />
       <div className={cn(PAGE, 'relative flex h-14 items-center gap-1 sm:h-16 sm:gap-2')}>
         <Link to="landing" aria-label="Fairuno" className="me-auto shrink-0">
@@ -141,7 +141,7 @@ function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
               key={id}
               type="button"
               onClick={() => onOpen(id)}
-              className="h-11 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-white/85 transition-colors hover:bg-navy-2 hover:text-white"
+              className="h-11 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-white/85 transition-colors hover:bg-petrol-2 hover:text-white"
             >
               {t(label)}
             </button>
@@ -150,11 +150,11 @@ function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
         <LanguageMenu tone="dark" />
         {/* Logado: só "Abrir app" */}
         {ready && !user && (
-          <Link to="login" className="hidden h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-navy-2 sm:flex">
+          <Link to="login" className="hidden h-11 items-center rounded-lg px-3 text-sm font-semibold transition-colors hover:bg-petrol-2 sm:flex">
             {t('landing.login')}
           </Link>
         )}
-        <Link to="app" className="flex h-11 items-center rounded-lg bg-white px-4 text-sm font-bold text-navy transition-colors hover:bg-muted">
+        <Link to="app" className="flex h-11 items-center rounded-lg bg-gold px-4 text-sm font-bold text-petrol transition-colors hover:bg-gold-dark">
           {t('landing.openApp')}
         </Link>
       </div>
@@ -493,7 +493,7 @@ function Faq() {
 function FinalCta() {
   const { t } = useI18n();
   return (
-    <section className="overflow-hidden bg-navy text-white">
+    <section className="overflow-hidden bg-petrol text-white">
       <FlightPath className="h-20 pt-4 sm:h-24" />
       <div className={cn(PAGE, 'flex flex-col gap-6 pb-10 pt-4 lg:flex-row lg:items-center lg:justify-between')}>
         <div>
@@ -501,11 +501,11 @@ function FinalCta() {
           <p className="mt-1 text-white/75">{t('landing.finalText')}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to="signup" className={cn(CTA, 'group bg-white text-navy hover:bg-muted')}>
+          <Link to="signup" className={cn(CTA, 'group bg-gold text-petrol hover:bg-gold-dark')}>
             {t('landing.ctaPrimary')}
             <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
           </Link>
-          <Link to="app" className={cn(CTA, 'border border-white/40 hover:bg-navy-2')}>
+          <Link to="app" className={cn(CTA, 'border border-white/40 hover:bg-petrol-2')}>
             {t('landing.ctaSecondary')}
           </Link>
         </div>

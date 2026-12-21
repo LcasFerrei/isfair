@@ -47,13 +47,13 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-30 border-b border-line bg-white">
-        <div className="bg-navy text-white">
+        <div className="bg-petrol text-white">
         <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2 sm:px-6">
           <button
             type="button"
             onClick={goBack}
             aria-label={t('common.back')}
-            className="-ms-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-navy-2"
+            className="-ms-2 grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-petrol-2"
           >
             <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
           </button>

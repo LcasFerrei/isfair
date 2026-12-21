@@ -238,7 +238,7 @@ function Community({ consultation: c, refresh, children }: CommunityProps) {
                     aria-hidden
                     className={cn(
                       'grid h-9 flex-1 place-items-center rounded-md border',
-                      i < stats.reports ? 'border-navy bg-navy text-white' : 'border-dashed border-ink-3',
+                      i < stats.reports ? 'border-petrol bg-petrol text-white' : 'border-dashed border-ink-3',
                     )}
                   >
                     {i < stats.reports && <Check className="h-4 w-4" />}
@@ -326,7 +326,7 @@ function ReportPanel({ consultation: c, fx, origin, onReport }: ReportPanelProps
             onClick={() => setPaid(p.value)}
             className={cn(
               'h-11 rounded-lg border px-4 text-sm font-semibold transition-colors',
-              paid === p.value ? 'border-navy bg-navy text-white' : 'border-line bg-white hover:border-ink-3',
+              paid === p.value ? 'border-petrol bg-petrol text-white' : 'border-line bg-white hover:border-ink-3',
             )}
           >
             {p.label}
