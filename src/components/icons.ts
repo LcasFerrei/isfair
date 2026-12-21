@@ -15,6 +15,8 @@ export {
   IconCamera as Camera,
   IconCar as Car,
   IconCheck as Check,
+  IconCloudCheck as CloudCheck,
+  IconCloudOff as CloudOff,
   IconCopy as Copy,
   IconChecks as CheckCheck,
   IconCircleCheck as CheckCircle2,

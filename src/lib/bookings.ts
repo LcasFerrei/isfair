@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import { uid } from './format';
+import { EXTERNAL_EVENT, markChanged } from './sync';
 
 /**
  * Reservas que o turista fez nos sites parceiros (voo, hotel, carro) e salvou aqui para ter à mão.
  * O site parceiro não avisa quando a compra termina: quem salva é a pessoa, com o que ela quiser anotar.
- * Ficam só neste aparelho, como a carteira e o histórico.
+ * Ficam no aparelho e, com a conta aberta, sobem para ela (lib/sync.ts).
  */
 export type BookingKind = 'flight' | 'hotel' | 'car';
 
@@ -55,6 +56,7 @@ function write(list: SavedBooking[]) {
   } catch {
     // storage cheio ou bloqueado: não há onde guardar
   }
+  markChanged(KEY);
   listeners.forEach((listener) => listener());
 }
 
@@ -62,10 +64,14 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   // Outra aba (ex.: a página inicial aberta ao lado) também salva reservas
   const onStorage = (e: StorageEvent) => e.key === KEY && listener();
+  // Reservas que chegaram de outro aparelho pela conta
+  const onExternal = (e: Event) => (e as CustomEvent<string>).detail === KEY && listener();
   window.addEventListener('storage', onStorage);
+  window.addEventListener(EXTERNAL_EVENT, onExternal);
   return () => {
     listeners.delete(listener);
     window.removeEventListener('storage', onStorage);
+    window.removeEventListener(EXTERNAL_EVENT, onExternal);
   };
 }
 

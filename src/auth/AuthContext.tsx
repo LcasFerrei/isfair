@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isAuthError, isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
 import { GOOGLE_AUTH_ENABLED, supabase } from '../lib/supabase';
+import { flushSync, startSync } from '../lib/sync';
 
 export interface AuthUser {
   id: string;
@@ -116,6 +117,10 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [client]);
 
+  // Com a conta aberta, carteira, histórico, roteiros e reservas acompanham a pessoa em qualquer aparelho
+  const userId = user?.id;
+  useEffect(() => (userId ? startSync(client, userId) : undefined), [client, userId]);
+
   const signUp = useCallback(
     async (name: string, email: string, password: string): Promise<SignUpResult> => {
       const { data, error } = await client.auth.signUp({
@@ -146,6 +151,8 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
   }, [client]);
 
   const signOut = useCallback(async () => {
+    // Antes de sair, sobe o que ainda não foi para a conta
+    await flushSync();
     // scope 'local': sai só deste aparelho; mesmo sem internet a sessão local é apagada
     await client.auth.signOut({ scope: 'local' });
     setUser(null);

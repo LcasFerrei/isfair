@@ -18,6 +18,11 @@ import { IconCircle, ListRow, PageTitle } from '../components/ui/Section';
 import { Flag } from '../components/ui/Flag';
 import { Switch } from '../components/ui/Switch';
 import { APP_VERSION } from '../config';
+import { useAuth } from '../auth/AuthContext';
+import { useSyncStatus } from '../lib/sync';
+import { formatRelative } from '../lib/format';
+import { useRouter } from '../router';
+import { CloudCheck, CloudOff, Loader2 } from '../components/icons';
 import { CURRENCIES } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { formatMoney } from '../lib/format';
@@ -162,7 +167,7 @@ export function SettingsScreen({
               trailing={chevron}
               onClick={walletCents > 0 ? () => setConfirm('wallet') : undefined}
             />
-            <p className="py-3 text-xs text-ink-2">{t('settings.localOnly')}</p>
+            <SyncNote />
           </Group>
 
           <Group title={t('settings.about')}>
@@ -204,5 +209,55 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="label mb-2">{title}</h3>
       <div className="panel divide-y divide-line overflow-hidden px-4">{children}</div>
     </section>
+  );
+}
+
+/** Onde os dados estão salvos: só aqui (sem conta) ou na conta, com a situação da última sincronização */
+function SyncNote() {
+  const { t } = useI18n();
+  const { user, isLocalOnly } = useAuth();
+  const { navigate } = useRouter();
+  const sync = useSyncStatus();
+
+  if (!user || isLocalOnly) {
+    return (
+      <p className="py-3 text-xs text-ink-2">
+        {t('settings.localOnly')}{' '}
+        {!isLocalOnly && (
+          <button type="button" onClick={() => navigate('login')} className="font-semibold text-action underline underline-offset-2">
+            {t('sync.signIn')}
+          </button>
+        )}
+      </p>
+    );
+  }
+
+  const icon =
+    sync.state === 'syncing' ? (
+      <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" />
+    ) : sync.state === 'offline' || sync.state === 'error' ? (
+      <CloudOff className="h-4 w-4 shrink-0 text-tourist" />
+    ) : (
+      <CloudCheck className="h-4 w-4 shrink-0 text-fair" />
+    );
+  const line =
+    sync.state === 'syncing'
+      ? t('sync.syncing')
+      : sync.state === 'offline'
+        ? t('sync.offline')
+        : sync.state === 'error'
+          ? t('sync.error')
+          : sync.at
+            ? t('sync.synced', { time: formatRelative(sync.at) })
+            : t('sync.syncing');
+
+  return (
+    <div className="py-3 text-xs text-ink-2">
+      <p role="status" className="flex items-center gap-1.5 font-semibold text-ink">
+        {icon}
+        {line}
+      </p>
+      <p className="mt-1">{t('sync.note')}</p>
+    </div>
   );
 }
