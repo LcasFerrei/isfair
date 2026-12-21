@@ -7,7 +7,7 @@ import type { ItemImage } from '../src/types';
 const OFF_SEARCH = 'https://search.openfoodfacts.org/search';
 const OFF_LEGACY_SEARCH = 'https://world.openfoodfacts.org/cgi/search.pl';
 const OFF_PRODUCT_PAGE = 'https://world.openfoodfacts.org/product/';
-const USER_AGENT = 'IsFair/1.0 (street price helper for tourists)';
+const USER_AGENT = 'Fairuno/1.0 (street price helper for tourists)';
 const TIMEOUT_MS = 4000;
 
 const cache = new Map<string, ItemImage | null>();

@@ -50,7 +50,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       <div className="relative flex min-h-dvh flex-col px-5 pb-5 pt-5 sm:px-10 md:py-2">
         {/* No computador o logo fica na foto, e o idioma no canto, sem ocupar altura do formulário */}
         <div className="flex items-center justify-between md:absolute md:end-5 md:top-5">
-          <Link to="landing" aria-label="IsFair" className="md:hidden">
+          <Link to="landing" aria-label="Fairuno" className="md:hidden">
             <Logo />
           </Link>
           <LanguageMenu tone="light" />
@@ -89,8 +89,8 @@ function SidePanel() {
         </picture>
         {/* Sem placa: o logo fica sobre a foto, com o topo escurecido aos poucos só para o branco aparecer no céu claro */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-navy/70 via-navy/30 to-transparent" />
-        <Link to="landing" aria-label="IsFair" className="relative self-start py-6 ps-10">
-          <Logo inverted />
+        <Link to="landing" aria-label="Fairuno" className="relative self-start py-6 ps-10">
+          <Logo onPhoto />
         </Link>
         <div className="relative me-10 max-w-lg self-start bg-navy pb-6 pe-10 ps-10 pt-8">
           <h2 className="text-balance text-3xl font-bold tracking-tight motion-safe:animate-rise">{t('auth.sideTitle')}</h2>

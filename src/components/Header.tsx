@@ -116,7 +116,7 @@ export function Header({
       {/* Faixa institucional: marca, telas (no site) e conta */}
       <div className="bg-navy pt-[env(safe-area-inset-top)] text-white">
         <div className="flex h-14 items-center gap-1 px-4 lg:mx-auto lg:h-16 lg:max-w-7xl lg:px-6">
-          <Link to="landing" aria-label="IsFair" className="shrink-0">
+          <Link to="landing" aria-label="Fairuno" className="shrink-0">
             <Logo inverted />
           </Link>
           <nav className="ms-8 hidden h-full shrink-0 lg:flex">

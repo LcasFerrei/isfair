@@ -25,14 +25,14 @@ export interface LegalDocument {
 const TERMS_PT: LegalDocument = {
   title: 'Termos de uso',
   intro:
-    'Estes Termos explicam as regras para usar o IsFair, pelo site ou pelo app instalado. Ao usar o IsFair, você concorda com eles. Se não concordar, não use o serviço.',
+    'Estes Termos explicam as regras para usar o Fairuno, pelo site ou pelo app instalado. Ao usar o Fairuno, você concorda com eles. Se não concordar, não use o serviço.',
   sections: [
     {
       id: 'servico',
-      heading: '1. O que é o IsFair',
+      heading: '1. O que é o Fairuno',
       paragraphs: [
-        'O IsFair é uma ferramenta gratuita e informativa para viajantes: estima o preço justo de produtos e serviços na cidade onde você está, mostra a cotação entre a sua moeda e a moeda local e ajuda a organizar o dinheiro vivo e o troco.',
-        'O IsFair não vende produtos, não intermedeia compras, não guarda dinheiro e não processa pagamentos.',
+        'O Fairuno é uma ferramenta gratuita e informativa para viajantes: estima o preço justo de produtos e serviços na cidade onde você está, mostra a cotação entre a sua moeda e a moeda local e ajuda a organizar o dinheiro vivo e o troco.',
+        'O Fairuno não vende produtos, não intermedeia compras, não guarda dinheiro e não processa pagamentos.',
       ],
     },
     {
@@ -40,7 +40,7 @@ const TERMS_PT: LegalDocument = {
       heading: '2. Estimativas de preço e inteligência artificial',
       paragraphs: [
         'As faixas de preço justo, a identificação de produtos por foto, a leitura de etiquetas e as dicas são geradas por inteligência artificial (Google Gemini) e por dados de referência do app. São estimativas: podem estar desatualizadas, incompletas ou erradas, e os preços reais variam por local, horário, qualidade e negociação.',
-        'Use o IsFair como apoio, não como garantia. A decisão de comprar, negociar ou recusar é sempre sua. O IsFair não é assessoria financeira, jurídica ou de consumo.',
+        'Use o Fairuno como apoio, não como garantia. A decisão de comprar, negociar ou recusar é sempre sua. O Fairuno não é assessoria financeira, jurídica ou de consumo.',
       ],
     },
     {
@@ -74,42 +74,42 @@ const TERMS_PT: LegalDocument = {
         ['Enviar conteúdo indevido', 'fotos de pessoas sem autorização, documentos pessoais, conteúdo ilegal, ofensivo ou que viole direitos de terceiros.'],
         ['Informar dados falsos', 'relatar preços inventados ou manipular as estatísticas da comunidade.'],
         ['Usar o app contra outras pessoas', 'constranger, ameaçar ou expor vendedores e comerciantes.'],
-        ['Copiar o serviço', 'reproduzir, revender ou extrair em massa o conteúdo e o código do IsFair sem autorização.'],
+        ['Copiar o serviço', 'reproduzir, revender ou extrair em massa o conteúdo e o código do Fairuno sem autorização.'],
       ],
     },
     {
       id: 'comunidade',
       heading: '7. Relatos da comunidade',
       paragraphs: [
-        'Quando você informa quanto pagou por algo, o valor entra nas estatísticas de preço da cidade. Outras pessoas veem só a média de vários relatos, nunca o seu relato isolado nem quem o enviou. Ao enviar um relato, você autoriza o IsFair a usá-lo, de forma gratuita, para melhorar as estimativas para todos. O que é guardado está na Política de privacidade.',
+        'Quando você informa quanto pagou por algo, o valor entra nas estatísticas de preço da cidade. Outras pessoas veem só a média de vários relatos, nunca o seu relato isolado nem quem o enviou. Ao enviar um relato, você autoriza o Fairuno a usá-lo, de forma gratuita, para melhorar as estimativas para todos. O que é guardado está na Política de privacidade.',
       ],
     },
     {
       id: 'anuncios',
       heading: '8. Anúncios',
       paragraphs: [
-        'O IsFair é gratuito e pode exibir anúncios de terceiros, como os do Google AdSense. Os anúncios são de responsabilidade dos anunciantes; o IsFair não endossa os produtos anunciados. Como os anúncios usam dados está descrito na Política de privacidade.',
+        'O Fairuno é gratuito e pode exibir anúncios de terceiros, como os do Google AdSense. Os anúncios são de responsabilidade dos anunciantes; o Fairuno não endossa os produtos anunciados. Como os anúncios usam dados está descrito na Política de privacidade.',
       ],
     },
     {
       id: 'propriedade',
       heading: '9. Propriedade intelectual',
       paragraphs: [
-        'O nome IsFair, a logomarca, o design e o código do app pertencem aos seus criadores. Fotos de produtos podem vir do Open Food Facts, sob a licença aberta desse projeto, com o devido crédito. As marcas de produtos citadas pertencem aos seus donos.',
+        'O nome Fairuno, a logomarca, o design e o código do app pertencem aos seus criadores. Fotos de produtos podem vir do Open Food Facts, sob a licença aberta desse projeto, com o devido crédito. As marcas de produtos citadas pertencem aos seus donos.',
       ],
     },
     {
       id: 'responsabilidade',
       heading: '10. Limitação de responsabilidade',
       paragraphs: [
-        'O IsFair é oferecido "como está", sem garantia de que estará sempre disponível ou livre de erros. Na medida permitida pela lei, o IsFair não se responsabiliza por prejuízos decorrentes de decisões tomadas com base nas estimativas, cotações ou sugestões do app. Nada nestes Termos limita direitos que você tenha pelo Código de Defesa do Consumidor ou por outra lei aplicável.',
+        'O Fairuno é oferecido "como está", sem garantia de que estará sempre disponível ou livre de erros. Na medida permitida pela lei, o Fairuno não se responsabiliza por prejuízos decorrentes de decisões tomadas com base nas estimativas, cotações ou sugestões do app. Nada nestes Termos limita direitos que você tenha pelo Código de Defesa do Consumidor ou por outra lei aplicável.',
       ],
     },
     {
       id: 'mudancas',
       heading: '11. Mudanças e encerramento',
       paragraphs: [
-        'Podemos atualizar o IsFair e estes Termos. Mudanças relevantes serão avisadas no app antes de valer. Podemos suspender o acesso de quem violar estes Termos. Você pode parar de usar o IsFair a qualquer momento e apagar seus dados em Configurações.',
+        'Podemos atualizar o Fairuno e estes Termos. Mudanças relevantes serão avisadas no app antes de valer. Podemos suspender o acesso de quem violar estes Termos. Você pode parar de usar o Fairuno a qualquer momento e apagar seus dados em Configurações.',
       ],
     },
     {
@@ -130,14 +130,14 @@ const TERMS_PT: LegalDocument = {
 const TERMS_EN: LegalDocument = {
   title: 'Terms of use',
   intro:
-    'These Terms set out the rules for using IsFair, on the website or the installed app. By using IsFair, you agree to them. If you do not agree, do not use the service.',
+    'These Terms set out the rules for using Fairuno, on the website or the installed app. By using Fairuno, you agree to them. If you do not agree, do not use the service.',
   sections: [
     {
       id: 'servico',
-      heading: '1. What IsFair is',
+      heading: '1. What Fairuno is',
       paragraphs: [
-        'IsFair is a free, informational tool for travelers: it estimates the fair price of goods and services in the city you are in, shows the exchange rate between your currency and the local one, and helps you organize cash and change.',
-        'IsFair does not sell products, broker purchases, hold money or process payments.',
+        'Fairuno is a free, informational tool for travelers: it estimates the fair price of goods and services in the city you are in, shows the exchange rate between your currency and the local one, and helps you organize cash and change.',
+        'Fairuno does not sell products, broker purchases, hold money or process payments.',
       ],
     },
     {
@@ -145,7 +145,7 @@ const TERMS_EN: LegalDocument = {
       heading: '2. Price estimates and artificial intelligence',
       paragraphs: [
         'Fair price ranges, photo-based product identification, price tag reading and tips are generated by artificial intelligence (Google Gemini) and by the app’s reference data. They are estimates: they may be outdated, incomplete or wrong, and real prices vary by place, time, quality and negotiation.',
-        'Use IsFair as a guide, not a guarantee. The decision to buy, negotiate or walk away is always yours. IsFair is not financial, legal or consumer advice.',
+        'Use Fairuno as a guide, not a guarantee. The decision to buy, negotiate or walk away is always yours. Fairuno is not financial, legal or consumer advice.',
       ],
     },
     {
@@ -179,42 +179,42 @@ const TERMS_EN: LegalDocument = {
         ['Upload improper content', 'photos of people without permission, personal documents, or illegal or offensive content that violates others’ rights.'],
         ['Submit false data', 'report made-up prices or manipulate community statistics.'],
         ['Use the app against others', 'embarrass, threaten or expose vendors and merchants.'],
-        ['Copy the service', 'reproduce, resell or bulk-extract IsFair’s content or code without permission.'],
+        ['Copy the service', 'reproduce, resell or bulk-extract Fairuno’s content or code without permission.'],
       ],
     },
     {
       id: 'comunidade',
       heading: '7. Community reports',
       paragraphs: [
-        'When you report how much you paid for something, the amount is added to the city’s price statistics. Other people only see the average of several reports, never your individual report or who sent it. By submitting a report, you allow IsFair to use it, free of charge, to improve estimates for everyone. What is stored is described in the Privacy policy.',
+        'When you report how much you paid for something, the amount is added to the city’s price statistics. Other people only see the average of several reports, never your individual report or who sent it. By submitting a report, you allow Fairuno to use it, free of charge, to improve estimates for everyone. What is stored is described in the Privacy policy.',
       ],
     },
     {
       id: 'anuncios',
       heading: '8. Advertising',
       paragraphs: [
-        'IsFair is free and may show third-party ads, such as Google AdSense. Advertisers are responsible for their ads; IsFair does not endorse the advertised products. How ads use data is described in the Privacy policy.',
+        'Fairuno is free and may show third-party ads, such as Google AdSense. Advertisers are responsible for their ads; Fairuno does not endorse the advertised products. How ads use data is described in the Privacy policy.',
       ],
     },
     {
       id: 'propriedade',
       heading: '9. Intellectual property',
       paragraphs: [
-        'The IsFair name, logo, design and code belong to their creators. Product photos may come from Open Food Facts under that project’s open license, with credit. Product brands mentioned belong to their owners.',
+        'The Fairuno name, logo, design and code belong to their creators. Product photos may come from Open Food Facts under that project’s open license, with credit. Product brands mentioned belong to their owners.',
       ],
     },
     {
       id: 'responsabilidade',
       heading: '10. Limitation of liability',
       paragraphs: [
-        'IsFair is provided "as is", with no guarantee that it will always be available or error-free. To the extent permitted by law, IsFair is not liable for losses resulting from decisions based on the app’s estimates, rates or suggestions. Nothing in these Terms limits rights you have under the Brazilian Consumer Defense Code or other applicable law.',
+        'Fairuno is provided "as is", with no guarantee that it will always be available or error-free. To the extent permitted by law, Fairuno is not liable for losses resulting from decisions based on the app’s estimates, rates or suggestions. Nothing in these Terms limits rights you have under the Brazilian Consumer Defense Code or other applicable law.',
       ],
     },
     {
       id: 'mudancas',
       heading: '11. Changes and termination',
       paragraphs: [
-        'We may update IsFair and these Terms. Significant changes will be announced in the app before they take effect. We may suspend access for anyone who violates these Terms. You can stop using IsFair at any time and delete your data in Settings.',
+        'We may update Fairuno and these Terms. Significant changes will be announced in the app before they take effect. We may suspend access for anyone who violates these Terms. You can stop using Fairuno at any time and delete your data in Settings.',
       ],
     },
     {
@@ -235,13 +235,13 @@ const TERMS_EN: LegalDocument = {
 const PRIVACY_PT: LegalDocument = {
   title: 'Política de privacidade',
   intro:
-    'O IsFair foi feito para guardar o mínimo possível sobre você. Esta Política explica quais dados o app usa, onde eles ficam, com quem são compartilhados e como você controla tudo isso, conforme a Lei Geral de Proteção de Dados (LGPD) e o Regulamento Geral de Proteção de Dados europeu (GDPR).',
+    'O Fairuno foi feito para guardar o mínimo possível sobre você. Esta Política explica quais dados o app usa, onde eles ficam, com quem são compartilhados e como você controla tudo isso, conforme a Lei Geral de Proteção de Dados (LGPD) e o Regulamento Geral de Proteção de Dados europeu (GDPR).',
   sections: [
     {
       id: 'aparelho',
       heading: '1. O que fica só no seu aparelho',
       paragraphs: [
-        'A maior parte dos dados do IsFair é guardada apenas no navegador do seu aparelho e não é enviada para nós:',
+        'A maior parte dos dados do Fairuno é guardada apenas no navegador do seu aparelho e não é enviada para nós:',
       ],
       items: [
         ['Preferências', 'idioma, cidade, moeda de casa, localização automática ligada ou não e preferências de notificação.'],
@@ -260,14 +260,14 @@ const PRIVACY_PT: LegalDocument = {
         'Quando você fotografa um produto, a imagem é enviada ao nosso servidor e repassada ao Google Gemini, junto com a cidade e o idioma, para identificar o item, ler o preço da etiqueta e estimar o preço justo. Nas verificações sem foto, enviamos só o nome do item, a cidade e o idioma.',
         'No planejador de viagem, ao escolher uma cidade enviamos o nome dela e o seu idioma ao Google Gemini, para sugerir passeios. Ao montar o roteiro, enviamos ao Google Gemini a cidade de saída, os destinos, as datas, o número de adultos, a idade das crianças, os interesses, o orçamento e as observações que você escrever. Nosso servidor não guarda esses dados. Não escreva nomes, documentos ou dados de saúde nas observações.',
         'Não guardamos as fotos. Registros técnicos temporários do servidor podem conter mensagens de erro, sem a imagem. Para evitar abuso, contamos quantos pedidos cada aparelho faz por hora usando um código gerado a partir do IP (sem guardar o IP), apagado em até 2 dias.',
-        'Importante: o IsFair usa o nível gratuito da API do Gemini. Nesse nível, o Google pode usar o conteúdo enviado para melhorar seus produtos, e pessoas podem revisá-lo. Por isso, fotografe só o produto: evite rostos, documentos, placas de carro ou qualquer informação pessoal.',
+        'Importante: o Fairuno usa o nível gratuito da API do Gemini. Nesse nível, o Google pode usar o conteúdo enviado para melhorar seus produtos, e pessoas podem revisá-lo. Por isso, fotografe só o produto: evite rostos, documentos, placas de carro ou qualquer informação pessoal.',
       ],
     },
     {
       id: 'localizacao',
       heading: '3. Localização',
       paragraphs: [
-        'Se você permitir, o app usa a localização do aparelho para descobrir em que cidade você está. As coordenadas são enviadas ao serviço BigDataCloud apenas para converter em nome de cidade; o IsFair guarda só a cidade, não as coordenadas. Você pode desligar a localização automática em Configurações e escolher a cidade manualmente.',
+        'Se você permitir, o app usa a localização do aparelho para descobrir em que cidade você está. As coordenadas são enviadas ao serviço BigDataCloud apenas para converter em nome de cidade; o Fairuno guarda só a cidade, não as coordenadas. Você pode desligar a localização automática em Configurações e escolher a cidade manualmente.',
       ],
     },
     {
@@ -287,7 +287,7 @@ const PRIVACY_PT: LegalDocument = {
     {
       id: 'terceiros',
       heading: '5. Serviços de terceiros',
-      paragraphs: ['Para funcionar, o IsFair conversa com estes serviços, que recebem o seu endereço IP e os dados indicados:'],
+      paragraphs: ['Para funcionar, o Fairuno conversa com estes serviços, que recebem o seu endereço IP e os dados indicados:'],
       items: [
         ['Google Gemini (Google)', 'fotos, nome do item, cidade e idioma, para identificação e estimativas; dados do planejador de viagem, para montar o roteiro.'],
         ['BigDataCloud', 'coordenadas, para descobrir a cidade.'],
@@ -304,7 +304,7 @@ const PRIVACY_PT: LegalDocument = {
       id: 'anuncios',
       heading: '6. Anúncios e cookies',
       paragraphs: [
-        'O IsFair é gratuito e se mantém com anúncios do Google AdSense, exibidos na página inicial, abaixo do Teste rápido, no fim do resultado de uma verificação, no histórico, no resumo da carteira e no menu lateral. Nunca durante a foto, o pagamento ou a edição da carteira.',
+        'O Fairuno é gratuito e se mantém com anúncios do Google AdSense, exibidos na página inicial, abaixo do Teste rápido, no fim do resultado de uma verificação, no histórico, no resumo da carteira e no menu lateral. Nunca durante a foto, o pagamento ou a edição da carteira.',
         'O Google e seus parceiros usam cookies e identificadores para mostrar anúncios, limitar repetições e medir resultados, inclusive com base em visitas anteriores a este e a outros sites. Na Europa, no Reino Unido e na Suíça, pedimos seu consentimento antes de anúncios personalizados; você pode mudar a escolha a qualquer momento.',
         'Saiba como o Google usa esses dados em policies.google.com/technologies/partner-sites e desative a personalização em adssettings.google.com.',
       ],
@@ -331,28 +331,28 @@ const PRIVACY_PT: LegalDocument = {
       heading: '9. Seus direitos',
       paragraphs: [
         'Você pode pedir confirmação e acesso aos dados, correção, anonimização, portabilidade, eliminação, informação sobre compartilhamento e revogação do consentimento (LGPD, art. 18, e GDPR).',
-        'Como os seus dados ficam no seu aparelho, você mesmo controla a maior parte: em Configurações, apague o histórico e a carteira; ao limpar os dados do site no navegador, tudo do IsFair é removido. Para apagar os relatos de preço enviados com a sua conta, ou para outros pedidos, escreva para {email}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) ou à autoridade do seu país.',
+        'Como os seus dados ficam no seu aparelho, você mesmo controla a maior parte: em Configurações, apague o histórico e a carteira; ao limpar os dados do site no navegador, tudo do Fairuno é removido. Para apagar os relatos de preço enviados com a sua conta, ou para outros pedidos, escreva para {email}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) ou à autoridade do seu país.',
       ],
     },
     {
       id: 'menores',
       heading: '10. Crianças e adolescentes',
       paragraphs: [
-        'O IsFair não é direcionado a menores de 13 anos. Adolescentes devem usá-lo com autorização dos responsáveis.',
+        'O Fairuno não é direcionado a menores de 13 anos. Adolescentes devem usá-lo com autorização dos responsáveis.',
       ],
     },
     {
       id: 'seguranca',
       heading: '11. Segurança e transferência internacional',
       paragraphs: [
-        'A comunicação com o IsFair é criptografada (HTTPS) e a senha da conta é guardada com hash. Alguns serviços de terceiros ficam fora do Brasil, como os do Google e da Vercel; nesses casos, a transferência segue as garantias previstas na LGPD e no GDPR.',
+        'A comunicação com o Fairuno é criptografada (HTTPS) e a senha da conta é guardada com hash. Alguns serviços de terceiros ficam fora do Brasil, como os do Google e da Vercel; nesses casos, a transferência segue as garantias previstas na LGPD e no GDPR.',
       ],
     },
     {
       id: 'mudancas',
       heading: '12. Mudanças nesta Política',
       paragraphs: [
-        'Quando o IsFair passar a guardar dados na nuvem (por exemplo, para sincronizar a conta entre aparelhos), esta Política será atualizada antes. Mudanças relevantes serão avisadas no app.',
+        'Quando o Fairuno passar a guardar dados na nuvem (por exemplo, para sincronizar a conta entre aparelhos), esta Política será atualizada antes. Mudanças relevantes serão avisadas no app.',
       ],
     },
     {
@@ -366,12 +366,12 @@ const PRIVACY_PT: LegalDocument = {
 const PRIVACY_EN: LegalDocument = {
   title: 'Privacy policy',
   intro:
-    'IsFair is built to keep as little about you as possible. This Policy explains what data the app uses, where it is stored, who it is shared with and how you control it, in line with Brazil’s General Data Protection Law (LGPD) and the EU General Data Protection Regulation (GDPR).',
+    'Fairuno is built to keep as little about you as possible. This Policy explains what data the app uses, where it is stored, who it is shared with and how you control it, in line with Brazil’s General Data Protection Law (LGPD) and the EU General Data Protection Regulation (GDPR).',
   sections: [
     {
       id: 'aparelho',
       heading: '1. What stays on your device only',
-      paragraphs: ['Most IsFair data is stored only in your device’s browser and is never sent to us:'],
+      paragraphs: ['Most Fairuno data is stored only in your device’s browser and is never sent to us:'],
       items: [
         ['Preferences', 'language, city, home currency, whether automatic location is on, and notification preferences.'],
         ['History', 'your last 50 price checks, with item, amount, city and verdict.'],
@@ -389,14 +389,14 @@ const PRIVACY_EN: LegalDocument = {
         'When you photograph an item, the image is sent to our server and passed to Google Gemini, together with the city and language, to identify the item, read the price tag and estimate the fair price. For checks without a photo, we send only the item name, city and language.',
         'In the trip planner, when you choose a city we send its name and your language to Google Gemini to suggest things to do. To build the itinerary, we send Google Gemini your departure city, the destinations, dates, number of adults, children’s ages, interests, budget and any notes you write. Our server does not store this data. Do not include names, documents or health information in the notes.',
         'We do not store photos. Temporary technical server logs may contain error messages, without the image. To prevent abuse, we count how many requests each device makes per hour using a code derived from the IP (the IP itself is not stored), deleted within 2 days.',
-        'Important: IsFair uses the free tier of the Gemini API. On that tier, Google may use submitted content to improve its products, and people may review it. So photograph only the item: avoid faces, documents, license plates or any personal information.',
+        'Important: Fairuno uses the free tier of the Gemini API. On that tier, Google may use submitted content to improve its products, and people may review it. So photograph only the item: avoid faces, documents, license plates or any personal information.',
       ],
     },
     {
       id: 'localizacao',
       heading: '3. Location',
       paragraphs: [
-        'If you allow it, the app uses your device’s location to find out which city you are in. The coordinates are sent to the BigDataCloud service only to turn them into a city name; IsFair keeps the city, not the coordinates. You can turn off automatic location in Settings and choose the city manually.',
+        'If you allow it, the app uses your device’s location to find out which city you are in. The coordinates are sent to the BigDataCloud service only to turn them into a city name; Fairuno keeps the city, not the coordinates. You can turn off automatic location in Settings and choose the city manually.',
       ],
     },
     {
@@ -416,7 +416,7 @@ const PRIVACY_EN: LegalDocument = {
     {
       id: 'terceiros',
       heading: '5. Third-party services',
-      paragraphs: ['To work, IsFair talks to these services, which receive your IP address and the data listed:'],
+      paragraphs: ['To work, Fairuno talks to these services, which receive your IP address and the data listed:'],
       items: [
         ['Google Gemini (Google)', 'photos, item name, city and language, for identification and estimates; trip planner details, to build the itinerary.'],
         ['BigDataCloud', 'coordinates, to find your city.'],
@@ -433,7 +433,7 @@ const PRIVACY_EN: LegalDocument = {
       id: 'anuncios',
       heading: '6. Ads and cookies',
       paragraphs: [
-        'IsFair is free and supported by Google AdSense ads, shown on the home page, below Quick test, at the end of a price check result, in the history, in the wallet summary and in the side menu. Never while taking a photo, paying or editing the wallet.',
+        'Fairuno is free and supported by Google AdSense ads, shown on the home page, below Quick test, at the end of a price check result, in the history, in the wallet summary and in the side menu. Never while taking a photo, paying or editing the wallet.',
         'Google and its partners use cookies and identifiers to show ads, limit repetition and measure results, including based on previous visits to this and other websites. In the EU, the UK and Switzerland, we ask for your consent before personalized ads; you can change your choice at any time.',
         'Learn how Google uses this data at policies.google.com/technologies/partner-sites and turn off personalization at adssettings.google.com.',
       ],
@@ -460,26 +460,26 @@ const PRIVACY_EN: LegalDocument = {
       heading: '9. Your rights',
       paragraphs: [
         'You can request confirmation of and access to your data, correction, anonymization, portability, deletion, information about sharing and withdrawal of consent (LGPD art. 18 and GDPR).',
-        'Because your data lives on your device, you control most of it yourself: in Settings, clear the history and wallet; clearing the site data in your browser removes everything from IsFair. To delete the price reports sent with your account, or for other requests, write to {email}. You may also complain to Brazil’s National Data Protection Authority (ANPD) or to the authority in your country.',
+        'Because your data lives on your device, you control most of it yourself: in Settings, clear the history and wallet; clearing the site data in your browser removes everything from Fairuno. To delete the price reports sent with your account, or for other requests, write to {email}. You may also complain to Brazil’s National Data Protection Authority (ANPD) or to the authority in your country.',
       ],
     },
     {
       id: 'menores',
       heading: '10. Children and teenagers',
-      paragraphs: ['IsFair is not directed at children under 13. Teenagers should use it with a parent or guardian’s permission.'],
+      paragraphs: ['Fairuno is not directed at children under 13. Teenagers should use it with a parent or guardian’s permission.'],
     },
     {
       id: 'seguranca',
       heading: '11. Security and international transfers',
       paragraphs: [
-        'Communication with IsFair is encrypted (HTTPS) and the account password is stored hashed. Some third-party services are located outside Brazil, such as Google and Vercel; in those cases, transfers follow the safeguards provided for in the LGPD and GDPR.',
+        'Communication with Fairuno is encrypted (HTTPS) and the account password is stored hashed. Some third-party services are located outside Brazil, such as Google and Vercel; in those cases, transfers follow the safeguards provided for in the LGPD and GDPR.',
       ],
     },
     {
       id: 'mudancas',
       heading: '12. Changes to this Policy',
       paragraphs: [
-        'If IsFair starts storing data in the cloud (for example, to sync your account across devices), this Policy will be updated first. Significant changes will be announced in the app.',
+        'If Fairuno starts storing data in the cloud (for example, to sync your account across devices), this Policy will be updated first. Significant changes will be announced in the app.',
       ],
     },
     {

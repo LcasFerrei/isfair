@@ -34,7 +34,7 @@ const COPY = {
     heroLine1: 'Pediram {asked} numa água de coco.',
     heroLine2: 'Paga ou negocia?',
     heroText:
-      'Tire uma foto. O IsFair mostra quanto aquilo costuma custar na cidade onde você está e quanto troco você deve receber.',
+      'Tire uma foto. O Fairuno mostra quanto aquilo costuma custar na cidade onde você está e quanto troco você deve receber.',
     heroCta: 'Abrir o app',
     heroSecondary: 'Ver como funciona',
     heroNote: 'Grátis e sem cadastro. Funciona em qualquer cidade do mundo.',
@@ -58,7 +58,7 @@ const COPY = {
     step3Change: 'Troco certo',
     moneyTitle: 'Conheça a nota antes de ela estar na sua mão.',
     moneyText: 'Cédulas de 20 moedas, no tamanho proporcional ao real. Arraste para ver todas.',
-    notTitle: 'O que o IsFair não faz',
+    notTitle: 'O que o Fairuno não faz',
     not1Title: 'Não garante preço',
     not1Text: 'É uma estimativa. O preço real depende do lugar, da hora e da conversa.',
     not2Title: 'Não mexe no seu dinheiro',
@@ -66,7 +66,7 @@ const COPY = {
     not3Title: 'Não exige cadastro',
     not3Text: 'Dá para usar tudo sem conta. A conta só serve para levar seus dados para outro celular.',
     finalTitle: 'Na próxima compra, confira antes.',
-    finalCta: 'Abrir o IsFair',
+    finalCta: 'Abrir o Fairuno',
   },
   en: {
     navHow: 'How it works',
@@ -75,7 +75,7 @@ const COPY = {
     heroLine1: 'They asked {asked} for a coconut.',
     heroLine2: 'Pay or haggle?',
     heroText:
-      'Take a photo. IsFair shows what that usually costs in the city you’re in, and how much change you should get back.',
+      'Take a photo. Fairuno shows what that usually costs in the city you’re in, and how much change you should get back.',
     heroCta: 'Open the app',
     heroSecondary: 'See how it works',
     heroNote: 'Free, no sign-up. Works in any city in the world.',
@@ -99,7 +99,7 @@ const COPY = {
     step3Change: 'Correct change',
     moneyTitle: 'Know the note before it’s in your hand.',
     moneyText: 'Banknotes from 20 currencies, drawn to true proportions. Swipe to see them all.',
-    notTitle: 'What IsFair doesn’t do',
+    notTitle: 'What Fairuno doesn’t do',
     not1Title: 'It doesn’t guarantee prices',
     not1Text: 'It’s an estimate. Real prices depend on the place, the time and the conversation.',
     not2Title: 'It doesn’t touch your money',
@@ -107,7 +107,7 @@ const COPY = {
     not3Title: 'It doesn’t require an account',
     not3Text: 'Everything works without one. An account only carries your data to another phone.',
     finalTitle: 'Next purchase, check first.',
-    finalCta: 'Open IsFair',
+    finalCta: 'Open Fairuno',
   },
 } as const;
 
@@ -167,7 +167,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-ink text-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-        <Link to="landingV2" aria-label="IsFair">
+        <Link to="landingV2" aria-label="Fairuno">
           <Logo inverted />
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium text-white/70 md:flex">
@@ -314,7 +314,7 @@ function Receipt() {
         {/* Borda serrilhada de papel de recibo, em cima e embaixo */}
         <div className="relative bg-white px-6 pb-8 pt-7 text-ink" style={{ clipPath: RECEIPT_EDGE }}>
           <div className="flex items-baseline justify-between font-mono text-xs uppercase tracking-widest text-ink-3">
-            <span>IsFair · {c('receiptHeader')}</span>
+            <span>Fairuno · {c('receiptHeader')}</span>
             <span>{DEMO_CITY.name}</span>
           </div>
           <p className="mt-5 text-xl font-bold">{productName(DEMO_PRODUCT)}</p>

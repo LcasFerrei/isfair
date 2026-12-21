@@ -1,4 +1,4 @@
-# IsFair — Street Price & Cash Shield
+# Fairuno — One Fair Price
 
 Validador de preços de rua e assistente visual de cédulas para turistas estrangeiros no Brasil.
 

@@ -191,7 +191,7 @@ export function AppMenu({ open, onClose, sections, account, onSignIn, onLogout }
               <LogOut className="h-5 w-5 rtl:-scale-x-100" /> {t('menu.logout')}
             </button>
           )}
-          <p className="text-xs text-ink-3">IsFair v{APP_VERSION}</p>
+          <p className="text-xs text-ink-3">Fairuno v{APP_VERSION}</p>
         </div>
       </nav>
     </div>,

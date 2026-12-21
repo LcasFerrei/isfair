@@ -113,7 +113,7 @@ export function tripCalendar(trip: Trip, { t }: Pick<I18n, 't'>, now = Date.now(
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//IsFair//Trip planner//EN',
+    'PRODID:-//Fairuno//Trip planner//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...events,

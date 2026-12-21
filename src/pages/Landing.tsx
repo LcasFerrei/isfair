@@ -131,7 +131,7 @@ function LandingHeader({ onOpen }: { onOpen: (tab: PanelTab) => void }) {
     <header className="sticky top-0 z-30 border-b border-white/15 bg-navy text-white">
       <HeaderFlight />
       <div className={cn(PAGE, 'relative flex h-14 items-center gap-1 sm:h-16 sm:gap-2')}>
-        <Link to="landing" aria-label="IsFair" className="me-auto shrink-0">
+        <Link to="landing" aria-label="Fairuno" className="me-auto shrink-0">
           <Logo inverted />
         </Link>
         {/* Em telas menores as mesmas opções estão nas abas do painel */}

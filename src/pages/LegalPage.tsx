@@ -32,9 +32,9 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   const updated = new Intl.DateTimeFormat(info.intl, { dateStyle: 'long' }).format(new Date(`${LEGAL_UPDATED_AT}T12:00:00`));
 
   useEffect(() => {
-    document.title = `${content.title} · IsFair`;
+    document.title = `${content.title} · Fairuno`;
     return () => {
-      document.title = 'IsFair — Street Price & Cash Shield';
+      document.title = 'Fairuno — One Fair Price';
     };
   }, [content.title]);
 
@@ -57,7 +57,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
           >
             <ArrowLeft className="h-6 w-6 rtl:-scale-x-100" />
           </button>
-          <Link to="landing" aria-label="IsFair">
+          <Link to="landing" aria-label="Fairuno">
             <Logo inverted />
           </Link>
         </div>
