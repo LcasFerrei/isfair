@@ -31,7 +31,9 @@ export function HeaderFlight() {
         </div>
       )}
 
-      <div ref={root} className="absolute inset-x-0 bottom-0 h-0 overflow-x-clip transition-opacity duration-300 data-[top]:opacity-0 desk:hidden">
+      {/* will-change: camada própria. Sem ela o avião estica a camada azul do cabeçalho para baixo, e o Chrome do Android
+          às vezes pinta a borda dela como uma linha escura sobre a página */}
+      <div ref={root} className="absolute inset-x-0 bottom-0 h-0 overflow-x-clip will-change-transform transition-opacity duration-300 data-[top]:opacity-0 desk:hidden">
         <div className="relative mx-3">
           <span
             className="absolute inset-x-0 -top-0.5 border-t-2 border-dotted border-white/60"
