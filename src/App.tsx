@@ -413,7 +413,11 @@ export default function App() {
             history={history}
             wallet={wallet}
             walletCurrency={walletCurrency}
-            onNavigate={(next) => (next === 'trip' ? openTrip('plan') : changeTab(next))}
+            onNavigate={(next) => {
+              // Sem openTrip: ele fecharia o roteiro que o cartão da próxima viagem acabou de abrir
+              if (next === 'trip') setTripSection('plan');
+              changeTab(next);
+            }}
             onOpenConsultation={openConsultation}
           />
         ) : tab === 'history' ? (

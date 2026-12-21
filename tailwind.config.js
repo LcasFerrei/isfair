@@ -13,6 +13,8 @@ export default {
         ink: { DEFAULT: '#0F172A', 2: '#526071', 3: '#6B7788' },
         muted: { DEFAULT: '#EDF0F5', 2: '#DCE2EA' },
         line: '#DCE2EA',
+        // Papel do bilhete da viagem
+        ticket: '#FFFCF4',
         navy: { DEFAULT: '#0B2545', 2: '#12325C' },
         action: { DEFAULT: '#0066B3', dark: '#005494', soft: '#E6F0F8' },
         // Só para o veredito de preço e avisos equivalentes (certo, atenção, erro)
