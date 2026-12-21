@@ -13,6 +13,7 @@ import {
   Smartphone,
   Wallet as WalletIcon,
 } from '../components/icons';
+import { Leg } from '../components/TripTicket';
 import { AdSlot } from '../components/AdSlot';
 import { ItemThumb } from '../components/DetectedItem';
 import { Button } from '../components/ui/Button';
@@ -26,7 +27,6 @@ import type { TripsState } from '../hooks/useTrips';
 import { useI18n } from '../i18n';
 import { CAR_SITE, carUrl, HOTEL_SITE, hotelUrl } from '../lib/bookingLinks';
 import { walletTotal } from '../lib/cash';
-import { cityCode } from '../lib/cityCode';
 import { cn } from '../lib/cn';
 import { convert, formatDate, formatDay, formatFx, formatMoney, formatForeign, isSameCurrency } from '../lib/format';
 import { parseDay, tripDays } from '../lib/tripConfig';
@@ -162,18 +162,12 @@ function TripCard({ trips, onOpen, onPlan, className }: { trips: Trip[]; onOpen:
     >
       {/* Rota no estilo cartão de embarque: códigos grandes, nomes embaixo */}
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-        {stops.map((place, i) => {
-          const code = cityCode(place);
-          return (
-            <div key={`${place.name}-${i}`} className="flex min-w-0 items-end gap-4">
-              {i > 0 && <ArrowRight className="mb-1.5 h-5 w-5 shrink-0 text-ink-3 rtl:-scale-x-100" />}
-              <div className="min-w-0">
-                {code && <p className="font-mono text-3xl font-semibold leading-tight tracking-tight">{code}</p>}
-                <p className={cn('break-words', code ? 'text-sm text-ink-2' : 'text-xl font-bold leading-tight')}>{place.name}</p>
-              </div>
-            </div>
-          );
-        })}
+        {stops.map((place, i) => (
+          <div key={`${place.name}-${i}`} className="flex min-w-0 items-center gap-4">
+            {i > 0 && <ArrowRight className="h-5 w-5 shrink-0 text-ink-3 rtl:-scale-x-100" />}
+            <Leg place={place} />
+          </div>
+        ))}
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-4 border-t border-dashed border-line pt-4 sm:grid-cols-3">

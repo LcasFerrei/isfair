@@ -13,6 +13,8 @@ export default {
         ink: { DEFAULT: '#11242A', 2: '#4C6166', 3: '#5E7176' },
         muted: { DEFAULT: '#EBF1F0', 2: '#D7E1E0' },
         line: '#D7E1E0',
+        // Papel do bilhete da viagem
+        ticket: '#FFFCF4',
         petrol: { DEFAULT: '#102B32', 2: '#1C434D' },
         // Botão principal e detalhes da marca. Sempre com texto petróleo: branco sobre dourado não dá leitura
         gold: { DEFAULT: '#FFB700', dark: '#EBA500' },

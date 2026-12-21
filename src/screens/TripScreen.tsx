@@ -1,18 +1,18 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Bed, CalendarDays, Car, Luggage, type IconType, CalendarPlus, ChevronRight, FileSpreadsheet, FileText, Info, Lightbulb, Loader2, MapPin, Minus, Pencil, Plus, X } from '../components/icons';
 import { CityAutocomplete } from '../components/CityAutocomplete';
 import { ActivityEditor, DayEditor } from '../components/TripEditors';
 import { DateRow } from '../components/DateRow';
+import { TripTicket } from '../components/TripTicket';
 import { Button } from '../components/ui/Button';
 import { ConfirmSheet } from '../components/ui/ConfirmSheet';
-import { Datum, IconCircle, ListRow, PageTitle, SectionHeading } from '../components/ui/Section';
+import { IconCircle, ListRow, PageTitle, SectionHeading } from '../components/ui/Section';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useTripSuggestions } from '../hooks/useTripSuggestions';
 import type { TripsState } from '../hooks/useTrips';
 import { useI18n, type UiKey } from '../i18n';
 import { firstStay, StayTab, type Stay } from '../components/QuickPanel';
 import { cn } from '../lib/cn';
-import { cityCode } from '../lib/cityCode';
 import { cityContext } from '../lib/estimate';
 import { convert, formatClock, formatDay, formatMoney, formatMoneyRounded, isSameCurrency } from '../lib/format';
 import {
@@ -29,7 +29,7 @@ import {
 import { EMPTY_DRAFT, EMPTY_STOP, TRIP_DRAFT_KEY, validDates, type Draft, type Stop } from '../lib/tripDraft';
 import { MAX_ACTIVITIES_PER_DAY, removeActivity, saveActivity, saveDay, type ActivitySpot } from '../lib/tripEdit';
 import { downloadTripCalendar, downloadTripSheet, printTrip } from '../lib/tripExport';
-import type { City, CityContext, FxContext, Trip, TripInterest, TripPlan } from '../types';
+import type { City, FxContext, Trip, TripInterest, TripPlan } from '../types';
 
 const INTEREST_EMOJI: Record<TripInterest, string> = {
   nature: '🏔️',
@@ -540,20 +540,6 @@ function Stepper({ label, value, min, max, onChange }: StepperProps) {
 /* Roteiro                                                             */
 /* ------------------------------------------------------------------ */
 
-type Place = Pick<CityContext, 'name' | 'currency'>;
-
-/** "De → Para" em destaque. Com o código da cidade quando ele é conhecido; senão, só o nome. */
-function Leg({ label, place }: { label: string; place: Place }) {
-  const code = cityCode(place);
-  return (
-    <div className="min-w-0">
-      <p className="label">{label}</p>
-      {code && <p className="font-mono text-3xl font-semibold leading-tight tracking-tight lg:text-4xl">{code}</p>}
-      <p className={cn('break-words', code ? 'text-sm text-ink-2' : 'text-xl font-bold leading-tight tracking-tight lg:text-2xl')}>{place.name}</p>
-    </div>
-  );
-}
-
 const mapUrl = (place: string, city: string) =>
   `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${place}, ${city}` })}`;
 
@@ -567,7 +553,7 @@ interface TripPlanViewProps {
 
 function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps) {
   const i18n = useI18n();
-  const { t, tp } = i18n;
+  const { t } = i18n;
   /** Passeio aberto para editar ou criar */
   const [editing, setEditing] = useState<ActivitySpot | null>(null);
   const [editingDay, setEditingDay] = useState<number | null>(null);
@@ -625,25 +611,7 @@ function TripPlanView({ trip, fx, onBack, onEdit, onRemove }: TripPlanViewProps)
       <button type="button" onClick={onBack} className="-ms-2 mb-3 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 font-semibold hover:bg-muted print:hidden">
         <ArrowLeft className="h-5 w-5 rtl:-scale-x-100" /> {t('trip.title')}
       </button>
-      {/* Cartão de embarque da viagem */}
-      <header className="panel">
-        <h2 className="sr-only">{placesOf(trip)}</h2>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 lg:gap-x-8 lg:p-6">
-          {[...(request.origin ? [request.origin] : []), ...request.destinations].map((place, i) => (
-            <Fragment key={i}>
-              {i > 0 && <ArrowRight className="h-6 w-6 shrink-0 text-action rtl:-scale-x-100" />}
-              <Leg label={request.origin && i === 0 ? t('trip.from') : t('trip.to')} place={place} />
-            </Fragment>
-          ))}
-        </div>
-        <div className="perforation" />
-        <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 text-sm sm:grid-cols-4 lg:px-6 lg:text-base">
-          <Datum label={t('trip.start')}>{formatDay(tripDate(request.startDate, 0))}</Datum>
-          <Datum label={t('trip.end')}>{formatDay(tripDate(request.endDate, 0))}</Datum>
-          <Datum label={t('trip.who')}>{tp('trip.people', request.adults + request.childAges.length)}</Datum>
-          <Datum label={t('trip.route')}>{tp('trip.days', plan.days.length)}</Datum>
-        </div>
-      </header>
+      <TripTicket trip={trip} />
       {plan.summary && <p className="mt-4 text-ink-2 lg:max-w-3xl">{plan.summary}</p>}
 
       {/* No site: dias à esquerda; custo, clima e atalhos dos dias acompanham a rolagem à direita */}
