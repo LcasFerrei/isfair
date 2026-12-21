@@ -1,31 +1,44 @@
-/**
- * Pagamento pelo celular (QR code) que domina o comércio de alguns países, e se o turista consegue usar.
- * - card: estrangeiro baixa o app e liga um cartão internacional
- * - wallet: feito para conta local, mas há apps/carteiras para estrangeiros que pagam o QR
- * - local: só com conta no país; turista paga em dinheiro ou cartão
- * As regras para estrangeiros mudam rápido: os textos sempre pedem para conferir antes de viajar.
- */
-export type MobilePayAccess = 'card' | 'wallet' | 'local';
+import type { WalletCurrency } from '../types';
 
+/** Pagamento pelo celular (QR code) que domina o comércio de alguns países. */
 export interface MobilePay {
   countryCode: string;
   /** Nomes próprios, iguais em todos os idiomas */
   name: string;
-  access: MobilePayAccess;
-  /** Texto extra só deste sistema (chave pay.note.<id>) */
-  note?: 'cn' | 'in' | 'ar';
 }
 
-/** O Pix tem explicação própria e completa (pay.pix.*); fica fora desta lista. */
+/** Sistema com explicação completa na carteira: só aparece com a moeda dele aberta. */
+export interface MobilePayGuide extends MobilePay {
+  /** Textos em pay.<id>.what, how, tourist e careful. As regras para estrangeiros mudam: revisar de tempos em tempos. */
+  id: 'pix' | 'cn' | 'in' | 'ar' | 'pe' | 'co';
+  currency: WalletCurrency;
+  /** "Aceita cartão?" e "Aceita dinheiro?" na língua do vendedor. O Pix tem frase própria (pay.pix.ask). */
+  ask?: { card: string; cash: string };
+}
+
+const ASK_ES = { card: '¿Aceptan tarjeta?', cash: '¿Aceptan efectivo?' };
+
+export const MOBILE_PAY_GUIDES: MobilePayGuide[] = [
+  { id: 'pix', countryCode: 'BR', currency: 'BRL', name: 'Pix' },
+  {
+    id: 'cn',
+    countryCode: 'CN',
+    currency: 'CNY',
+    name: 'Alipay · WeChat Pay',
+    ask: { card: '可以刷卡吗？ Kěyǐ shuākǎ ma?', cash: '可以付现金吗？ Kěyǐ fù xiànjīn ma?' },
+  },
+  { id: 'in', countryCode: 'IN', currency: 'INR', name: 'UPI', ask: { card: 'Card chalega?', cash: 'Cash chalega?' } },
+  { id: 'ar', countryCode: 'AR', currency: 'ARS', name: 'QR (Mercado Pago, MODO)', ask: ASK_ES },
+  { id: 'pe', countryCode: 'PE', currency: 'PEN', name: 'Yape · Plin', ask: ASK_ES },
+  { id: 'co', countryCode: 'CO', currency: 'COP', name: 'Nequi · Bre-B', ask: ASK_ES },
+];
+
+/** Todos os países, para o resumo da cidade no Início. A moeda dos de baixo não existe na carteira, então ficam sem explicação. */
 export const MOBILE_PAY: MobilePay[] = [
-  { countryCode: 'CN', name: 'Alipay · WeChat Pay', access: 'card', note: 'cn' },
-  { countryCode: 'IN', name: 'UPI', access: 'wallet', note: 'in' },
-  { countryCode: 'AR', name: 'QR (Mercado Pago, MODO)', access: 'wallet', note: 'ar' },
-  { countryCode: 'TH', name: 'PromptPay', access: 'wallet' },
-  { countryCode: 'VN', name: 'VietQR', access: 'wallet' },
-  { countryCode: 'ID', name: 'QRIS', access: 'wallet' },
-  { countryCode: 'SG', name: 'PayNow · SGQR', access: 'wallet' },
-  { countryCode: 'MY', name: 'DuitNow QR', access: 'wallet' },
-  { countryCode: 'PE', name: 'Yape · Plin', access: 'local' },
-  { countryCode: 'CO', name: 'Nequi · Bre-B', access: 'local' },
+  ...MOBILE_PAY_GUIDES,
+  { countryCode: 'TH', name: 'PromptPay' },
+  { countryCode: 'VN', name: 'VietQR' },
+  { countryCode: 'ID', name: 'QRIS' },
+  { countryCode: 'SG', name: 'PayNow · SGQR' },
+  { countryCode: 'MY', name: 'DuitNow QR' },
 ];

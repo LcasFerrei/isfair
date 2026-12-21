@@ -161,7 +161,7 @@ function WalletScreenContent({
             />
             <RatePanel key={`${currency}:${fx.code}`} local={currency} home={fx.code} liveRates={liveRates} mine={myRates} onChange={onMyRateChange} />
           </div>
-          <MobilePayPanel countryCode={countryCode} />
+          <MobilePayPanel currency={currency} />
         </>
       }
     />

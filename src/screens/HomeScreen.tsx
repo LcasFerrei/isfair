@@ -372,7 +372,7 @@ function CityCard({ city, fx, onOpen }: { city: City; fx: FxContext; onOpen: () 
         : custom.style === 'inPrice'
           ? t('dash.tipInPrice')
           : t('dash.tipNone');
-  const mobilePay = city.countryCode === 'BR' ? 'Pix' : MOBILE_PAY.find((p) => p.countryCode === city.countryCode)?.name;
+  const mobilePay = MOBILE_PAY.find((p) => p.countryCode === city.countryCode)?.name;
 
   type Row = { icon: ReactNode; label: string; value: ReactNode };
   const rows = ([

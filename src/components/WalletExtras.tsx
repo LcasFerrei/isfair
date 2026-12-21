@@ -3,12 +3,13 @@ import { Banknotes, Check, Minus, Plus, Smartphone } from './icons';
 import { Button } from './ui/Button';
 import { MoneyField } from './ui/MoneyField';
 import { Datum, SectionHeading } from './ui/Section';
-import { MOBILE_PAY, type MobilePay } from '../data/mobilePay';
+import { MOBILE_PAY_GUIDES } from '../data/mobilePay';
 import { suggestedTip, tipCustom } from '../data/tipping';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { convert, formatDate, formatMoney, parseMoney } from '../lib/format';
 import { parseRate, type MyRates } from '../lib/myRates';
+import type { WalletCurrency } from '../types';
 
 /** Acima disso o número digitado deve estar errado (ex.: 1,45 em vez de 1450) */
 const FAR_PCT = 40;
@@ -277,82 +278,40 @@ function StepButton({ label, disabled, onClick, children }: { label: string; dis
 
 /* ------------------------------------------------------------------ */
 
-/** Pix e os pagamentos por QR de outros países: o da cidade atual aberto, os outros num "ver mais". */
-export function MobilePayPanel({ countryCode }: { countryCode: string }) {
+/** Pagamento pelo celular do país da moeda aberta na carteira (Pix no real, UPI na rúpia…). Sem sistema próprio, não aparece. */
+export function MobilePayPanel({ currency }: { currency: WalletCurrency }) {
   const { t } = useI18n();
   const format = useNumberFormat();
-  const inBrazil = countryCode === 'BR';
-  const here = inBrazil ? null : (MOBILE_PAY.find((p) => p.countryCode === countryCode) ?? null);
-  const others = MOBILE_PAY.filter((p) => p !== here);
+  const pay = MOBILE_PAY_GUIDES.find((p) => p.currency === currency);
+  if (!pay) return null;
+
+  const items = [
+    [t('pay.what'), t(`pay.${pay.id}.what` as const)],
+    [t('pay.how'), t(`pay.${pay.id}.how` as const)],
+    [t('pay.forTourists'), t(`pay.${pay.id}.tourist` as const)],
+    [t('pay.careful'), t(`pay.${pay.id}.careful` as const)],
+  ] as const;
 
   return (
     <section className="mt-8">
       <SectionHeading title={t('pay.title')} subtitle={t('pay.subtitle')} />
-      {inBrazil && <PixCard country={format.country('BR')} />}
-      {here && (
-        <div className="panel px-4 lg:px-6">
-          <PayRow pay={here} country={format.country(here.countryCode)} />
-        </div>
-      )}
-      <details className="group panel mt-3 px-4 lg:px-6">
-        <summary className="flex min-h-[3rem] cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
-          {inBrazil || here ? t('pay.others') : t('pay.list')}
-          <Plus className="h-5 w-5 shrink-0 text-ink-2 transition-transform group-open:rotate-45" />
-        </summary>
-        <div className="divide-y divide-line border-t border-line">
-          {!inBrazil && <PixCard country={format.country('BR')} flat />}
-          {others.map((pay) => (
-            <PayRow key={pay.countryCode} pay={pay} country={format.country(pay.countryCode)} />
+      <div className="panel p-4 lg:p-6">
+        <p className="flex items-center gap-2 font-semibold">
+          <Smartphone className="h-5 w-5 shrink-0 text-navy" />
+          <span>
+            <bdi>{pay.name}</bdi> <span className="font-normal text-ink-2">· {format.country(pay.countryCode)}</span>
+          </span>
+        </p>
+        <dl className="mt-3 space-y-3 ps-7 text-sm">
+          {items.map(([term, text]) => (
+            <div key={term}>
+              <dt className="label">{term}</dt>
+              <dd className="mt-0.5 text-ink">{text}</dd>
+            </div>
           ))}
-        </div>
-      </details>
+        </dl>
+        <p className="mt-3 ps-7 text-sm text-ink-2">{pay.ask ? t('pay.ask', { name: pay.name, ...pay.ask }) : t('pay.pix.ask')}</p>
+      </div>
     </section>
-  );
-}
-
-function PayTitle({ name, country }: { name: string; country: string }) {
-  return (
-    <p className="flex items-center gap-2 font-semibold">
-      <Smartphone className="h-5 w-5 shrink-0 text-navy" />
-      <span>
-        {name} <span className="font-normal text-ink-2">· {country}</span>
-      </span>
-    </p>
-  );
-}
-
-function PayRow({ pay, country }: { pay: MobilePay; country: string }) {
-  const { t } = useI18n();
-  return (
-    <div className="py-4">
-      <PayTitle name={pay.name} country={country} />
-      <p className="mt-1 ps-7 text-sm text-ink-2">{t(`pay.access.${pay.access}` as const)}</p>
-      {pay.note && <p className="mt-1 ps-7 text-sm text-ink-2">{t(`pay.note.${pay.note}` as const)}</p>}
-    </div>
-  );
-}
-
-/** Explicação completa do Pix para estrangeiros. `flat`: dentro da lista, sem moldura própria. */
-function PixCard({ country, flat = false }: { country: string; flat?: boolean }) {
-  const { t } = useI18n();
-  const items = [
-    [t('pay.what'), t('pay.pix.what')],
-    [t('pay.how'), t('pay.pix.how')],
-    [t('pay.forTourists'), t('pay.pix.tourist')],
-    [t('pay.careful'), t('pay.pix.careful')],
-  ] as const;
-  return (
-    <div className={flat ? 'py-4' : 'panel p-4 lg:p-6'}>
-      <PayTitle name="Pix" country={country} />
-      <dl className="mt-3 space-y-3 ps-7 text-sm">
-        {items.map(([term, text]) => (
-          <div key={term}>
-            <dt className="label">{term}</dt>
-            <dd className="mt-0.5 text-ink">{text}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-3 ps-7 text-sm text-ink-2">{t('pay.pix.ask')}</p>
-    </div>
   );
 }
