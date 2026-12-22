@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contagem do Réveillon · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Para postar à meia-noite de 01/01 (o final diz que o Fairuno já está no ar): agende no Instagram.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-reveillon.wav).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0B2545; color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(5,16,31,.15) 0%, rgba(5,16,31,.55) 75%), linear-gradient(180deg, rgba(11,37,69,.5) 0%, rgba(11,37,69,0) 25%, rgba(5,16,31,.55) 100%); }
+  .credit { position: absolute; left: 80px; top: 250px; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+
+  #count { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #ring { position: absolute; left: 190px; top: 430px; width: 700px; height: 700px; }
+  #num { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-size: 560px; font-weight: 800; letter-spacing: -.06em; line-height: 620px; text-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  #place { position: absolute; left: 0; right: 0; top: 1150px; text-align: center; }
+  #place .chip { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 24px; font-size: 42px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  #place .country { display: block; margin-top: 12px; font-size: 34px; font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+
+  #sky { position: absolute; inset: 0; display: none; background: linear-gradient(180deg, #030B18 0%, #071A33 45%, #0B2545 75%, #163A66 100%); }
+  #stars i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+  #fx { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #takeoff { position: absolute; inset: 0; display: none; }
+  #year { position: absolute; left: 0; right: 0; top: 760px; display: flex; justify-content: center; font-size: 300px; font-weight: 700; line-height: 1; }
+  #year .digit { display: inline-block; height: 300px; overflow: hidden; }
+  #year .roll { display: block; }
+  #year .roll span { display: block; height: 300px; }
+  #seat { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 44px; font-weight: 700; letter-spacing: .25em; color: #7DD3FC; }
+  #party { position: absolute; inset: 0; display: none; }
+  #happy { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 130px; font-weight: 800; letter-spacing: .02em; }
+  #y2027 { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-size: 330px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #F59E0B; text-shadow: 0 0 80px rgba(245,158,11,.45); }
+
+  /* Marca */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #live { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #live span { display: inline-flex; align-items: center; gap: 16px; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 28px; font-size: 46px; font-weight: 700; letter-spacing: .22em; }
+  #live i { width: 22px; height: 22px; border-radius: 50%; background: #DC2626; display: inline-block; }
+  #when { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 96px; font-weight: 700; white-space: pre; }
+  #when span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1100px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  #hook { position: absolute; left: 80px; top: 520px; width: 920px; font-size: 140px; font-weight: 800; letter-spacing: -.035em; line-height: 1.04; }
+  #hook span { display: inline-block; opacity: 0; }
+  #hook span.hl { color: #F59E0B; }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; opacity: 0; }
+  #brandbar svg { width: 78px; height: 78px; }
+
+  /* Legenda: centralizada na largura, mais baixa; caixa preta 82 %, 52 px, até 2 linhas */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="hook"></div>
+  <div id="brandbar"></div>
+  <div id="photos"></div>
+  <div id="count">
+    <svg id="ring" viewBox="0 0 700 700"><circle cx="350" cy="350" r="320" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="14" /><circle id="ringArc" cx="350" cy="350" r="320" fill="none" stroke="#F59E0B" stroke-width="14" stroke-linecap="round" transform="rotate(-90 350 350)" /></svg>
+    <div id="num"></div>
+    <div id="place"><span class="chip mono"></span><span class="country"></span></div>
+  </div>
+  <div id="sky"><div id="stars"></div></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="takeoff">
+    <div id="seat" class="mono"></div>
+    <div id="year" class="mono"></div>
+  </div>
+  <div id="party"><div id="happy"></div><div id="y2027">2027!</div></div>
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="live"><span class="mono"><i></i><b></b></span></div>
+    <div id="when" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const MUSIC = 'musica-reveillon.wav';
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+/* 10 → 1: um destino por segundo (2–12 s). Fotos do Wikimedia Commons; o Rio fica no 1, pelo Réveillon de Copacabana. */
+const STOPS = [
+  { photo: 'machu-picchu', name: { pt: 'Machu Picchu', en: 'Machu Picchu' }, country: { pt: 'Peru', en: 'Peru' }, author: 'Martin St-Amant', lic: 'CC BY-SA 3.0' },
+  { photo: 'santorini', name: { pt: 'Santorini', en: 'Santorini' }, country: { pt: 'Grécia', en: 'Greece' }, author: 'Giles Laurent', lic: 'CC BY-SA 4.0' },
+  { photo: 'kyoto', name: { pt: 'Quioto', en: 'Kyoto' }, country: { pt: 'Japão', en: 'Japan' }, author: 'Basile Morin', lic: 'CC BY-SA 4.0' },
+  { photo: 'cappadocia', name: { pt: 'Capadócia', en: 'Cappadocia' }, country: { pt: 'Turquia', en: 'Türkiye' }, author: 'Benh LIEU SONG', lic: 'CC BY-SA 4.0' },
+  { photo: 'paris', name: { pt: 'Paris', en: 'Paris' }, country: { pt: 'França', en: 'France' }, author: 'DXR', lic: 'CC BY-SA 3.0' },
+  { photo: 'new-york', x: '55%', name: { pt: 'Nova York', en: 'New York' }, country: { pt: 'Estados Unidos', en: 'United States' }, author: 'King of Hearts', lic: 'CC BY-SA 3.0' },
+  { photo: 'rome', name: { pt: 'Roma', en: 'Rome' }, country: { pt: 'Itália', en: 'Italy' }, author: 'Wilfredo Rodríguez', lic: 'CC0' },
+  { photo: 'iguazu', name: { pt: 'Cataratas do Iguaçu', en: 'Iguazu Falls' }, country: { pt: 'Brasil · Argentina', en: 'Brazil · Argentina' }, author: 'Bernard Gagnon', lic: 'CC BY-SA 4.0' },
+  { photo: 'miami', x: '45%', name: { pt: 'Miami', en: 'Miami' }, country: { pt: 'Estados Unidos', en: 'United States' }, author: 'Wilfredo Rodríguez', lic: 'CC0' },
+  { photo: 'rio', x: '38%', name: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro' }, country: { pt: 'Brasil', en: 'Brazil' }, author: 'Matthias Bethke', lic: 'CC BY-SA 4.0' },
+];
+const C0 = 2;
+
+const TXT = {
+  pt: {
+    hook: ['Contagem', 'regressiva', '|', 'pra*', '2027*'],
+    photo: 'Foto', seat: 'APERTEM OS CINTOS', happy: 'FELIZ',
+    live: 'NO AR', when: '01 · 01 · 2027', bio: 'acesse pelo link na bio ↑',
+    subs: [
+      [0, 2, '[♪ música animada]', 'cue'],
+      [2, 6, 'Contagem regressiva para 2027…'],
+      [6, 9, 'Cada número, um destino pra sonhar.'],
+      [9, 12, 'Três, dois, um…'],
+      [12, 14, '[avião decolando]', 'cue'],
+      [14, 18, 'Feliz 2027! [fogos de artifício]'],
+      [18, 21, 'O Fairuno decolou: preço justo em qualquer viagem.'],
+      [21, 23.7, 'Acesse pelo link na bio. Boas viagens!'],
+    ],
+  },
+  en: {
+    hook: ['Countdown', '|', 'to*', '2027*'],
+    photo: 'Photo', seat: 'FASTEN YOUR SEATBELTS', happy: 'HAPPY',
+    live: 'LIVE NOW', when: '01 · 01 · 2027', bio: 'open it from the link in bio ↑',
+    subs: [
+      [0, 2, '[♪ upbeat music]', 'cue'],
+      [2, 6, 'Countdown to 2027…'],
+      [6, 9, 'Every number, a place to dream of.'],
+      [9, 12, 'Three, two, one…'],
+      [12, 14, '[plane taking off]', 'cue'],
+      [14, 18, 'Happy 2027! [fireworks]'],
+      [18, 21, 'Fairuno has taken off: fair prices on every trip.'],
+      [21, 23.7, 'Open it from the link in bio. Safe travels!'],
+    ],
+  },
+}[LANG];
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on) => { el.style.display = on ? 'block' : 'none'; };
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/* ---------- montagem ---------- */
+$('#hook').innerHTML = TXT.hook.map((w) => (w === '|' ? '<br>' : `<span class="${w.endsWith('*') ? 'hl' : ''}">${w.replace('*', '')}</span> `)).join('');
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#photos').innerHTML = STOPS.map((p) => `<div class="scene stop"><img src="fotos/${p.photo}.jpg" alt="" style="object-position:${p.x ?? '50%'} 50%"><div class="shade"></div><div class="credit">${TXT.photo}: ${p.author} · ${p.lic} · Wikimedia Commons</div></div>`).join('');
+$('#stars').innerHTML = Array.from({ length: 90 }, (_, i) => `<i style="left:${hash(i) * 1080}px;top:${hash(i + 99) * 1300}px"></i>`).join('');
+$('#seat').textContent = TXT.seat;
+$('#year').innerHTML = '<span>2</span><span>0</span><span>2</span><span class="digit"><span class="roll"><span>6</span><span>7</span></span></span>';
+$('#happy').textContent = TXT.happy;
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#live b').textContent = TXT.live;
+$('#when').innerHTML = [...TXT.when].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const stopEls = [...document.querySelectorAll('.stop')];
+const hookEls = [...document.querySelectorAll('#hook span')];
+const starEls = [...document.querySelectorAll('#stars i')];
+const whenEls = [...document.querySelectorAll('#when span')];
+const ringArc = $('#ringArc');
+const RING = 2 * Math.PI * 320;
+ringArc.setAttribute('stroke-dasharray', `${RING}`);
+
+/* Fogos: cada explosão tem centro, cor e partículas fixas (o mesmo t dá sempre o mesmo quadro) */
+const COLORS = ['#F59E0B', '#7DD3FC', '#FFFFFF', '#34D399', '#F472B6', '#FDE68A'];
+const BURSTS = [14.0, 14.45, 14.9, 15.35, 15.85, 16.3, 16.8, 17.3, 18.6, 19.6, 20.6, 21.6].map((t0, i) => ({
+  t0, big: t0 < 18,
+  x: 180 + hash(i * 3 + 1) * 720,
+  y: t0 < 18 ? 260 + hash(i * 3 + 2) * 420 : 130 + hash(i * 3 + 2) * 160,
+  color: COLORS[i % COLORS.length], color2: COLORS[(i + 2) % COLORS.length],
+  n: t0 < 18 ? 80 : 50,
+}));
+const fx = $('#fx').getContext('2d');
+function drawFx(t, alpha) {
+  fx.clearRect(0, 0, 1080, 1920);
+  if (alpha <= 0) return;
+  fx.globalCompositeOperation = 'lighter';
+  BURSTS.forEach((b, bi) => {
+    const a = alpha * (b.big ? 1 : 0.65);
+    // foguete subindo
+    const up = seg(t, b.t0 - 0.35, b.t0);
+    if (up > 0 && up < 1) {
+      const y = 1900 - (1900 - b.y) * outCubic(up);
+      fx.fillStyle = `rgba(255,236,180,${a})`;
+      fx.beginPath(); fx.arc(b.x, y, 6, 0, Math.PI * 2); fx.fill();
+    }
+    const dt = t - b.t0;
+    if (dt < 0 || dt > 1.8) return;
+    const fade = 1 - dt / 1.8;
+    for (let i = 0; i < b.n; i++) {
+      const ang = (i / b.n) * Math.PI * 2 + hash(bi * 100 + i) * 0.2;
+      const sp = (b.big ? 520 : 360) * (0.55 + 0.45 * hash(bi * 200 + i));
+      const pos = (d) => {
+        const k = 1 - Math.exp(-d * 2.4);
+        return [b.x + Math.cos(ang) * sp * k * 0.6, b.y + Math.sin(ang) * sp * k * 0.6 + 160 * d * d];
+      };
+      const [x1, y1] = pos(Math.max(0, dt - 0.12));
+      const [x2, y2] = pos(dt);
+      fx.strokeStyle = i % 3 ? b.color : b.color2;
+      fx.globalAlpha = a * fade * (0.6 + 0.4 * Math.sin(dt * 30 + i));
+      fx.lineWidth = b.big ? 6 : 4;
+      fx.lineCap = 'round';
+      fx.beginPath(); fx.moveTo(x1, y1); fx.lineTo(x2, y2); fx.stroke();
+    }
+    fx.globalAlpha = 1;
+    // clarão do estouro
+    const glow = 1 - seg(t, b.t0, b.t0 + 0.25);
+    if (glow > 0) {
+      const g = fx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.big ? 260 : 160);
+      g.addColorStop(0, `rgba(255,240,200,${0.55 * glow * a})`); g.addColorStop(1, 'rgba(255,240,200,0)');
+      fx.fillStyle = g; fx.beginPath(); fx.arc(b.x, b.y, b.big ? 260 : 160, 0, Math.PI * 2); fx.fill();
+    }
+  });
+  // confete caindo (14–18 s)
+  const cf = seg(t, 14, 14.2) * (1 - seg(t, 17.6, 18));
+  if (cf > 0) {
+    fx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 120; i++) {
+      const start = 14 + hash(i + 500) * 1.2;
+      const d = t - start;
+      if (d < 0) continue;
+      const x = hash(i + 700) * 1080 + Math.sin(d * 3 + i) * 40;
+      const y = -40 + d * (380 + hash(i + 900) * 260);
+      fx.save(); fx.translate(x, y); fx.rotate(d * (4 + hash(i) * 6));
+      fx.fillStyle = COLORS[i % COLORS.length]; fx.globalAlpha = cf;
+      fx.fillRect(-10, -5, 20, 10); fx.restore();
+    }
+    fx.globalAlpha = 1;
+  }
+  fx.globalCompositeOperation = 'source-over';
+}
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // Gancho (0–2 s)
+  const hookOn = t < 2.05;
+  show($('#hook'), hookOn); show($('#brandbar'), hookOn);
+  hookEls.forEach((el, i) => {
+    const a = 0.12 + i * 0.12;
+    const k = outBack(seg(t, a, a + 0.35));
+    css(el, { opacity: seg(t, a, a + 0.15), transform: `translateY(${(1 - k) * 60}px) scale(${0.85 + 0.15 * k})` });
+  });
+  css($('#hook'), { opacity: 1 - seg(t, 1.8, 2.0), transform: `scale(${1 + 0.2 * seg(t, 1.8, 2.0)})` });
+  css($('#brandbar'), { opacity: seg(t, 0.05, 0.35) * (1 - seg(t, 1.8, 2.0)) });
+
+  // Contagem 10 → 1 (2–12 s)
+  const idx = Math.floor(t - C0);
+  const countOn = t >= C0 - 0.1 && t < C0 + 10;
+  show($('#count'), countOn);
+  stopEls.forEach((el, i) => {
+    const s = C0 + i;
+    const on = t >= s - 0.12 && t < s + 1.02;
+    show(el, on);
+    if (!on) return;
+    css(el, { opacity: seg(t, s - 0.12, s + 0.02) });
+    css($('img', el), { transform: `scale(${1.22 - 0.1 * outCubic(seg(t, s, s + 1))})` });
+  });
+  if (countOn) {
+    const i = clamp(idx, 0, 9);
+    const s = C0 + i;
+    const p = STOPS[i];
+    const n = 10 - i;
+    const numEl = $('#num');
+    if (numEl.textContent !== String(n)) numEl.textContent = String(n);
+    const k = outBack(seg(t, s, s + 0.28));
+    const out = seg(t, s + 0.85, s + 1);
+    css(numEl, { opacity: seg(t, s, s + 0.06) * (1 - out), transform: `scale(${(1.45 - 0.45 * k) * (1 + 0.06 * out)})`, color: n === 1 ? '#F59E0B' : '#fff' });
+    ringArc.setAttribute('stroke-dashoffset', `${RING * seg(t, s, s + 1)}`);
+    css($('#ring'), { opacity: seg(t, C0 - 0.1, C0 + 0.1), transform: `scale(${1 + 0.04 * (1 - seg(t, s, s + 0.2))})` });
+    const place = $('#place');
+    if ($('.chip', place).textContent !== p.name[LANG]) { $('.chip', place).textContent = p.name[LANG]; $('.country', place).textContent = p.country[LANG]; }
+    const pk = outCubic(seg(t, s + 0.08, s + 0.3));
+    css(place, { opacity: pk * (1 - out), transform: `translateY(${(1 - pk) * 30}px)` });
+  }
+
+  // Decolagem (12–14 s): céu, avião cruzando e 2026 → 2027
+  const skyOn = t >= 11.9;
+  show($('#sky'), skyOn);
+  css($('#sky'), { opacity: seg(t, 11.9, 12.15) });
+  starEls.forEach((el, i) => { el.style.opacity = 0.25 + 0.75 * Math.abs(Math.sin(t * (1.5 + hash(i) * 3) + i)); });
+  const tk = t >= 11.95 && t < 14.1;
+  show($('#takeoff'), tk);
+  if (tk) {
+    css($('#seat'), { opacity: seg(t, 12.1, 12.3) * (1 - seg(t, 13.8, 14)), transform: `translateY(${(1 - outCubic(seg(t, 12.1, 12.4))) * 30}px)` });
+    const yk = outBack(seg(t, 12.15, 12.5));
+    css($('#year'), { opacity: seg(t, 12.15, 12.25), transform: `scale(${(0.7 + 0.3 * yk) * (1 + 0.35 * seg(t, 13.75, 14.05))})` });
+    $('#year .roll').style.transform = `translateY(${-300 * outBack(seg(t, 13.3, 13.65))}px)`;
+    $('#year').style.color = t > 13.45 ? '#F59E0B' : '#fff';
+  }
+  // avião: atravessa o céu de baixo para cima com rastro pontilhado (desenhado no canvas junto dos fogos)
+  drawFx(t, seg(t, 13.95, 14.05) * (t < 18 ? 1 : 0.6));
+  if (t >= 12 && t < 14) {
+    const k = seg(t, 12.1, 13.95);
+    const P = (u) => [-120 + 1300 * u, 1600 - 1250 * u + Math.sin(u * Math.PI) * -120];
+    fx.fillStyle = 'rgba(255,255,255,.5)';
+    for (let u = 0; u < k; u += 0.018) { const [x, y] = P(u); fx.beginPath(); fx.arc(x, y, 5, 0, Math.PI * 2); fx.fill(); }
+    const [x, y] = P(k), [x2, y2] = P(Math.min(1, k + 0.01));
+    fx.save(); fx.translate(x, y); fx.rotate(Math.atan2(y2 - y, x2 - x)); fx.scale(9, 9); fx.translate(-12, -12);
+    fx.fillStyle = '#F59E0B'; fx.fill(new Path2D(PLANE)); fx.restore();
+  }
+
+  // Festa (14–18 s)
+  const partyOn = t >= 13.95 && t < 18;
+  show($('#party'), partyOn);
+  if (partyOn) {
+    const hk = outBack(seg(t, 14.0, 14.3));
+    css($('#happy'), { opacity: seg(t, 14.0, 14.08) * (1 - seg(t, 17.5, 17.85)), transform: `translateY(${(1 - hk) * 40}px)` });
+    const yk = outBack(seg(t, 14.1, 14.5));
+    const beat = t > 14.5 ? 1 + 0.035 * Math.max(0, Math.cos(((t - 14) / 0.5) * Math.PI * 2)) : 1;
+    css($('#y2027'), { opacity: seg(t, 14.1, 14.18) * (1 - seg(t, 17.5, 17.85)), transform: `scale(${(0.4 + 0.6 * yk) * beat})` });
+  }
+  css($('#flash'), { opacity: 0.7 * (1 - seg(t, 13.98, 14.35)) * (t >= 13.98 ? 1 : 0) + 0.35 * (1 - seg(t, 17.95, 18.3)) * (t >= 17.95 ? 1 : 0) });
+
+  // Marca (18–24 s), com fogos mais fracos ao fundo
+  show($('#brand'), t >= 17.9);
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0 });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#live'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  $('#live i').style.opacity = 0.4 + 0.6 * Math.abs(Math.sin(t * 4));
+  whenEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= whenEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas (indicação de som em amarelo)
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2].replace(/ (\[[^\]]+\])$/, ' <em style="color:#FDE68A">$1</em>')}</span>` : '';
+  if (subs.dataset.key !== html) { subs.innerHTML = html; subs.dataset.key = html; }
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  // carrega as fontes antes do 1º quadro (senão o texto em mono some até a fonte chegar)
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, 'R$ 6,90 ÇÃ€ 2027')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Você já ✓ 10')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(2.5));
+}
+</script>
+</body>
+</html>

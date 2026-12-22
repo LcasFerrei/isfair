@@ -1362,6 +1362,33 @@ Photos: King of Hearts, Basile Morin, DXR, Matthias Bethke · CC BY-SA · Wikime
 #tipping #travel #traveltips #fairuno #comingsoon`,
     },
   },
+  {
+    id: "contagem-reveillon",
+    title: {
+      pt: "Reel: contagem do Réveillon (24 s; agende para 01/01 à meia-noite)",
+      en: "Reel: New Year countdown (24 s; schedule for midnight on Jan 1)",
+    },
+    caption: {
+      pt: `10, 9, 8… FELIZ 2027! 🎆
+
+Machu Picchu, Santorini, Quioto, Capadócia, Paris, Nova York, Roma, Iguaçu, Miami e o Rio pra fechar. Pra qual desses você vai em 2027? 👇
+
+O Fairuno decolou ✈️ Preço justo em qualquer viagem: acesse pelo link na bio.
+
+Fotos: Martin St-Amant, Giles Laurent, Basile Morin, Benh LIEU SONG, DXR, King of Hearts, Bernard Gagnon, Matthias Bethke (CC BY-SA) e Wilfredo Rodríguez (CC0) · Wikimedia Commons
+
+#feliz2027 #reveillon #viagem #fairuno #anonovo`,
+      en: `10, 9, 8… HAPPY 2027! 🎆
+
+Machu Picchu, Santorini, Kyoto, Cappadocia, Paris, New York, Rome, Iguazu, Miami and Rio to close it out. Which one are you visiting in 2027? 👇
+
+Fairuno has taken off ✈️ Fair prices on every trip: open it from the link in bio.
+
+Photos: Martin St-Amant, Giles Laurent, Basile Morin, Benh LIEU SONG, DXR, King of Hearts, Bernard Gagnon, Matthias Bethke (CC BY-SA) and Wilfredo Rodríguez (CC0) · Wikimedia Commons
+
+#happynewyear #2027 #travel #fairuno #newyear`,
+    },
+  },
 ];
 
 function DownloadLink({ href, children }: { href: string; children: ReactNode }) {
