@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Wallet as WalletIcon,
 } from "../components/icons";
+import { IconConfetti, IconGift } from "@tabler/icons-react";
 import { BANKNOTES } from "../data/mockData";
 import { PLACES } from "../data/places";
 import { cn } from "../lib/cn";
@@ -45,6 +46,260 @@ interface Piece {
 /* ------------------------------------------------------------------ */
 /* Peças                                                               */
 /* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* Contagem regressiva: um post por dia, de 25/12 até o lançamento     */
+/* ------------------------------------------------------------------ */
+
+const LAUNCH = { pt: "01 JAN 2027", en: "JAN 01 2027" };
+
+interface CountdownDay {
+  /** Dia do mês em que o post vai ao ar (25 a 31 de dezembro; 1 = 1º de janeiro) */
+  day: number;
+  /** Dias que faltam para o lançamento */
+  left: number;
+  special?: "xmas" | "eve" | "launch";
+  kicker: Record<Lang, string>;
+  headline: Record<Lang, string>;
+  sub: Record<Lang, string>;
+  caption: Record<Lang, string>;
+}
+
+const TAGS = {
+  pt: "#fairuno #contagemregressiva #viagem #dicasdeviagem #planejamentodeviagem",
+  en: "#fairuno #countdown #travel #traveltips #travelplanning",
+};
+
+const COUNTDOWN: CountdownDay[] = [
+  {
+    day: 25,
+    left: 7,
+    special: "xmas",
+    kicker: { pt: "Feliz Natal", en: "Merry Christmas" },
+    headline: {
+      pt: "O presente de quem viaja chega em 7 dias.",
+      en: "Every traveler’s gift arrives in 7 days.",
+    },
+    sub: {
+      pt: "Embrulhado, com laço, e decola no dia 1º.",
+      en: "Wrapped, ribboned, and taking off on Jan 1.",
+    },
+    caption: {
+      pt: `Feliz Natal! 🎄
+
+O presente de quem viaja já está embrulhado. Falta só uma semana para abrir.
+
+Dia 01/01 o Fairuno decola. ✈️ Ative as notificações para não perder.`,
+      en: `Merry Christmas! 🎄
+
+Every traveler's gift is already wrapped. Just one week until you can open it.
+
+On Jan 1, Fairuno takes off. ✈️ Turn on notifications so you don't miss it.`,
+    },
+  },
+  {
+    day: 26,
+    left: 6,
+    kicker: { pt: "26 DEZ", en: "DEC 26" },
+    headline: {
+      pt: "Nunca mais pague preço de turista.",
+      en: "Never pay tourist prices again.",
+    },
+    sub: {
+      pt: "Uma foto e você sabe se o preço é justo.",
+      en: "One photo tells you if the price is fair.",
+    },
+    caption: {
+      pt: `Faltam 6 dias. ⏳
+
+Coco, táxi, lembrancinha: com uma foto você vai saber na hora se o preço é justo ou se é "preço de gringo".
+
+Dia 01/01 no ar.`,
+      en: `6 days to go. ⏳
+
+Coconut, taxi, souvenir: one photo and you'll know right away if the price is fair or a tourist trap.
+
+Live on Jan 1.`,
+    },
+  },
+  {
+    day: 27,
+    left: 5,
+    kicker: { pt: "27 DEZ", en: "DEC 27" },
+    headline: {
+      pt: "Câmbio, gorjeta e Pix: chegue sabendo.",
+      en: "Exchange, tips and payments: arrive ready.",
+    },
+    sub: {
+      pt: "As regras de cada país, antes de embarcar.",
+      en: "Each country’s rules, before you board.",
+    },
+    caption: {
+      pt: `Faltam 5 dias. ⏳
+
+Quanto vale a moeda? Gorjeta vem na conta? Dá para pagar com celular? Você vai chegar sabendo tudo isso.
+
+Dia 01/01 no ar.`,
+      en: `5 days to go. ⏳
+
+What's the rate? Is the tip on the bill? Can you pay by phone? You'll land knowing all of it.
+
+Live on Jan 1.`,
+    },
+  },
+  {
+    day: 28,
+    left: 4,
+    kicker: { pt: "28 DEZ", en: "DEC 28" },
+    headline: {
+      pt: "Troco certo, em qualquer moeda.",
+      en: "The right change, in any currency.",
+    },
+    sub: {
+      pt: "Sua carteira mostra quais notas entregar.",
+      en: "Your wallet shows which notes to hand over.",
+    },
+    caption: {
+      pt: `Faltam 4 dias. ⏳
+
+Nada de ficar contando notas desconhecidas na fila. O Fairuno mostra quais notas entregar e quanto de troco esperar.
+
+Dia 01/01 no ar.`,
+      en: `4 days to go. ⏳
+
+No more counting unfamiliar notes in line. Fairuno shows which notes to hand over and how much change to expect.
+
+Live on Jan 1.`,
+    },
+  },
+  {
+    day: 29,
+    left: 3,
+    kicker: { pt: "29 DEZ", en: "DEC 29" },
+    headline: {
+      pt: "Seu roteiro inteiro num bilhete só.",
+      en: "Your whole itinerary on one ticket.",
+    },
+    sub: {
+      pt: "Dia a dia, feito com IA, do seu jeito.",
+      en: "Day by day, built with AI, your way.",
+    },
+    caption: {
+      pt: `Faltam 3 dias. ⏳
+
+Diga para onde vai e quantos dias fica. O roteiro sai pronto, dia a dia, como um bilhete de viagem.
+
+Dia 01/01 no ar.`,
+      en: `3 days to go. ⏳
+
+Tell it where you're going and for how long. Your itinerary comes out ready, day by day, like a travel ticket.
+
+Live on Jan 1.`,
+    },
+  },
+  {
+    day: 30,
+    left: 2,
+    kicker: { pt: "30 DEZ", en: "DEC 30" },
+    headline: {
+      pt: "Passagem, hotel e carro sem abrir 10 abas.",
+      en: "Flights, hotel and car without 10 tabs.",
+    },
+    sub: {
+      pt: "E suas reservas salvas na sua conta.",
+      en: "And your bookings saved to your account.",
+    },
+    caption: {
+      pt: `Faltam 2 dias. ⏳
+
+Busque passagem, hotel e aluguel de carro no mesmo lugar e guarde suas reservas para ver em qualquer aparelho.
+
+Dia 01/01 no ar.`,
+      en: `2 days to go. ⏳
+
+Search flights, hotels and car rentals in one place, and keep your bookings on any device.
+
+Live on Jan 1.`,
+    },
+  },
+  {
+    day: 31,
+    left: 1,
+    special: "eve",
+    kicker: { pt: "Último dia de 2026", en: "Last day of 2026" },
+    headline: {
+      pt: "Ano novo, viagem nova. É amanhã.",
+      en: "New year, new trips. It’s tomorrow.",
+    },
+    sub: {
+      pt: "Faça a contagem com a gente: o Fairuno decola à meia-noite.",
+      en: "Count down with us: Fairuno takes off at midnight.",
+    },
+    caption: {
+      pt: `Falta 1 dia! 🥂
+
+Enquanto você faz a lista de viagens de 2027, a gente aperta os cintos. Amanhã o Fairuno decola.
+
+Feliz Ano Novo! ✨`,
+      en: `1 day to go! 🥂
+
+While you write your 2027 travel list, we're fastening our seatbelts. Tomorrow Fairuno takes off.
+
+Happy New Year! ✨`,
+    },
+  },
+  {
+    day: 1,
+    left: 0,
+    special: "launch",
+    kicker: { pt: "Feliz 2027", en: "Happy 2027" },
+    headline: {
+      pt: "Chegou. Embarque liberado.",
+      en: "It’s here. Now boarding.",
+    },
+    sub: {
+      pt: "Grátis, direto no navegador. Experimente hoje.",
+      en: "Free, right in your browser. Try it today.",
+    },
+    caption: {
+      pt: `Chegou! ✈️
+
+O Fairuno está no ar: preço justo por foto, carteira com troco certo, câmbio, gorjeta, roteiro com IA, passagens, hotel e carro. Tudo num lugar só.
+
+Grátis e sem baixar nada. 👉 Link na bio
+
+Feliz 2027 e boas viagens!`,
+      en: `It's here! ✈️
+
+Fairuno is live: fair prices from a photo, a wallet with the right change, exchange rates, tipping, AI itineraries, flights, hotels and cars. All in one place.
+
+Free, nothing to download. 👉 Link in bio
+
+Happy 2027 and safe travels!`,
+    },
+  },
+];
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+const COUNTDOWN_PIECES: Piece[] = COUNTDOWN.flatMap((d) =>
+  (["feed", "story"] as const).map((format) => ({
+    id: `contagem-${pad2(d.day)}${format === "story" ? "-story" : ""}`,
+    format,
+    title: {
+      pt: `${format === "story" ? "Story" : "Feed"}: ${d.left ? `faltam ${d.left}` : "lançamento"} (${pad2(d.day)}/${d.day === 1 ? "01" : "12"})`,
+      en: `${format === "story" ? "Story" : "Feed"}: ${d.left ? `${d.left} to go` : "launch"} (${d.day === 1 ? "01" : "12"}/${pad2(d.day)})`,
+    },
+    caption:
+      format === "feed"
+        ? { pt: `${d.caption.pt}\n\n${TAGS.pt}`, en: `${d.caption.en}\n\n${TAGS.en}` }
+        : {
+            pt: "Poste no mesmo dia do post do feed. Dá para pôr a figurinha de contagem regressiva ou de link no espaço de baixo.",
+            en: "Post on the same day as the feed post. Add the countdown or link sticker in the bottom space.",
+          },
+    render: (lang: Lang) => <CountdownPost lang={lang} format={format} d={d} />,
+  })),
+);
 
 const PIECES: Piece[] = [
   {
@@ -83,6 +338,7 @@ Turn on notifications 🔔
     },
     render: (lang) => <TeaserPost lang={lang} format="story" />,
   },
+  ...COUNTDOWN_PIECES,
   {
     id: "01-coco",
     format: "feed",
@@ -824,6 +1080,126 @@ function TeaserPost({ lang, format }: { lang: Lang; format: Format }) {
         <div className="relative mt-10 flex items-center justify-between border-t-2 border-white/20 pt-8 text-[34px] font-semibold">
           <span>{pt ? "Ative as notificações" : "Turn on notifications"}</span>
           <span className="font-mono text-[#F59E0B]">fairuno</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Placa de embarque: dígitos em "split-flap", com o vinco no meio */
+function FlapTiles({ text, big }: { text: string; big: boolean }) {
+  const many = text.length > 2;
+  return (
+    <div className="flex gap-4">
+      {text.split("").map((ch, i) => (
+        <span
+          key={i}
+          className={cn(
+            "relative grid place-items-center overflow-hidden rounded-2xl border-2 border-white/15 bg-white/[0.07] font-mono font-bold text-[#F59E0B]",
+            many
+              ? big ? "h-[230px] w-[170px] text-[160px]" : "h-[190px] w-[140px] text-[130px]"
+              : big ? "h-[330px] w-[240px] text-[250px]" : "h-[260px] w-[190px] text-[200px]",
+          )}
+        >
+          {ch}
+          <span className="absolute inset-x-0 top-1/2 h-[4px] -translate-y-1/2 bg-navy" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function CountdownPost({ lang, format, d }: { lang: Lang; format: Format; d: CountdownDay }) {
+  const pt = lang === "pt";
+  const story = format === "story";
+  const launch = d.special === "launch";
+  const KickerIcon = d.special === "xmas" ? IconGift : d.special ? IconConfetti : null;
+  /* O avião anda na rota: 7 dias antes fica no começo, no lançamento chega ao fim */
+  const progress = (7 - d.left) / 7;
+  return (
+    <div
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden bg-navy text-white",
+        story ? "px-[80px] pb-[260px] pt-[240px]" : "p-[72px]",
+      )}
+    >
+      <div className="flex items-center justify-between">
+        <BrandBar dark />
+        <span
+          className={cn(
+            "flex items-center gap-3 rounded-lg px-5 py-2 font-mono text-[30px] font-bold uppercase tracking-[0.12em]",
+            d.special ? "bg-[#F59E0B] text-navy" : "border-2 border-white/30 text-white/80",
+          )}
+        >
+          {KickerIcon && <KickerIcon className="h-9 w-9" />}
+          {d.kicker[lang]}
+        </span>
+      </div>
+
+      <div className={cn("flex flex-col items-start", story ? "mt-24" : "mt-14")}>
+        <FlapTiles text={launch ? (pt ? "HOJE" : "NOW") : pad2(d.left)} big={story} />
+        <p className="mt-6 font-mono text-[34px] font-semibold uppercase tracking-[0.2em] text-white/70">
+          {launch
+            ? pt ? "Portões abertos" : "Gates open"
+            : d.left === 1
+              ? pt ? "Dia para o embarque" : "Day to boarding"
+              : pt ? "Dias para o embarque" : "Days to boarding"}
+        </p>
+      </div>
+
+      {/* Rota do dia 25 até o lançamento, com o avião na posição de hoje */}
+      <div className={cn("relative", story ? "mt-20" : "mt-12")}>
+        <div className="relative h-[60px]">
+          <span className="absolute inset-x-0 top-1/2 border-t-[5px] border-dotted border-white/30" />
+          <span
+            className="absolute start-0 top-1/2 border-t-[5px] border-[#F59E0B]"
+            style={{ width: `${progress * 100}%` }}
+          />
+          {Array.from({ length: 8 }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full",
+                i / 7 <= progress ? "bg-[#F59E0B]" : "bg-white/30",
+              )}
+              style={{ left: `${(i / 7) * 100}%` }}
+            />
+          ))}
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="absolute top-1/2 h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${progress * 100}%` }}
+          >
+            <circle cx="12" cy="12" r="11" fill="#0B2545" className="fill-navy" />
+            <path d={PLANE_PATH} fill="#F59E0B" />
+          </svg>
+        </div>
+        <div className="mt-3 flex justify-between font-mono text-[26px] font-semibold text-white/55">
+          <span>{pt ? "25 DEZ" : "DEC 25"}</span>
+          <span className="text-[#F59E0B]">{LAUNCH[lang]}</span>
+        </div>
+      </div>
+
+      <div className="mt-auto pt-10">
+        <h2 className={cn("font-extrabold leading-[1.02] tracking-tight", story ? "text-[100px]" : "text-[78px]")}>
+          {d.headline[lang]}
+        </h2>
+        <p className="mt-6 text-[38px] leading-snug text-white/75">{d.sub[lang]}</p>
+      </div>
+
+      {story ? (
+        <div className="mt-14 grid h-[170px] place-items-center rounded-3xl border-4 border-dashed border-white/30 font-mono text-[32px] text-white/55">
+          {launch
+            ? pt ? "figurinha de link aqui" : "link sticker here"
+            : pt ? "contagem regressiva aqui" : "countdown sticker here"}
+        </div>
+      ) : (
+        <div className="mt-10 flex items-center justify-between border-t-2 border-white/20 pt-8 text-[34px] font-semibold">
+          <span>
+            {launch ? (pt ? "Experimente grátis" : "Try it free") : pt ? "Ative as notificações" : "Turn on notifications"}
+          </span>
+          <span className="font-mono text-[#F59E0B]">{launch ? (SITE ?? BIO[lang]) : "fairuno"}</span>
         </div>
       )}
     </div>
