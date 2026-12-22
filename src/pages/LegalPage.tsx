@@ -45,7 +45,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
     const previous = getPreviousRoute();
     // Veio de outra tela do site nesta aba: volta para ela, do jeito que estava
     if (previous && previous !== 'terms' && previous !== 'privacy') window.history.back();
-    // Aba nova aberta pelo próprio site (ex.: links do cadastro): vai para a página de origem
+    // Aba nova aberta a partir do próprio site: vai para a página de origem
     else if (sameSiteReferrer) navigate(routeFromPath(sameSiteReferrer));
     // Link de outro site: página inicial
     else navigate('landing');

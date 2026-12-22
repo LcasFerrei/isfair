@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ArrowLeft, Eye, EyeOff, Info, Loader2, Lock, Mail, MailCheck, User, type IconType } from '../components/icons';
 import { AuthError, useAuth, type AuthErrorCode } from '../auth/AuthContext';
 import { LanguageMenu } from '../components/Choices';
@@ -107,18 +107,30 @@ function SidePanel() {
 
 /* ------------------------------------------------------------------ */
 
+/**
+ * Rascunho do cadastro enquanto a pessoa lê os Termos ou a Privacidade e volta.
+ * Fica só na memória da página (some ao recarregar ou fechar a aba): nada vai para o armazenamento do aparelho, nem a senha.
+ */
+const EMPTY_DRAFT = { name: '', email: '', password: '', terms: false, marketing: false };
+let signupDraft = { ...EMPTY_DRAFT };
+
 function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
   const { t } = useI18n();
   const { signIn, signUp, signInWithGoogle, googleEnabled, resendConfirmation, isLocalOnly } = useAuth();
   const { navigate } = useRouter();
   const isSignup = mode === 'signup';
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [terms, setTerms] = useState(false);
+  const draft = isSignup ? signupDraft : EMPTY_DRAFT;
+  const [name, setName] = useState(draft.name);
+  const [email, setEmail] = useState(draft.email);
+  const [password, setPassword] = useState(draft.password);
+  const [terms, setTerms] = useState(draft.terms);
   /** Ofertas por e-mail: opcional e desmarcado (LGPD) */
-  const [marketing, setMarketing] = useState(false);
+  const [marketing, setMarketing] = useState(draft.marketing);
+
+  useEffect(() => {
+    if (isSignup) signupDraft = { name, email, password, terms, marketing };
+  }, [isSignup, name, email, password, terms, marketing]);
   const [errors, setErrors] = useState<Errors>({});
   /** Incrementa a cada erro para o campo "tremer" de novo */
   const [shakeKey, setShakeKey] = useState(0);
@@ -148,6 +160,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
     try {
       if (isSignup) {
         const { needsConfirmation } = await signUp(name, email, password, { marketing });
+        signupDraft = { ...EMPTY_DRAFT };
         if (needsConfirmation) {
           setStatus('confirm');
           return;
@@ -249,14 +262,14 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
               />
               <span className={errors.terms ? 'text-abusive-text' : 'text-ink-2'}>{t('auth.acceptTerms')}</span>
             </label>
-            {/* Em outra aba: quem está se cadastrando não perde o que já digitou */}
+            {/* Na mesma aba: o voltar dos Termos traz de volta para cá, com o que já foi digitado (signupDraft) */}
             <p className="ms-8 mt-1.5 flex gap-4 text-sm">
-              <a href="/termos" target="_blank" rel="noopener" className="font-semibold text-ink underline underline-offset-4">
+              <Link to="terms" className="font-semibold text-ink underline underline-offset-4">
                 {t('landing.terms')}
-              </a>
-              <a href="/privacidade" target="_blank" rel="noopener" className="font-semibold text-ink underline underline-offset-4">
+              </Link>
+              <Link to="privacy" className="font-semibold text-ink underline underline-offset-4">
                 {t('landing.privacy')}
-              </a>
+              </Link>
             </p>
           </div>
         )}
