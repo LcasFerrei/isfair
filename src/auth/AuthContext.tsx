@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { isAuthError, isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
+import { useI18n } from '../i18n';
+import { requestWelcome } from '../lib/accountEmail';
 import { GOOGLE_AUTH_ENABLED, supabase } from '../lib/supabase';
 import { flushSync, startSync } from '../lib/sync';
 
@@ -28,6 +30,12 @@ export class AuthError extends Error {
   }
 }
 
+/** Escolhas do cadastro que vão junto com a conta */
+export interface SignUpOptions {
+  /** Aceitou receber ofertas de viagem por e-mail (LGPD: começa desmarcado) */
+  marketing?: boolean;
+}
+
 export interface SignUpResult {
   user: AuthUser | null;
   /** O Supabase mandou um e-mail de confirmação: a conta só entra depois do clique no link */
@@ -43,7 +51,7 @@ interface AuthValue {
   googleEnabled: boolean;
   /** Chegou pelo link de "esqueci minha senha": pode definir a nova senha */
   recovering: boolean;
-  signUp: (name: string, email: string, password: string) => Promise<SignUpResult>;
+  signUp: (name: string, email: string, password: string, options?: SignUpOptions) => Promise<SignUpResult>;
   signIn: (email: string, password: string) => Promise<AuthUser>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -121,19 +129,30 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
   const userId = user?.id;
   useEffect(() => (userId ? startSync(client, userId) : undefined), [client, userId]);
 
+  // Boas-vindas por e-mail depois da confirmação (o servidor envia uma vez só)
+  const { lang } = useI18n();
+  useEffect(() => {
+    if (userId) void requestWelcome(userId, lang);
+  }, [userId, lang]);
+
   const signUp = useCallback(
-    async (name: string, email: string, password: string): Promise<SignUpResult> => {
+    async (name: string, email: string, password: string, options: SignUpOptions = {}): Promise<SignUpResult> => {
+      const marketing = options.marketing === true;
       const { data, error } = await client.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { name: name.trim() }, emailRedirectTo: redirectTo('/app') },
+        options: {
+          // locale: idioma dos e-mails de confirmação e de nova senha (modelos em supabase/email-templates)
+          data: { name: name.trim(), locale: lang, marketing, ...(marketing ? { marketing_at: new Date().toISOString() } : {}) },
+          emailRedirectTo: redirectTo('/app'),
+        },
       });
       if (error) throw toAuthError(error);
       // Com confirmação de e-mail ligada, um e-mail já cadastrado volta "sem identidades" em vez de erro
       if (data.user && data.user.identities?.length === 0) throw new AuthError('emailInUse');
       return { user: data.user ? toAuthUser(data.user) : null, needsConfirmation: !data.session };
     },
-    [client],
+    [client, lang],
   );
 
   const signIn = useCallback(

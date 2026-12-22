@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -8,6 +8,7 @@ import {
   Info,
   Languages,
   LocateFixed,
+  Mail,
   MapPin,
   Wallet as WalletIcon,
 } from '../components/icons';
@@ -20,6 +21,7 @@ import { Switch } from '../components/ui/Switch';
 import { APP_VERSION } from '../config';
 import { useAuth } from '../auth/AuthContext';
 import { useSyncStatus } from '../lib/sync';
+import { getMarketing, setMarketing } from '../lib/accountEmail';
 import { formatRelative } from '../lib/format';
 import { useRouter } from '../router';
 import { CloudCheck, CloudOff, Loader2 } from '../components/icons';
@@ -149,6 +151,7 @@ export function SettingsScreen({
             subtitle={t('settings.autoLocateHint')}
             trailing={<Switch checked={autoLocate} onChange={onAutoLocateChange} label={t('settings.autoLocate')} />}
           />
+          <MarketingRow />
         </Group>
 
         <div>
@@ -200,6 +203,49 @@ export function SettingsScreen({
         danger
       />
     </div>
+  );
+}
+
+/** Ofertas de viagem por e-mail. Só aparece com conta e com o envio de e-mails configurado. */
+function MarketingRow() {
+  const { t, lang } = useI18n();
+  const { user, isLocalOnly } = useAuth();
+  const [value, setValue] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const userId = user?.id;
+
+  useEffect(() => {
+    if (!userId || isLocalOnly) return;
+    let alive = true;
+    void getMarketing().then((current) => alive && setValue(current));
+    return () => {
+      alive = false;
+    };
+  }, [userId, isLocalOnly]);
+
+  if (!userId || isLocalOnly || value === null) return null;
+
+  const change = async (next: boolean) => {
+    if (saving) return;
+    setValue(next);
+    setSaving(true);
+    setFailed(false);
+    const ok = await setMarketing(next, lang);
+    if (!ok) {
+      setValue(!next);
+      setFailed(true);
+    }
+    setSaving(false);
+  };
+
+  return (
+    <ListRow
+      icon={<IconCircle><Mail className="h-5 w-5" /></IconCircle>}
+      title={t('settings.marketing')}
+      subtitle={failed ? t('settings.marketingError') : t('settings.marketingHint')}
+      trailing={<Switch checked={value} onChange={change} label={t('settings.marketing')} />}
+    />
   );
 }
 

@@ -8,6 +8,7 @@ import { checkRateLimit } from './server/rateLimit';
 import { clientIp } from './server/supabaseAdmin';
 import { suggestActivities } from './server/suggest';
 import { planTrip } from './server/trip';
+import { handleEmail } from './server/mail';
 import { DEFAULT_GEMINI_MODEL, FALLBACK_GEMINI_MODEL, REQUEST_TIMEOUT_MS, identifyProduct } from './server/identify';
 
 type Handler = (body: unknown, req: IncomingMessage) => Promise<{ status: number; body: unknown }>;
@@ -103,6 +104,7 @@ function apiDevServer(env: Record<string, string>): Plugin {
       );
       server.middlewares.use('/api/report', jsonRoute((body, req) => submitReport(body, ipOf(req), env)));
       server.middlewares.use('/api/community', jsonRoute((body) => communityStats(body, env)));
+      server.middlewares.use('/api/email', jsonRoute((body, req) => handleEmail(body, req.headers.authorization, env)));
     },
   };
 }

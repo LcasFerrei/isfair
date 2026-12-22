@@ -117,6 +117,8 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [terms, setTerms] = useState(false);
+  /** Ofertas por e-mail: opcional e desmarcado (LGPD) */
+  const [marketing, setMarketing] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   /** Incrementa a cada erro para o campo "tremer" de novo */
   const [shakeKey, setShakeKey] = useState(0);
@@ -145,7 +147,7 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
     setUnconfirmed(false);
     try {
       if (isSignup) {
-        const { needsConfirmation } = await signUp(name, email, password);
+        const { needsConfirmation } = await signUp(name, email, password, { marketing });
         if (needsConfirmation) {
           setStatus('confirm');
           return;
@@ -257,6 +259,18 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
               </a>
             </p>
           </div>
+        )}
+
+        {isSignup && !isLocalOnly && (
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={marketing}
+              onChange={(e) => setMarketing(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-action"
+            />
+            <span className="text-ink-2">{t('auth.marketingOptIn')}</span>
+          </label>
         )}
 
         {errors.form && (
