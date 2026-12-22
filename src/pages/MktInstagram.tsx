@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   Wallet as WalletIcon,
 } from "../components/icons";
-import { IconConfetti, IconGift } from "@tabler/icons-react";
+import { IconConfetti, IconDownload, IconGift } from "@tabler/icons-react";
 import { BANKNOTES } from "../data/mockData";
 import { PLACES } from "../data/places";
 import { cn } from "../lib/cn";
@@ -1260,6 +1260,89 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Vídeos (Reels): gerados por Marketing/video/render.mjs              */
+/* ------------------------------------------------------------------ */
+
+/** Arquivos em Marketing/video/saida; o Vite do `npm run dev` serve a pasta do projeto, então o link baixa direto */
+const VIDEO_DIR = "/Marketing/video/saida";
+
+const PHOTO_CREDITS =
+  "Matthias Bethke, DXR, Basile Morin, King of Hearts, Giles Laurent, Martin St-Amant · CC BY-SA · Wikimedia Commons";
+
+const VIDEOS: {
+  id: string;
+  title: Record<Lang, string>;
+  caption: Record<Lang, string>;
+}[] = [
+  {
+    id: "fairuno-chegando",
+    title: {
+      pt: "Reel: o Fairuno está chegando (24 s, com música e legendas)",
+      en: "Reel: Fairuno is coming (24 s, music and captions)",
+    },
+    caption: {
+      pt: `O mundo é grande. O preço não precisa ser pegadinha. ✈️
+
+Dia 01/01 o Fairuno chega: ative as notificações.
+
+Fotos: ${PHOTO_CREDITS}
+
+#fairuno #viagem #embreve #dicasdeviagem`,
+      en: `The world is big. Prices shouldn't be a trap. ✈️
+
+Fairuno lands on Jan 1. Turn on notifications.
+
+Photos: ${PHOTO_CREDITS}
+
+#fairuno #travel #comingsoon #traveltips`,
+    },
+  },
+];
+
+function DownloadLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      download
+      className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-ground"
+    >
+      <IconDownload className="h-4 w-4" />
+      {children}
+    </a>
+  );
+}
+
+function VideoCard({ video, lang }: { video: (typeof VIDEOS)[number]; lang: Lang }) {
+  const base = `${VIDEO_DIR}/${video.id}-${lang}`;
+  return (
+    <article className="panel flex flex-col p-4 sm:flex-row sm:gap-6">
+      <video
+        key={base}
+        src={`${base}.mp4`}
+        poster={`${VIDEO_DIR}/capa-${lang}.jpg`}
+        controls
+        playsInline
+        preload="metadata"
+        className="aspect-[9/16] w-full max-w-[300px] shrink-0 rounded-xl bg-navy"
+      />
+      <div className="mt-4 flex flex-1 flex-col sm:mt-0">
+        <p className="font-mono text-xs text-ink-2">
+          {video.id}-{lang}.mp4 · 1080×1920
+        </p>
+        <h3 className="font-bold">{video.title[lang]}</h3>
+        <p className="mt-2 flex-1 whitespace-pre-line text-sm text-ink-2">{video.caption[lang]}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <DownloadLink href={`${base}.mp4`}>{lang === "pt" ? "Baixar vídeo" : "Download video"}</DownloadLink>
+          <DownloadLink href={`${VIDEO_DIR}/capa-${lang}.jpg`}>{lang === "pt" ? "Capa" : "Cover"}</DownloadLink>
+          <DownloadLink href={`${base}.srt`}>{lang === "pt" ? "Legenda .srt" : "Captions .srt"}</DownloadLink>
+          <CopyButton text={video.caption[lang]} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function MktInstagram() {
   const params = new URLSearchParams(window.location.search);
   const only = params.get("only");
@@ -1317,6 +1400,15 @@ export function MktInstagram() {
             ))}
           </div>
         </div>
+
+        <section className="mt-10">
+          <h2 className="text-xl font-bold">Vídeos (Reels)</h2>
+          <div className="mt-4 grid gap-8">
+            {VIDEOS.map((video) => (
+              <VideoCard key={video.id} video={video} lang={lang} />
+            ))}
+          </div>
+        </section>
 
         {(["feed", "story"] as const).map((format) => (
           <section key={format} className="mt-10">

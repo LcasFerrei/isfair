@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fairuno está chegando · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps. Cada quadro é calculado a partir do tempo (seek(t)), sem animação CSS,
+  então o render.mjs tira um print por quadro e o vídeo sai exato.
+  Prévia: abra este arquivo no navegador (?lang=en para inglês) e clique para tocar com a música.
+  Legendas: faixa preta de alto contraste no centro-baixo, fora da área dos botões do Instagram.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0B2545; color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .abs { position: absolute; }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .photo { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo .shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(11,37,69,.55) 0%, rgba(11,37,69,0) 26%, rgba(11,37,69,0) 55%, rgba(5,16,31,.6) 100%);
+  }
+  .place { position: absolute; left: 80px; top: 250px; opacity: 0; }
+  .place .chip {
+    display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px;
+    padding: 10px 22px; font-size: 40px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .place .country { display: block; margin-top: 14px; font-size: 34px; font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .place .credit { display: block; margin-top: 8px; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.82); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+
+  .card {
+    position: absolute; left: 80px; top: 700px; width: 700px; padding: 40px 44px; box-sizing: border-box;
+    background: #fff; color: #0F172A; border-radius: 40px; box-shadow: 0 30px 80px rgba(0,0,0,.35); opacity: 0;
+    transform-origin: 20% 50%;
+  }
+  .card .item { font-size: 34px; font-weight: 600; color: #526071; }
+  .card .price { margin-top: 6px; font-size: 92px; font-weight: 800; letter-spacing: -.02em; }
+  .card .verdict {
+    display: inline-flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px 26px 12px 16px;
+    border-radius: 999px; font-size: 38px; font-weight: 700; opacity: 0;
+  }
+  .card .verdict i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-style: normal; font-size: 34px; font-weight: 800; }
+  .card.ok .verdict { background: #DCFCE7; color: #047857; } .card.ok .verdict i { background: #10B981; }
+  .card.warn .verdict { background: #FEF3C7; color: #B45309; } .card.warn .verdict i { background: #F59E0B; }
+  .corner { position: absolute; width: 70px; height: 70px; border: 0 solid #fff; filter: drop-shadow(0 2px 8px rgba(0,0,0,.45)); }
+
+  #navy { position: absolute; inset: 0; background: #0B2545; opacity: 0; }
+  #tabs { position: absolute; left: 80px; top: 330px; font-size: 150px; font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
+  #tabs .strike { position: absolute; left: -10px; top: 54%; height: 14px; border-radius: 8px; background: #F59E0B; width: 0; }
+  #app { position: absolute; left: 80px; top: 500px; font-size: 150px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: #F59E0B; opacity: 0; }
+  #chips { position: absolute; left: 80px; top: 730px; width: 920px; display: flex; flex-wrap: wrap; gap: 22px 20px; }
+  #chips span {
+    position: relative; border: 3px solid rgba(255,255,255,.35); border-radius: 999px; padding: 14px 30px;
+    font-size: 40px; font-weight: 600; color: rgba(255,255,255,.85); opacity: 0;
+  }
+  #chips span b { position: absolute; left: 22px; top: 50%; height: 6px; border-radius: 3px; background: #F59E0B; width: 0; }
+
+  #brand { position: absolute; inset: 0; opacity: 0; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #soon { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #soon span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .25em; }
+  #date { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 104px; font-weight: 700; color: #fff; white-space: pre; }
+  #date span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  #hook { position: absolute; left: 80px; top: 470px; font-size: 140px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+  #hook span { display: inline-block; opacity: 0; }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; opacity: 0; }
+  #brandbar svg { width: 78px; height: 78px; }
+
+  /* Legenda: texto branco em caixa preta 82%, 52 px, até 2 linhas, centro-baixo (fora dos botões do Reels) */
+  #subs { position: absolute; left: 70px; width: 860px; bottom: 400px; text-align: center; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play {
+    position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff;
+    font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%;
+  }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="photos"></div>
+  <div id="navy"></div>
+  <div id="hook"></div>
+  <div id="brandbar"></div>
+  <svg id="path" class="abs" width="1080" height="1920" style="left:0;top:0;overflow:visible">
+    <defs><clipPath id="reveal"><rect id="revealRect" x="-200" y="0" width="0" height="1920" /></clipPath></defs>
+    <path id="trail" d="M -120 1330 C 200 1160, 380 1420, 640 1170 S 960 860, 1240 900" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 26" clip-path="url(#reveal)" />
+    <g id="plane"><path transform="translate(-55,-55) scale(4.6)" fill="#F59E0B" /></g>
+  </svg>
+  <div id="tabs"><span id="tabsText"></span><i class="strike"></i></div>
+  <div id="app"></div>
+  <div id="chips"></div>
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="soon"><span class="mono"></span></div>
+    <div id="date" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+/* Fotos: Wikimedia Commons (mesmas do app, em resolução maior). CC BY-SA exige autor e licença à vista. */
+const PHOTOS = [
+  { id: 'rio', x: '38%', author: 'Matthias Bethke', lic: 'CC BY-SA 4.0', name: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro' }, country: { pt: 'Brasil', en: 'Brazil' } },
+  { id: 'paris', x: '50%', author: 'DXR', lic: 'CC BY-SA 3.0', name: { pt: 'Paris', en: 'Paris' }, country: { pt: 'França', en: 'France' } },
+  { id: 'kyoto', x: '50%', author: 'Basile Morin', lic: 'CC BY-SA 4.0', name: { pt: 'Quioto', en: 'Kyoto' }, country: { pt: 'Japão', en: 'Japan' } },
+  { id: 'new-york', x: '55%', author: 'King of Hearts', lic: 'CC BY-SA 3.0', name: { pt: 'Nova York', en: 'New York' }, country: { pt: 'Estados Unidos', en: 'United States' } },
+  { id: 'santorini', x: '50%', author: 'Giles Laurent', lic: 'CC BY-SA 4.0', name: { pt: 'Santorini', en: 'Santorini' }, country: { pt: 'Grécia', en: 'Greece' } },
+  { id: 'machu-picchu', x: '50%', author: 'Martin St-Amant', lic: 'CC BY-SA 3.0', name: { pt: 'Machu Picchu', en: 'Machu Picchu' }, country: { pt: 'Peru', en: 'Peru' } },
+];
+const PHOTO_START = 2, PHOTO_LEN = 2;
+
+const TXT = {
+  pt: {
+    hook: ['Pra', 'onde', 'em', '2027?'],
+    photo: 'Foto',
+    cards: {
+      2: { kind: 'ok', item: 'Ramen · Quioto', price: '¥ 1.200', verdict: 'Preço justo', icon: '✓' },
+      3: { kind: 'warn', item: 'Táxi do aeroporto', price: 'US$ 150', verdict: 'Acima do normal', icon: '!' },
+    },
+    tabs: '10 abas', app: '→ 1 app.',
+    chips: ['Passagens', 'Hotel', 'Câmbio', 'Roteiro', 'Aluguel de carro', 'Gorjeta', 'Preço justo?', 'Mapa', 'Clima'],
+    soon: 'EM BREVE', date: '01 JAN 2027', bio: 'ative as notificações ↓',
+    subs: [
+      [0, 2, '[♪ música animada]', 'cue'],
+      [2, 5, 'Você sonha com o mundo inteiro.'],
+      [5, 8, 'Mas lá fora, todo preço parece pegadinha.'],
+      [8, 11, 'É justo? Quanto dá em reais? Dou gorjeta?'],
+      [11, 14, 'Uma foto e você sabe se o preço é justo.'],
+      [14, 18, 'Câmbio, roteiro, gorjeta… tudo num lugar só.'],
+      [18, 21, 'O Fairuno está chegando.'],
+      [21, 23.7, 'Dia 1º de janeiro de 2027. Ative as notificações!'],
+    ],
+  },
+  en: {
+    hook: ['Where', 'to', 'in', '2027?'],
+    photo: 'Photo',
+    cards: {
+      2: { kind: 'ok', item: 'Ramen · Kyoto', price: '¥1,200', verdict: 'Fair price', icon: '✓' },
+      3: { kind: 'warn', item: 'Airport taxi', price: 'US$150', verdict: 'Above normal', icon: '!' },
+    },
+    tabs: '10 tabs', app: '→ 1 app.',
+    chips: ['Flights', 'Hotel', 'Exchange', 'Itinerary', 'Car rental', 'Tipping', 'Fair price?', 'Map', 'Weather'],
+    soon: 'COMING SOON', date: 'JAN 01 2027', bio: 'turn on notifications ↓',
+    subs: [
+      [0, 2, '[♪ upbeat music]', 'cue'],
+      [2, 5, 'You dream about the whole world.'],
+      [5, 8, 'But abroad, every price feels like a trap.'],
+      [8, 11, 'Is it fair? How much is that at home? Do I tip?'],
+      [11, 14, 'One photo tells you if the price is fair.'],
+      [14, 18, 'Exchange, itinerary, tipping… all in one place.'],
+      [18, 21, 'Fairuno is coming.'],
+      [21, 23.7, 'Launching January 1, 2027. Turn on notifications!'],
+    ],
+  },
+}[LANG];
+
+/* ---------- utilidades ---------- */
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const css = (el, o) => Object.assign(el.style, o);
+
+/* ---------- montagem ---------- */
+const photosEl = $('#photos');
+const photoEls = PHOTOS.map((p, i) => {
+  const d = document.createElement('div');
+  d.className = 'photo';
+  d.innerHTML = `<img src="fotos/${p.id}.jpg" alt="" style="object-position:${p.x} 50%"><div class="shade"></div>
+    <div class="place"><span class="chip mono">${p.name[LANG]}</span><span class="country">${p.country[LANG]}</span>
+    <span class="credit">${TXT.photo}: ${p.author} · ${p.lic} · Wikimedia Commons</span></div>`;
+  const c = TXT.cards[i];
+  if (c) {
+    d.insertAdjacentHTML('beforeend', `<div class="card ${c.kind}"><div class="item">${c.item}</div><div class="price">${c.price}</div>
+      <div class="verdict"><i>${c.icon}</i>${c.verdict}</div>
+      <b class="corner" style="left:-34px;top:-34px;border-left-width:12px;border-top-width:12px;border-top-left-radius:30px"></b>
+      <b class="corner" style="right:-34px;top:-34px;border-right-width:12px;border-top-width:12px;border-top-right-radius:30px"></b>
+      <b class="corner" style="left:-34px;bottom:-34px;border-left-width:12px;border-bottom-width:12px;border-bottom-left-radius:30px"></b>
+      <b class="corner" style="right:-34px;bottom:-34px;border-right-width:12px;border-bottom-width:12px;border-bottom-right-radius:30px"></b></div>`);
+  }
+  photosEl.appendChild(d);
+  return d;
+});
+$('#hook').innerHTML = TXT.hook.map((w, i) => `<span>${w}</span>${i === 1 ? '<br>' : ' '}`).join('');
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#plane path').setAttribute('d', PLANE);
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#tabsText').textContent = TXT.tabs;
+$('#app').textContent = TXT.app;
+$('#chips').innerHTML = TXT.chips.map((c) => `<span>${c}<b></b></span>`).join('');
+$('#soon span').textContent = TXT.soon;
+$('#date').innerHTML = [...TXT.date].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const trail = $('#trail');
+const trailLen = trail.getTotalLength();
+const chipEls = [...document.querySelectorAll('#chips span')];
+const dateEls = [...document.querySelectorAll('#date span')];
+const hookEls = [...document.querySelectorAll('#hook span')];
+let chipCenters = null;
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // Abertura (0–2 s): gancho, marca e avião abrindo caminho
+  hookEls.forEach((el, i) => {
+    const k = outBack(seg(t, 0.15 + i * 0.12, 0.55 + i * 0.12));
+    css(el, { opacity: seg(t, 0.15 + i * 0.12, 0.35 + i * 0.12), transform: `translateY(${(1 - k) * 60}px) scale(${0.85 + 0.15 * k})` });
+  });
+  const hookOut = seg(t, 1.55, 1.9);
+  css($('#hook'), { opacity: 1 - hookOut, display: t > 2 ? 'none' : '' });
+  css($('#brandbar'), { opacity: seg(t, 0.1, 0.4) * (1 - hookOut), transform: `translateY(${(1 - outCubic(seg(t, 0.1, 0.5))) * -30}px)`, display: t > 2 ? 'none' : '' });
+  const pk = inOut(seg(t, 0.05, 1.9));
+  const pt = trail.getPointAtLength(pk * trailLen);
+  const pt2 = trail.getPointAtLength(Math.min(trailLen, pk * trailLen + 2));
+  const ang = (Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180) / Math.PI;
+  $('#plane').setAttribute('transform', `translate(${pt.x},${pt.y}) rotate(${ang})`);
+  $('#revealRect').setAttribute('width', pt.x + 200);
+  css($('#path'), { display: t > 2.2 ? 'none' : '', opacity: 1 - seg(t, 1.9, 2.2) });
+
+  // Fotos (2–14 s): a primeira abre num círculo, as outras cruzam; zoom lento em cada uma
+  PHOTOS.forEach((p, i) => {
+    const el = photoEls[i];
+    const s = PHOTO_START + i * PHOTO_LEN;
+    if (t < s - 0.6 || t > s + PHOTO_LEN + 0.4) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    if (i === 0) {
+      const r = outCubic(seg(t, 1.45, 2.15)) * 1300;
+      css(el, { opacity: 1, clipPath: `circle(${r}px at 640px 1170px)` });
+    } else {
+      css(el, { opacity: seg(t, s - 0.18, s + 0.12), clipPath: '' });
+    }
+    const z = seg(t, s - 0.5, s + PHOTO_LEN + 0.3);
+    const dir = i % 2 ? -1 : 1;
+    const punch = i === 0 ? 0 : (1 - outCubic(seg(t, s - 0.18, s + 0.35))) * 0.06;
+    css(el.querySelector('img'), { transform: `scale(${1.06 + 0.1 * z + punch}) translateX(${dir * (z - 0.5) * 36}px)` });
+    const place = el.querySelector('.place');
+    const pin = outCubic(seg(t, s + 0.1, s + 0.45));
+    const pout = seg(t, s + PHOTO_LEN - 0.25, s + PHOTO_LEN - 0.05);
+    css(place, { opacity: pin * (1 - pout), transform: `translateX(${(1 - pin) * -50}px)` });
+    const card = el.querySelector('.card');
+    if (card) {
+      const cin = outBack(seg(t, s + 0.3, s + 0.7));
+      const cout = seg(t, s + PHOTO_LEN - 0.25, s + PHOTO_LEN - 0.05);
+      css(card, { opacity: seg(t, s + 0.3, s + 0.45) * (1 - cout), transform: `scale(${0.7 + 0.3 * cin}) rotate(${(1 - cin) * -4}deg)` });
+      const v = card.querySelector('.verdict');
+      const vin = outBack(seg(t, s + 0.85, s + 1.15));
+      css(v, { opacity: seg(t, s + 0.85, s + 0.95), transform: `scale(${0.6 + 0.4 * vin})` });
+      const snap = outCubic(seg(t, s + 0.35, s + 0.8));
+      card.querySelectorAll('.corner').forEach((c, j) => {
+        const dx = (j % 2 ? 1 : -1) * (1 - snap) * 50, dy = (j < 2 ? -1 : 1) * (1 - snap) * 50;
+        css(c, { transform: `translate(${dx}px,${dy}px)`, opacity: snap });
+      });
+    }
+  });
+  photosEl.style.display = t > 14.6 ? 'none' : '';
+
+  // 10 abas → 1 app (14–18 s)
+  const navyIn = seg(t, 13.85, 14.2);
+  css($('#navy'), { opacity: t < 18 ? navyIn : 0, display: t < 13.8 || t > 18.2 ? 'none' : '' });
+  const tabsIn = outBack(seg(t, 14.15, 14.55));
+  const collapse = inOut(seg(t, 17.25, 17.95));
+  const textOut = seg(t, 16.95, 17.3);
+  css($('#tabs'), { opacity: seg(t, 14.15, 14.3) * (1 - textOut), transform: `translateY(${(1 - tabsIn) * 50}px)`, display: t < 14 || t > 18 ? 'none' : '' });
+  css($('#tabs .strike'), { width: `${outCubic(seg(t, 16.0, 16.35)) * ($('#tabsText').offsetWidth + 20)}px` });
+  const appIn = outBack(seg(t, 16.35, 16.75));
+  css($('#app'), { opacity: seg(t, 16.35, 16.5) * (1 - textOut), transform: `translateX(${(1 - appIn) * -60}px)`, display: t < 16 || t > 18 ? 'none' : '' });
+  $('#chips').style.display = t < 14 || t > 18 ? 'none' : '';
+  if (!chipCenters && t >= 14 && t <= 18) chipCenters = chipEls.map((c) => [c.offsetLeft + c.offsetWidth / 2 + 80, c.offsetTop + c.offsetHeight / 2 + 730]);
+  chipEls.forEach((c, i) => {
+    const a = 14.35 + i * 0.11;
+    const k = outBack(seg(t, a, a + 0.3));
+    const [cx, cy] = chipCenters ? chipCenters[i] : [540, 960];
+    const tx = (540 - cx) * collapse, ty = (480 - cy) * collapse;
+    css(c, { opacity: seg(t, a, a + 0.12) * (1 - seg(t, 17.6, 17.95)), transform: `translate(${tx}px,${ty}px) scale(${(0.6 + 0.4 * k) * (1 - 0.7 * collapse)})` });
+    const sa = 15.35 + i * 0.07;
+    const w = c.offsetWidth - 44;
+    css(c.querySelector('b'), { width: `${outCubic(seg(t, sa, sa + 0.22)) * w}px` });
+    c.style.color = t > sa + 0.1 ? 'rgba(255,255,255,.5)' : '';
+  });
+
+  // Marca (18–24 s)
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0, display: t < 17.8 ? 'none' : '' });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const star = document.getElementById('star');
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  star.setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.55 * (1 - seg(t, 17.95, 18.35)) * (t >= 17.95 ? 1 : 0) });
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#soon'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  dateEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= dateEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  const ox = 540 + 250 * Math.cos(orbitA), oy = 480 + 250 * Math.sin(orbitA);
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${ox},${oy}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  // fim: tudo escurece de leve nos últimos 0,6 s
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2]}</span>` : '';
+  if (subs.innerHTML !== html) subs.innerHTML = html;
+  const sIn = cur ? seg(t, cur[0], cur[0] + 0.12) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+  subs.style.opacity = cur && cur[0] === 0 ? 1 - seg(t, cur[1] - 0.1, cur[1]) : sIn;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio('musica.wav');
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(2.6));
+}
+</script>
+</body>
+</html>
