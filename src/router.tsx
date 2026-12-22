@@ -19,7 +19,7 @@ const PATHS: Record<Route, string> = {
   privacy: '/privacidade',
 };
 
-function routeFromPath(path: string): Route {
+export function routeFromPath(path: string): Route {
   const clean = path.replace(/\/+$/, '') || '/';
   const match = (Object.keys(PATHS) as Route[]).find(
     (route) => PATHS[route] === clean && ((route !== 'landingV2' && route !== 'mkt') || import.meta.env.DEV),
@@ -27,10 +27,19 @@ function routeFromPath(path: string): Route {
   return match ?? 'landing';
 }
 
+interface NavigateOptions {
+  /** Troca a página atual em vez de criar um passo novo no histórico */
+  replace?: boolean;
+}
+
 interface RouterValue {
   route: Route;
-  navigate: (route: Route) => void;
+  navigate: (route: Route, options?: NavigateOptions) => void;
 }
+
+/** Rota anterior nesta aba (null: a aba abriu direto nesta página) */
+let previousRoute: Route | null = null;
+export const getPreviousRoute = () => previousRoute;
 
 const RouterContext = createContext<RouterValue | null>(null);
 
@@ -38,14 +47,24 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<Route>(() => routeFromPath(window.location.pathname));
 
   useEffect(() => {
-    const onPop = () => setRoute(routeFromPath(window.location.pathname));
+    const onPop = () =>
+      setRoute((current) => {
+        const next = routeFromPath(window.location.pathname);
+        if (next !== current) previousRoute = current;
+        return next;
+      });
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((next: Route) => {
-    if (window.location.pathname !== PATHS[next]) window.history.pushState(null, '', PATHS[next]);
-    setRoute(next);
+  const navigate = useCallback((next: Route, options: NavigateOptions = {}) => {
+    if (window.location.pathname !== PATHS[next]) {
+      window.history[options.replace ? 'replaceState' : 'pushState'](null, '', PATHS[next]);
+    }
+    setRoute((current) => {
+      if (next !== current && !options.replace) previousRoute = current;
+      return next;
+    });
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -59,7 +78,12 @@ export function useRouter(): RouterValue {
 }
 
 /** Link interno: navega sem recarregar, mas continua sendo um <a> (abrir em nova aba funciona). */
-export function Link({ to, onClick, ...props }: { to: Route } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
+export function Link({
+  to,
+  replace,
+  onClick,
+  ...props
+}: { to: Route; replace?: boolean } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
   const { navigate } = useRouter();
   return (
     <a
@@ -68,7 +92,7 @@ export function Link({ to, onClick, ...props }: { to: Route } & Omit<AnchorHTMLA
         onClick?.(e);
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        navigate(to);
+        navigate(to, { replace });
       }}
       {...props}
     />

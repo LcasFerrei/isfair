@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, type MouseEvent } from 'react';
 import { ArrowLeft, FileText, Languages, ShieldCheck } from '../components/icons';
 import { Logo } from '../components/Logo';
 import { CONTACT_EMAIL, LEGAL_UPDATED_AT } from '../config';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { LEGAL, type LegalDoc } from '../legal/content';
-import { Link, useRouter } from '../router';
+import { Link, getPreviousRoute, routeFromPath, useRouter } from '../router';
 
 /** Troca {email} por um link de e-mail */
 function withEmail(text: string) {
@@ -38,10 +38,23 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
     };
   }, [content.title]);
 
+  // Termos, Privacidade e o índice não criam passos no histórico: o voltar sai das páginas legais de uma vez
   const goBack = () => {
-    // Veio de dentro do site: volta para onde estava; link direto: vai para a página inicial
-    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) window.history.back();
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+    const sameSiteReferrer = referrer?.origin === window.location.origin ? referrer.pathname : null;
+    const previous = getPreviousRoute();
+    // Veio de outra tela do site nesta aba: volta para ela, do jeito que estava
+    if (previous && previous !== 'terms' && previous !== 'privacy') window.history.back();
+    // Aba nova aberta pelo próprio site (ex.: links do cadastro): vai para a página de origem
+    else if (sameSiteReferrer) navigate(routeFromPath(sameSiteReferrer));
+    // Link de outro site: página inicial
     else navigate('landing');
+  };
+
+  const jumpTo = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    event.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.history.replaceState(window.history.state, '', `#${id}`);
   };
 
   return (
@@ -72,6 +85,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
             <Link
               key={id}
               to={id}
+              replace
               aria-current={doc === id ? 'page' : undefined}
               className={cn(
                 'inline-flex h-12 items-center gap-1.5 border-b-[3px] text-sm font-semibold transition-colors',
@@ -103,7 +117,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
             <ol className="mt-2 grid gap-1 sm:grid-cols-2">
               {content.sections.map((s) => (
                 <li key={s.id}>
-                  <a href={`#${s.id}`} className="block rounded-md py-1 text-sm font-medium hover:underline">
+                  <a href={`#${s.id}`} onClick={(e) => jumpTo(e, s.id)} className="block rounded-md py-1 text-sm font-medium hover:underline">
                     {s.heading}
                   </a>
                 </li>
