@@ -1298,6 +1298,70 @@ Photos: ${PHOTO_CREDITS}
 #fairuno #travel #comingsoon #traveltips`,
     },
   },
+  {
+    id: "preco-de-turista",
+    title: {
+      pt: "Reel: você já pagou preço de turista? (24 s, com música e legendas)",
+      en: "Reel: ever paid tourist prices? (24 s, music and captions)",
+    },
+    caption: {
+      pt: `Você já pagou preço de turista? 🙋
+
+A "taxa de serviço" que ninguém explicou, o câmbio do aeroporto, o táxi sem taxímetro… Conta aqui nos comentários a sua pegadinha de viagem 👇
+
+Dia 01/01 chega o Fairuno: você descobre o preço justo antes de pagar. Ative as notificações.
+
+Valores ilustrativos. Fotos: Wilfredo Rodríguez · CC0 · Wikimedia Commons
+
+#fairuno #viagem #precodeturista #dicasdeviagem #embreve`,
+      en: `Ever paid tourist prices? 🙋
+
+The "service fee" nobody explained, the airport exchange, the taxi with no meter… Tell us your travel trap in the comments 👇
+
+Fairuno lands on Jan 1: know the fair price before you pay. Turn on notifications.
+
+Illustrative amounts. Photos: Wilfredo Rodríguez · CC0 · Wikimedia Commons
+
+#fairuno #travel #touristtrap #traveltips #comingsoon`,
+    },
+  },
+  {
+    id: "gorjeta-pelo-mundo",
+    title: {
+      pt: "Reel: gorjeta pelo mundo (24 s, com música e legendas)",
+      en: "Reel: tipping around the world (24 s, music and captions)",
+    },
+    caption: {
+      pt: `Quanto dar de gorjeta em… 💸
+
+🇺🇸 EUA: 15–20%, é esperada
+🇯🇵 Japão: não dê, o bom atendimento já está no preço
+🇫🇷 França: o serviço já vem incluído
+🇧🇷 Brasil: os 10% costumam vir na conta, e são opcionais
+
+Salve para a próxima viagem e mande para quem vai viajar ✈️
+
+Dia 01/01 chega o Fairuno: ele mostra o costume de cada país, calcula a gorjeta e divide a conta.
+
+Fotos: King of Hearts, Basile Morin, DXR, Matthias Bethke · CC BY-SA · Wikimedia Commons
+
+#gorjeta #viagem #dicasdeviagem #fairuno #embreve`,
+      en: `How much to tip in… 💸
+
+🇺🇸 US: 15–20%, it's expected
+🇯🇵 Japan: don't, good service is already in the price
+🇫🇷 France: service is already included
+🇧🇷 Brazil: the 10% is usually on the bill, and it's optional
+
+Save it for your next trip and send it to a traveler ✈️
+
+Fairuno lands on Jan 1: it shows each country's custom, works out the tip and splits the bill.
+
+Photos: King of Hearts, Basile Morin, DXR, Matthias Bethke · CC BY-SA · Wikimedia Commons
+
+#tipping #travel #traveltips #fairuno #comingsoon`,
+    },
+  },
 ];
 
 function DownloadLink({ href, children }: { href: string; children: ReactNode }) {
@@ -1320,7 +1384,7 @@ function VideoCard({ video, lang }: { video: (typeof VIDEOS)[number]; lang: Lang
       <video
         key={base}
         src={`${base}.mp4`}
-        poster={`${VIDEO_DIR}/capa-${lang}.jpg`}
+        poster={`${VIDEO_DIR}/${video.id}-capa-${lang}.jpg`}
         controls
         playsInline
         preload="metadata"
@@ -1334,7 +1398,7 @@ function VideoCard({ video, lang }: { video: (typeof VIDEOS)[number]; lang: Lang
         <p className="mt-2 flex-1 whitespace-pre-line text-sm text-ink-2">{video.caption[lang]}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <DownloadLink href={`${base}.mp4`}>{lang === "pt" ? "Baixar vídeo" : "Download video"}</DownloadLink>
-          <DownloadLink href={`${VIDEO_DIR}/capa-${lang}.jpg`}>{lang === "pt" ? "Capa" : "Cover"}</DownloadLink>
+          <DownloadLink href={`${VIDEO_DIR}/${video.id}-capa-${lang}.jpg`}>{lang === "pt" ? "Capa" : "Cover"}</DownloadLink>
           <DownloadLink href={`${base}.srt`}>{lang === "pt" ? "Legenda .srt" : "Captions .srt"}</DownloadLink>
           <CopyButton text={video.caption[lang]} />
         </div>

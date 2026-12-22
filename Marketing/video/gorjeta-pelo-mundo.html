@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gorjeta pelo mundo · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-gorjeta.wav).
+  Costumes de gorjeta: os mesmos do post 06-gorjeta (EUA 15–20%, Japão não é costume, França serviço incluído, Brasil 10% opcional).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0B2545; color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,37,69,.6) 0%, rgba(11,37,69,.1) 28%, rgba(11,37,69,.15) 60%, rgba(5,16,31,.7) 100%); }
+  .label { position: absolute; left: 80px; top: 250px; }
+  .label .chip { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 22px; font-size: 38px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .label .where { display: block; margin-top: 14px; font-size: 34px; font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .label .credit { display: block; margin-top: 8px; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.82); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+
+  /* Cartão de gorjeta de cada país */
+  .tip {
+    position: absolute; left: 80px; top: 640px; width: 920px; box-sizing: border-box; padding: 44px 48px 48px;
+    background: #fff; color: #0F172A; border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.4); opacity: 0; transform-origin: 30% 50%;
+  }
+  .tip .k { font-size: 36px; font-weight: 600; color: #526071; }
+  .tip .v { margin-top: 4px; font-size: 168px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+  .tip .v.word { font-size: 132px; }
+  .tip .pill { display: inline-block; margin-top: 14px; padding: 12px 28px; border-radius: 999px; font-size: 40px; font-weight: 700; opacity: 0; }
+  .tip .note { margin-top: 22px; font-size: 36px; font-weight: 600; color: #334155; opacity: 0; }
+  .coin {
+    position: absolute; right: 56px; top: -78px; width: 156px; height: 156px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FDE68A 0%, #F59E0B 55%, #B45309 100%);
+    box-shadow: inset 0 0 0 10px rgba(180,83,9,.35), 0 14px 30px rgba(0,0,0,.35);
+    display: grid; place-items: center; color: #78350F; font-size: 66px; font-weight: 800;
+  }
+  .tip.no .coin::after { content: ''; position: absolute; left: 14px; right: 14px; top: 50%; height: 14px; margin-top: -7px; background: #DC2626; border-radius: 7px; transform: rotate(-40deg); }
+
+  /* Calculadora (14–18 s) */
+  #s5 { background: #0B2545; }
+  #rule { position: absolute; left: 80px; top: 300px; width: 920px; font-size: 104px; font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
+  #rule span { display: inline-block; opacity: 0; }
+  #rule span.hl { color: #F59E0B; }
+  .calc { position: absolute; left: 80px; top: 600px; width: 920px; box-sizing: border-box; padding: 40px 48px 44px; background: #fff; color: #0F172A; border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.4); opacity: 0; }
+  .calc .head { display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; color: #0B2545; }
+  .calc .head svg { width: 58px; height: 58px; background: #0B2545; border-radius: 14px; padding: 8px; box-sizing: border-box; }
+  .calc .head .tag { margin-left: auto; background: #E0F2FE; color: #0369A1; border-radius: 999px; padding: 6px 18px; font-size: 28px; }
+  .calc .row { display: flex; justify-content: space-between; margin-top: 18px; font-size: 40px; font-weight: 600; color: #334155; opacity: 0; }
+  .calc .row b { color: #0F172A; }
+  .calc .row.total { border-top: 4px dashed #CBD5E1; padding-top: 18px; font-weight: 800; color: #0F172A; }
+  .calc .split { display: flex; align-items: center; gap: 14px; margin-top: 26px; font-size: 38px; font-weight: 600; color: #334155; opacity: 0; }
+  .calc .split i { width: 46px; height: 46px; border-radius: 50%; background: #0284C7; opacity: 0; display: inline-block; }
+  .calc .each { margin-top: 18px; font-size: 92px; font-weight: 800; color: #047857; letter-spacing: -.02em; opacity: 0; }
+  .calc .each small { font-size: 44px; color: #526071; font-weight: 700; margin-left: 10px; }
+
+  /* Marca (igual aos outros vídeos) */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #soon { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #soon span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .25em; }
+  #date { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 104px; font-weight: 700; white-space: pre; }
+  #date span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  #hook { position: absolute; left: 80px; top: 520px; width: 920px; font-size: 136px; font-weight: 800; letter-spacing: -.035em; line-height: 1.04; }
+  #hook span { display: inline-block; opacity: 0; }
+  #hook span.hl { color: #F59E0B; }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; opacity: 0; }
+  #brandbar svg { width: 78px; height: 78px; }
+  #coins { position: absolute; inset: 0; pointer-events: none; }
+  #coins b { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FDE68A 0%, #F59E0B 55%, #B45309 100%); display: grid; place-items: center; color: #78350F; font-size: 40px; font-weight: 800; opacity: 0; }
+
+  /* Legenda: centralizada na largura, mais baixa; caixa preta 82 %, 52 px, até 2 linhas */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="coins"></div>
+  <div id="hook"></div>
+  <div id="brandbar"></div>
+  <div id="countries"></div>
+  <div id="s5" class="scene">
+    <div id="rule"></div>
+    <div class="calc">
+      <div class="head"><svg viewBox="45 30 1230 1200" id="calcLogo"></svg><span data-t="calcTitle"></span><span class="tag" data-t="calcTag"></span></div>
+      <div id="calcRows"></div>
+      <div class="split"><span data-t="splitBy"></span><i></i><i></i><i></i><i></i></div>
+      <div class="each"><span id="each"></span><small data-t="eachWord"></small></div>
+    </div>
+  </div>
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="soon"><span class="mono"></span></div>
+    <div id="date" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const MUSIC = 'musica-gorjeta.wav';
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+/* Países: 3 s cada, a partir de 2 s. Fotos do Wikimedia Commons (mesmas do vídeo 1). */
+const COUNTRIES = [
+  { photo: 'new-york', x: '55%', sym: '$', color: '#B45309', pillBg: '#FEF3C7', pillFg: '#B45309', author: 'King of Hearts', lic: 'CC BY-SA 3.0' },
+  { photo: 'kyoto', x: '50%', sym: '¥', color: '#DC2626', pillBg: '#FEE2E2', pillFg: '#B91C1C', no: true, author: 'Basile Morin', lic: 'CC BY-SA 4.0' },
+  { photo: 'paris', x: '50%', sym: '€', color: '#047857', pillBg: '#DCFCE7', pillFg: '#047857', word: true, author: 'DXR', lic: 'CC BY-SA 3.0' },
+  { photo: 'rio', x: '38%', sym: 'R$', color: '#0284C7', pillBg: '#E0F2FE', pillFg: '#0369A1', author: 'Matthias Bethke', lic: 'CC BY-SA 4.0' },
+];
+const C0 = 2, CLEN = 3;
+
+const TXT = {
+  pt: {
+    hook: ['Quanto', 'dar', 'de', '|', 'gorjeta*', 'em…'],
+    photo: 'Foto', k: 'Gorjeta no restaurante',
+    countries: [
+      { chip: '1/4 · Estados Unidos', where: 'Nova York', v: '15–20%', pill: 'Esperada', note: 'É parte do salário de quem atende.' },
+      { chip: '2/4 · Japão', where: 'Quioto', v: '0%', pill: 'Não dê', note: 'O bom atendimento já está no preço.' },
+      { chip: '3/4 · França', where: 'Paris', v: 'Incluída', pill: 'service compris', note: 'O serviço já vem no preço, por lei.' },
+      { chip: '4/4 · Brasil', where: 'Rio de Janeiro', v: '10%', pill: 'Já vem na conta', note: 'É opcional: você pode recusar.' },
+    ],
+    rule: ['Cada', 'país,', '|', 'uma*', 'regra.*'],
+    calcTitle: 'Gorjeta', calcTag: 'Brasil · 10%',
+    rows: [['Conta', 'R$ 200,00'], ['Serviço (10%)', 'R$ 20,00'], ['Total', 'R$ 220,00']],
+    splitBy: 'Dividir por 4', eachValue: 55, eachWord: 'cada',
+    money: (v) => `R$ ${v.toFixed(2).replace('.', ',')}`,
+    soon: 'EM BREVE', date: '01 JAN 2027', bio: 'salve e mande pra quem vai viajar ↓',
+    subs: [
+      [0, 2, '[♪ música animada]', 'cue'],
+      [2, 5, 'Estados Unidos: a gorjeta é esperada, de 15 a 20%.'],
+      [5, 8, 'Japão: não dê gorjeta. Pode até causar constrangimento.'],
+      [8, 11, 'França: o serviço já vem incluído na conta.'],
+      [11, 14, 'Brasil: os 10% costumam vir na conta, e são opcionais.'],
+      [14, 18, 'O Fairuno mostra o costume, calcula a gorjeta e divide a conta.'],
+      [18, 21, 'Fairuno: a gorjeta certa em qualquer país.'],
+      [21, 23.7, 'Dia 1º de janeiro. Salve e mande pra quem vai viajar!'],
+    ],
+  },
+  en: {
+    hook: ['How', 'much', 'to', '|', 'tip*', 'in…'],
+    photo: 'Photo', k: 'Restaurant tip',
+    countries: [
+      { chip: '1/4 · United States', where: 'New York', v: '15–20%', pill: 'Expected', note: 'It’s part of the server’s pay.' },
+      { chip: '2/4 · Japan', where: 'Kyoto', v: '0%', pill: 'Don’t tip', note: 'Good service is already in the price.' },
+      { chip: '3/4 · France', where: 'Paris', v: 'Included', pill: 'service compris', note: 'Service is in the price, by law.' },
+      { chip: '4/4 · Brazil', where: 'Rio de Janeiro', v: '10%', pill: 'Usually on the bill', note: 'It’s optional: you can decline it.' },
+    ],
+    rule: ['Every', 'country,', '|', 'its*', 'own*', 'rule.*'],
+    calcTitle: 'Tip', calcTag: 'United States · 18%',
+    rows: [['Bill', 'US$80.00'], ['Tip (18%)', 'US$14.40'], ['Total', 'US$94.40']],
+    splitBy: 'Split by 4', eachValue: 23.6, eachWord: 'each',
+    money: (v) => `US$${v.toFixed(2)}`,
+    soon: 'COMING SOON', date: 'JAN 01 2027', bio: 'save it, send it to a traveler ↓',
+    subs: [
+      [0, 2, '[♪ upbeat music]', 'cue'],
+      [2, 5, 'United States: tipping is expected, 15 to 20%.'],
+      [5, 8, 'Japan: don’t tip. It can even be awkward.'],
+      [8, 11, 'France: service is already included in the bill.'],
+      [11, 14, 'Brazil: the 10% is usually on the bill, and it’s optional.'],
+      [14, 18, 'Fairuno shows the custom, works out the tip and splits the bill.'],
+      [18, 21, 'Fairuno: the right tip in any country.'],
+      [21, 23.7, 'Launching Jan 1. Save this and send it to a traveler!'],
+    ],
+  },
+}[LANG];
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const outBounce = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on) => { el.style.display = on ? 'block' : 'none'; };
+const words = (list) => list.map((w) => (w === '|' ? '<br>' : `<span class="${w.endsWith('*') ? 'hl' : ''}">${w.replace('*', '')}</span> `)).join('');
+
+/* ---------- montagem ---------- */
+document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = TXT[el.dataset.t]; });
+$('#hook').innerHTML = words(TXT.hook);
+$('#rule').innerHTML = words(TXT.rule);
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#calcLogo').innerHTML = logoSvg();
+$('#countries').innerHTML = COUNTRIES.map((c, i) => {
+  const x = TXT.countries[i];
+  return `<div class="scene country"><img src="fotos/${c.photo}.jpg" alt="" style="object-position:${c.x} 50%"><div class="shade"></div>
+    <div class="label"><span class="chip mono">${x.chip}</span><span class="where">${x.where}</span><span class="credit">${TXT.photo}: ${c.author} · ${c.lic} · Wikimedia Commons</span></div>
+    <div class="tip${c.no ? ' no' : ''}"><div class="k">${TXT.k}</div><div class="v${c.word ? ' word' : ''}" style="color:${c.color}">${x.v}</div>
+      <span class="pill${c.word ? ' mono' : ''}" style="background:${c.pillBg};color:${c.pillFg}">${x.pill}</span><div class="note">${x.note}</div>
+      <div class="coin">${c.sym}</div></div></div>`;
+}).join('');
+$('#calcRows').innerHTML = TXT.rows.map(([a, b], i) => `<div class="row${i === 2 ? ' total' : ''}"><span>${a}</span><b>${b}</b></div>`).join('');
+$('#coins').innerHTML = ['$', '€', '¥', 'R$', '$', '€', '£', '¥'].map((s) => `<b>${s}</b>`).join('');
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#soon span').textContent = TXT.soon;
+$('#date').innerHTML = [...TXT.date].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const sceneEls = [...document.querySelectorAll('.country')];
+const S5 = $('#s5');
+const hookEls = [...document.querySelectorAll('#hook span')];
+const ruleEls = [...document.querySelectorAll('#rule span')];
+const coinEls = [...document.querySelectorAll('#coins b')];
+const dateEls = [...document.querySelectorAll('#date span')];
+
+function wordsIn(els, t, a0, step = 0.1) {
+  els.forEach((el, i) => {
+    const a = a0 + i * step;
+    const k = outBack(seg(t, a, a + 0.35));
+    css(el, { opacity: seg(t, a, a + 0.15), transform: `translateY(${(1 - k) * 60}px) scale(${0.85 + 0.15 * k})` });
+  });
+}
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // Gancho (0–2 s), com moedas caindo atrás
+  const hookOn = t < 2.05;
+  show($('#hook'), hookOn); show($('#brandbar'), hookOn); show($('#coins'), hookOn);
+  wordsIn(hookEls, t, 0.12);
+  css($('#hook'), { opacity: 1 - seg(t, 1.75, 2.0), transform: `scale(${1 + 0.15 * seg(t, 1.75, 2.0)})` });
+  css($('#brandbar'), { opacity: seg(t, 0.05, 0.35) * (1 - seg(t, 1.75, 2.0)) });
+  coinEls.forEach((el, i) => {
+    const a = 0.1 + i * 0.17;
+    const k = seg(t, a, a + 1.1);
+    const x = 90 + ((i * 173) % 860);
+    css(el, { left: `${x}px`, top: `${-120 + k * 2100}px`, opacity: k > 0 && k < 1 ? 0.85 * (1 - seg(t, 1.7, 2.0)) : 0, transform: `rotate(${k * 360 * (i % 2 ? 1 : -1)}deg) scale(${0.7 + (i % 3) * 0.2})` });
+  });
+
+  // Países (2–14 s)
+  COUNTRIES.forEach((c, i) => {
+    const el = sceneEls[i];
+    const s = C0 + i * CLEN;
+    const on = t >= s - 0.15 && t < s + CLEN + 0.05;
+    show(el, on);
+    if (!on) return;
+    css(el, { opacity: seg(t, s - 0.15, s + 0.1) });
+    css($('img', el), { transform: `scale(${1.08 + 0.08 * seg(t, s, s + CLEN)}) translateX(${(i % 2 ? -1 : 1) * (seg(t, s, s + CLEN) - 0.5) * 30}px)` });
+    const lk = outCubic(seg(t, s + 0.05, s + 0.4));
+    css($('.label', el), { opacity: lk * (1 - seg(t, s + CLEN - 0.25, s + CLEN - 0.05)), transform: `translateX(${(1 - lk) * -50}px)` });
+    const card = $('.tip', el);
+    const ck = outBack(seg(t, s + 0.15, s + 0.5));
+    css(card, { opacity: seg(t, s + 0.15, s + 0.25) * (1 - seg(t, s + CLEN - 0.2, s + CLEN)), transform: `translateY(${(1 - ck) * 120}px) scale(${0.85 + 0.15 * ck})` });
+    const vk = outBack(seg(t, s + 0.55, s + 0.85));
+    css($('.v', card), { transform: `scale(${0.6 + 0.4 * vk})`, transformOrigin: '0 60%', opacity: seg(t, s + 0.55, s + 0.62) });
+    css($('.pill', card), { opacity: seg(t, s + 0.95, s + 1.05), transform: `scale(${0.6 + 0.4 * outBack(seg(t, s + 0.95, s + 1.25))})` });
+    css($('.note', card), { opacity: seg(t, s + 1.25, s + 1.45), transform: `translateY(${(1 - outCubic(seg(t, s + 1.25, s + 1.55))) * 20}px)` });
+    // moeda: cai e quica no cartão (s + 0,6); no Japão bate e é rejeitada
+    const coin = $('.coin', card);
+    const fall = seg(t, s + 0.2, s + 0.6);
+    if (c.no) {
+      const away = seg(t, s + 0.6, s + 1.3);
+      const y = t < s + 0.6 ? -520 * (1 - fall * fall) : -260 * Math.sin(Math.PI * away) + away * 900;
+      css(coin, { transform: `translate(${away * 260}px, ${y}px) rotate(${away * 540}deg)`, opacity: 1 - seg(t, s + 1.1, s + 1.3) });
+    } else {
+      const k = t < s + 0.6 ? fall * fall : 1;
+      const b = outBounce(seg(t, s + 0.2, s + 0.9));
+      css(coin, { transform: `translateY(${(1 - b) * -520}px) rotate(${(1 - b) * 200}deg)`, opacity: k > 0 ? 1 : 0 });
+    }
+  });
+
+  // Calculadora (14–18 s)
+  const calcOn = t >= 13.85 && t < 18;
+  show(S5, calcOn);
+  if (calcOn) {
+    css(S5, { opacity: seg(t, 13.85, 14.1) });
+    const out = seg(t, 17.2, 17.6);
+    const collapse = inOut(seg(t, 17.3, 17.95));
+    wordsIn(ruleEls, t, 14.1);
+    css($('#rule'), { opacity: 1 - out });
+    const calc = $('.calc', S5);
+    const ck = outBack(seg(t, 14.5, 14.85));
+    css(calc, { opacity: seg(t, 14.5, 14.6) * (1 - seg(t, 17.6, 17.95)), transform: `translate(0, ${(1 - ck) * 120 + (480 - 900) * collapse}px) scale(${(0.85 + 0.15 * ck) * (1 - 0.75 * collapse)})` });
+    [...calc.querySelectorAll('.row')].forEach((r, i) => css(r, { opacity: seg(t, 14.85 + i * 0.22, 14.97 + i * 0.22) }));
+    const split = $('.split', calc);
+    css(split, { opacity: seg(t, 15.6, 15.7) });
+    [...split.querySelectorAll('i')].forEach((d, i) => css(d, { opacity: seg(t, 15.7 + i * 0.08, 15.78 + i * 0.08), transform: `scale(${outBack(seg(t, 15.7 + i * 0.08, 15.95 + i * 0.08))})` }));
+    const ek = seg(t, 15.95, 16.6);
+    css($('.each', calc), { opacity: seg(t, 15.95, 16.05), transform: `scale(${t > 16.6 ? 1 + 0.08 * (1 - seg(t, 16.6, 16.85)) : 1})`, transformOrigin: '0 50%' });
+    $('#each').textContent = TXT.money(Math.round(TXT.eachValue * outCubic(ek) * 100) / 100);
+  }
+
+  // Marca (18–24 s)
+  show($('#brand'), t >= 17.9);
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0 });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.55 * (1 - seg(t, 17.95, 18.35)) * (t >= 17.95 ? 1 : 0) });
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#soon'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  dateEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= dateEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas (indicação de som em amarelo)
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2].replace(/ (\[[^\]]+\])$/, ' <em style="color:#FDE68A">$1</em>')}</span>` : '';
+  if (subs.dataset.key !== html) { subs.innerHTML = html; subs.dataset.key = html; }
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  // carrega as fontes antes do 1º quadro (senão o texto em mono some até a fonte chegar)
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, 'R$ 6,90 ÇÃ€')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Você já ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(3.6));
+}
+</script>
+</body>
+</html>

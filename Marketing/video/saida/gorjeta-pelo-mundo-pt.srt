@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:02,000
+[♪ música animada]
+
+2
+00:00:02,000 --> 00:00:05,000
+Estados Unidos: a gorjeta é esperada, de 15 a 20%.
+
+3
+00:00:05,000 --> 00:00:08,000
+Japão: não dê gorjeta. Pode até causar constrangimento.
+
+4
+00:00:08,000 --> 00:00:11,000
+França: o serviço já vem incluído na conta.
+
+5
+00:00:11,000 --> 00:00:14,000
+Brasil: os 10% costumam vir na conta, e são opcionais.
+
+6
+00:00:14,000 --> 00:00:18,000
+O Fairuno mostra o costume, calcula a gorjeta e divide a conta.
+
+7
+00:00:18,000 --> 00:00:21,000
+Fairuno: a gorjeta certa em qualquer país.
+
+8
+00:00:21,000 --> 00:00:23,700
+Dia 1º de janeiro. Salve e mande pra quem vai viajar!

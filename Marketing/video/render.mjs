@@ -1,14 +1,17 @@
-// Renderiza fairuno-chegando.html em MP4 (1080×1920, 30 fps, H.264 + AAC) com a música e gera a legenda .srt e a capa.
+// Renderiza um vídeo desta pasta (<nome>.html) em MP4 (1080×1920, 30 fps, H.264 + AAC) com a música e gera a legenda .srt e a capa.
+// Vídeos: fairuno-chegando (padrão), preco-de-turista, gorjeta-pelo-mundo. A página diz a música (window.MUSIC).
 // Uso:
-//   node render.mjs                 → saida/fairuno-chegando-pt.mp4 e -en.mp4
-//   node render.mjs pt              → só português
-//   node render.mjs stills pt 3 9   → só prints nesses segundos (saida/still-pt-3.jpg …), para conferir
+//   node render.mjs                                  → saida/fairuno-chegando-pt.mp4 e -en.mp4
+//   node render.mjs video=preco-de-turista           → saida/preco-de-turista-pt.mp4 e -en.mp4
+//   node render.mjs video=preco-de-turista pt        → só português
+//   node render.mjs stills pt 3 9                    → só prints nesses segundos (saida/still-…-pt-3.jpg), para conferir
 // Precisa do Chrome instalado e do ffmpeg (variável FFMPEG, ou `npm i ffmpeg-static` nesta pasta, ou ffmpeg no PATH).
 import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'saida');
@@ -19,14 +22,14 @@ const PORT = 9471;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 mkdirSync(OUT, { recursive: true });
-if (!existsSync(join(HERE, 'musica.wav'))) execFileSync(process.execPath, [join(HERE, 'musica.mjs')], { stdio: 'inherit' });
-
-const args = process.argv.slice(2);
+const all = process.argv.slice(2);
+const VIDEO = (all.find((a) => a.startsWith('video=')) ?? 'video=fairuno-chegando').slice(6);
+const args = all.filter((a) => !a.startsWith('video='));
 const stills = args[0] === 'stills';
 const langs = (stills ? [args[1] ?? 'pt'] : args.length ? args : ['pt', 'en']);
 const times = stills ? args.slice(2).map(Number) : [];
 
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(OUT, '.chrome')}`, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${join(tmpdir(), 'fairuno-render-chrome')}`, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
 let target;
 for (let i = 0; i < 80 && !target; i++) {
   await sleep(250);
@@ -62,28 +65,30 @@ const srtTime = (s) => {
 };
 
 for (const lang of langs) {
-  await cdp('Page.navigate', { url: `${pathToFileURL(join(HERE, 'fairuno-chegando.html')).href}?render&lang=${lang}` });
+  await cdp('Page.navigate', { url: `${pathToFileURL(join(HERE, `${VIDEO}.html`)).href}?render&lang=${lang}` });
   for (let i = 0; i < 100; i++) { await sleep(150); if (await evaluate('typeof window.ready === "object"').catch(() => false)) break; }
   await evaluate('window.ready');
   await sleep(300);
   const frame = async (t) => { await evaluate(`seek(${t}); new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))`); return shot(); };
 
   if (stills) {
-    for (const t of times) writeFileSync(join(OUT, `still-${lang}-${t}.jpg`), await frame(t));
+    for (const t of times) writeFileSync(join(OUT, `still-${VIDEO}-${lang}-${t}.jpg`), await frame(t));
     console.log(lang, 'prints:', times.join(', '));
     continue;
   }
 
   const duration = await evaluate('window.DURATION');
   const subs = await evaluate('window.SUBS');
-  writeFileSync(join(OUT, `fairuno-chegando-${lang}.srt`), subs.map(([a, b, text], i) => `${i + 1}\n${srtTime(a)} --> ${srtTime(b)}\n${text}\n`).join('\n'));
-  writeFileSync(join(OUT, `capa-${lang}.jpg`), await frame(20.5));
+  writeFileSync(join(OUT, `${VIDEO}-${lang}.srt`), subs.map(([a, b, text], i) => `${i + 1}\n${srtTime(a)} --> ${srtTime(b)}\n${text}\n`).join('\n'));
+  writeFileSync(join(OUT, `${VIDEO}-capa-${lang}.jpg`), await frame(20.5));
 
-  const file = join(OUT, `fairuno-chegando-${lang}.mp4`);
+  const music = (await evaluate('window.MUSIC')) ?? 'musica.wav';
+  if (!existsSync(join(HERE, music))) execFileSync(process.execPath, music.includes('gorjeta') ? [join(HERE, 'musica-gorjeta.mjs'), join(HERE, music)] : [join(HERE, 'musica.mjs'), join(HERE, music), music.includes('turista') ? 'turista' : 'chegando'], { stdio: 'inherit' });
+  const file = join(OUT, `${VIDEO}-${lang}.mp4`);
   const ff = spawn(FFMPEG, [
     '-y', '-hide_banner', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-i', join(HERE, 'musica.wav'),
+    '-i', join(HERE, music),
     '-map', '0:v', '-map', '1:a',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.2',
     '-r', String(FPS), '-g', String(FPS * 2),

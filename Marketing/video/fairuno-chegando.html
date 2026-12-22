@@ -81,8 +81,8 @@
   #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; opacity: 0; }
   #brandbar svg { width: 78px; height: 78px; }
 
-  /* Legenda: texto branco em caixa preta 82%, 52 px, até 2 linhas, centro-baixo (fora dos botões do Reels) */
-  #subs { position: absolute; left: 70px; width: 860px; bottom: 400px; text-align: center; }
+  /* Legenda: centralizada na largura, mais baixa; caixa preta 82 %, 52 px, até 2 linhas */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; }
   #subs span {
     display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
     padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
@@ -367,9 +367,12 @@ function seek(t) {
 
 /* ---------- pronto para renderizar ---------- */
 window.DURATION = DURATION;
+window.MUSIC = 'musica.wav';
 window.seek = seek;
 window.SUBS = TXT.subs;
 window.ready = (async () => {
+  // carrega as fontes antes do 1º quadro (senão o texto em mono some até a fonte chegar)
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, 'R$ 6,90 ÇÃ€')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Você já ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
   await document.fonts.ready;
   await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
   seek(0);

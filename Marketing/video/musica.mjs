@@ -1,7 +1,9 @@
 // Trilha original do vídeo "Fairuno está chegando": sintetizada aqui, sem amostras de terceiros (livre de direitos).
-// 120 BPM, Ré maior (D–A–Bm–G), 24 s. Uso: node musica.mjs [saida.wav]
+// 120 BPM, Ré maior, 24 s. Uso: node musica.mjs [saida.wav] [chegando|turista]
+// chegando: D–A–Bm–G. turista: Bm–G–D–A, com som de "errado" em cada ✗ e "plim" em cada ✓ do vídeo.
 import { writeFileSync } from 'node:fs';
 
+const VARIANT = process.argv[3] ?? 'chegando';
 const SR = 44100;
 const DUR = 24;
 const BEAT = 0.5;
@@ -38,7 +40,8 @@ const CHORDS = [
   { root: 47, notes: [62, 66, 71, 74] },
   { root: 43, notes: [62, 67, 71, 74] },
 ];
-const chordAt = (bar) => CHORDS[bar % 4];
+const ORDER = VARIANT === 'turista' ? [2, 3, 0, 1] : [0, 1, 2, 3];
+const chordAt = (bar) => CHORDS[ORDER[bar % 4]];
 
 // Seções (compassos de 2 s): 0 intro · 1–6 fotos · 7–8 subida · 9–10 marca · 11 final
 const full = (b) => b >= 1 && b <= 6;
@@ -164,6 +167,23 @@ add(18, 2.5, (t) => Math.sin(2 * Math.PI * 38 * t) * Math.exp(-t / 0.7) * 0.18);
 // Final: baixo sustentado
 add(22, 2, (t) => Math.sin(2 * Math.PI * midi(38) * t) * Math.exp(-t / 0.9) * 0.18);
 
+// Efeitos do vídeo "preço de turista": buzina de erro nos ✗ e plim nos ✓
+if (VARIANT === 'turista') {
+  for (const t0 of [4.6, 8.6, 12.6]) {
+    for (const f of [110, 116.5]) {
+      add(t0, 0.42, (t) => {
+        const sq = Math.sign(Math.sin(2 * Math.PI * f * t)) * 0.6 + Math.sin(2 * Math.PI * f * 2 * t) * 0.4;
+        return sq * Math.min(1, t / 0.01) * Math.min(1, (0.42 - t) / 0.06) * 0.07;
+      });
+    }
+  }
+  [15.3, 15.9, 16.5].forEach((t0, i) => {
+    for (const [m, d] of [[86 + i * 2, 0], [93 + i * 2, 0.07]]) {
+      add(t0 + d, 0.6, (t) => Math.sin(2 * Math.PI * midi(m) * t) * Math.exp(-t / 0.18) * 0.08, i - 1);
+    }
+  });
+}
+
 // Mistura do pad com sidechain
 for (let i = 0; i < N; i++) {
   L[i] += padBuf[0][i] * duck[i];
@@ -207,6 +227,6 @@ for (let i = 0; i < N; i++) {
   out.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[i] * norm)) * 32767), 44 + i * 4);
   out.writeInt16LE(Math.round(Math.max(-1, Math.min(1, R[i] * norm)) * 32767), 46 + i * 4);
 }
-const file = process.argv[2] ?? new URL('./musica.wav', import.meta.url);
+const file = process.argv[2] ?? new URL(VARIANT === 'turista' ? './musica-turista.wav' : './musica.wav', import.meta.url);
 writeFileSync(file, out);
-console.log('musica.wav', DUR, 's');
+console.log(String(file), VARIANT, DUR, 's');
