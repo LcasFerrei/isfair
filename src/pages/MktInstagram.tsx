@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Banknote } from "../components/Money";
 import { LogoSymbol } from "../components/Logo";
+import { PLANE_PATH } from "../components/FlightPath";
 import {
   ArrowRight,
   Camera,
@@ -46,6 +47,42 @@ interface Piece {
 /* ------------------------------------------------------------------ */
 
 const PIECES: Piece[] = [
+  {
+    id: "00-em-breve",
+    format: "feed",
+    title: { pt: "Teaser: em breve", en: "Teaser: coming soon" },
+    caption: {
+      pt: `Passagem numa aba. Hotel em outra. Câmbio, roteiro, gorjeta, "quanto custa isso aqui?"... 🤯
+
+E se planejar uma viagem coubesse num lugar só?
+
+Algo novo está chegando. Em breve, você nunca mais vai planejar uma viagem do mesmo jeito. ✈️
+
+Ative as notificações 🔔
+
+#embreve #viagem #planejamentodeviagem #dicasdeviagem #fairuno`,
+      en: `Flights in one tab. Hotel in another. Exchange rates, itinerary, tipping, "is this price fair?"... 🤯
+
+What if planning a trip fit in one place?
+
+Something new is coming. Soon, you'll never plan a trip the same way again. ✈️
+
+Turn on notifications 🔔
+
+#comingsoon #travel #travelplanning #traveltips #fairuno`,
+    },
+    render: (lang) => <TeaserPost lang={lang} format="feed" />,
+  },
+  {
+    id: "00-story-em-breve",
+    format: "story",
+    title: { pt: "Story: em breve", en: "Story: coming soon" },
+    caption: {
+      pt: 'Poste junto com o post "em breve". Dá para colocar a figurinha de "Contagem regressiva" do Instagram no espaço de baixo.',
+      en: 'Post together with the "coming soon" post. You can add Instagram\'s "Countdown" sticker in the bottom space.',
+    },
+    render: (lang) => <TeaserPost lang={lang} format="story" />,
+  },
   {
     id: "01-coco",
     format: "feed",
@@ -724,6 +761,71 @@ function LinkStory({ lang }: { lang: Lang }) {
       <p className="mt-8 text-center font-mono text-[40px] font-semibold">
         {SITE ?? BIO[lang]}
       </p>
+    </div>
+  );
+}
+
+/** Abas que hoje a pessoa abre para planejar uma viagem: somem dentro do Fairuno */
+const TABS = {
+  pt: ["Passagens", "Hotel", "Câmbio", "Roteiro", "Aluguel de carro", "Gorjeta", "Preço justo?", "Mapa", "Pix?", "Clima"],
+  en: ["Flights", "Hotel", "Exchange", "Itinerary", "Car rental", "Tipping", "Fair price?", "Map", "Pix?", "Weather"],
+};
+
+function TeaserPost({ lang, format }: { lang: Lang; format: Format }) {
+  const pt = lang === "pt";
+  const story = format === "story";
+  return (
+    <div
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden bg-navy text-white",
+        story ? "px-[80px] pb-[260px] pt-[240px]" : "p-[72px]",
+      )}
+    >
+      {/* Rota pontilhada com o avião atravessando a peça */}
+      <svg aria-hidden viewBox="0 0 1080 600" className={cn("pointer-events-none absolute inset-x-0 w-full", story ? "top-[470px]" : "top-[300px]")}>
+        <path d="M-40 520 C 260 520, 360 120, 640 200 S 980 380, 1140 80" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="5" strokeDasharray="2 16" strokeLinecap="round" />
+        <g transform="translate(1000 150) rotate(-38) scale(3.4) translate(-12 -12)">
+          <path d={PLANE_PATH} fill="#F59E0B" />
+        </g>
+      </svg>
+
+      <BrandBar dark />
+
+      {/* As abas de hoje, riscadas */}
+      <div className={cn("relative flex flex-wrap", story ? "mt-20 gap-4" : "mt-12 gap-3")}>
+        {TABS[lang].map((tab, i) => (
+          <span
+            key={tab}
+            className={cn("rounded-full border-2 border-white/25 font-semibold text-white/45 line-through decoration-[#F59E0B] decoration-[4px]", story ? "px-7 py-3 text-[34px]" : "px-6 py-2 text-[30px]")}
+            style={{ transform: `rotate(${[-3, 2, -1, 3, -2, 1, -3, 2, 0, -2][i]}deg)` }}
+          >
+            {tab}
+          </span>
+        ))}
+      </div>
+
+      <div className="relative mt-auto pt-12">
+        <span className="inline-block rounded-lg bg-[#F59E0B] px-6 py-2 font-mono text-[38px] font-bold uppercase tracking-[0.2em] text-navy">
+          {pt ? "Em breve" : "Coming soon"}
+        </span>
+        <h2 className={cn("mt-8 font-extrabold leading-[0.98] tracking-tight", story ? "text-[112px]" : "text-[88px]")}>
+          {pt ? "Você nunca mais vai planejar uma viagem do mesmo jeito." : "You’ll never plan a trip the same way again."}
+        </h2>
+        <p className="mt-6 text-[38px] leading-snug text-white/75">
+          {pt ? "Tudo o que hoje fica em 10 abas, num lugar só." : "Everything that lives in 10 tabs today, in one place."}
+        </p>
+      </div>
+
+      {story ? (
+        <div className="relative mt-14 grid h-[170px] place-items-center rounded-3xl border-4 border-dashed border-white/30 font-mono text-[32px] text-white/55">
+          {pt ? "contagem regressiva aqui" : "countdown sticker here"}
+        </div>
+      ) : (
+        <div className="relative mt-10 flex items-center justify-between border-t-2 border-white/20 pt-8 text-[34px] font-semibold">
+          <span>{pt ? "Ative as notificações" : "Turn on notifications"}</span>
+          <span className="font-mono text-[#F59E0B]">fairuno</span>
+        </div>
+      )}
     </div>
   );
 }
