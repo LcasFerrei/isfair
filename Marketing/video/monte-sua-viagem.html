@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Monte sua viagem · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-viagem.wav).
+  As telas do celular são prints reais do planejador de viagem (pasta telas/, 390×844 com 2×): destino Lisboa,
+  ida 15 e volta 17 de janeiro, quatro sugestões marcadas. O roteiro do resultado é um exemplo escrito para o vídeo
+  (a IA não foi chamada ao tirar os prints), mostrado na tela real do app.
+  O resultado é um print da página inteira: a câmera rola por ele, com o topo e a barra de baixo do app por cima.
+  Posições dos toques (px da imagem) medidas no próprio app.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #163A66 0%, #0B2545 55%, #071A33 100%); color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  /* 0 · gancho */
+  #hookWrap { position: absolute; inset: 0; display: none; }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; }
+  #brandbar svg { width: 78px; height: 78px; }
+  #h1 { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-size: 96px; font-weight: 800; letter-spacing: -.03em; }
+  /* Folhinha de calendário com os dias passando */
+  #tile { position: absolute; left: 330px; top: 660px; width: 420px; height: 420px; border-radius: 40px; background: #fff; color: #0B2545; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  #tile b { position: absolute; left: 0; right: 0; top: 0; height: 110px; background: #F59E0B; color: #0B2545; font-size: 44px; font-weight: 800; letter-spacing: .14em; display: grid; place-items: center; }
+  #tile b::before, #tile b::after { content: ''; position: absolute; top: -18px; width: 26px; height: 60px; border-radius: 13px; background: #0B2545; }
+  #tile b::before { left: 100px; } #tile b::after { right: 100px; }
+  #tile span { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-size: 220px; font-weight: 700; line-height: 1.1; }
+  #h2 { position: absolute; left: 0; right: 0; top: 1130px; text-align: center; font-size: 110px; font-weight: 800; letter-spacing: -.035em; color: #FCD34D; }
+
+  /* Celular com prints reais */
+  #phone { position: absolute; left: 272px; top: 250px; width: 536px; height: 1118px; border-radius: 78px; background: #0A0A0A; box-shadow: 0 50px 120px rgba(0,0,0,.6), inset 0 0 0 4px #2A2A2A; display: none; }
+  #screen { position: absolute; left: 18px; top: 18px; width: 500px; height: 1082px; border-radius: 62px; overflow: hidden; background: #F3F5F8; }
+  #notch { position: absolute; left: 50%; top: 12px; width: 130px; height: 34px; margin-left: -65px; border-radius: 20px; background: #0A0A0A; z-index: 5; }
+  /* #view mede 780×1688 (px da imagem) e é reduzido para a tela de 500 px */
+  #view { position: absolute; left: 0; top: 0; width: 780px; height: 1688px; transform-origin: 0 0; overflow: hidden; }
+  #cam { position: absolute; left: 0; top: 0; width: 780px; transform-origin: 0 0; }
+  #cam img { position: absolute; left: 0; top: 0; width: 780px; opacity: 0; }
+  /* Topo e barra de baixo do app, fixos por cima do resultado que rola */
+  .fixed { position: absolute; left: 0; width: 780px; background-repeat: no-repeat; background-size: 780px 1688px; opacity: 0; }
+  #fixTop { top: 0; height: 210px; background-position: 0 0; }
+  #fixBottom { bottom: 0; height: 124px; background-position: 0 100%; }
+  #finger { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(15,23,42,.28); border: 5px solid rgba(255,255,255,.95); box-shadow: 0 6px 20px rgba(0,0,0,.35); opacity: 0; }
+  #ripple { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 6px solid #0284C7; opacity: 0; }
+
+  /* Etiquetas por cima do celular */
+  .chip { position: absolute; display: flex; align-items: center; gap: 18px; padding: 20px 30px; border-radius: 26px; background: #fff; color: #0B2545; font-size: 44px; font-weight: 800; box-shadow: 0 20px 60px rgba(0,0,0,.4); opacity: 0; white-space: nowrap; }
+  .chip small { display: block; font-size: 26px; font-weight: 600; color: #526071; }
+  .chip .n { width: 64px; height: 64px; border-radius: 50%; background: #0B2545; color: #fff; display: grid; place-items: center; font-size: 34px; flex: none; }
+  .chip.gold { background: #F59E0B; }
+  .chip.gold small { color: #6B4205; }
+  .chip.gold .n { background: #0B2545; }
+  .chip.green { background: #ECFDF5; color: #065F46; border: 4px solid #6EE7B7; }
+  .chip.green i { width: 72px; height: 72px; border-radius: 50%; background: #10B981; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 44px; flex: none; }
+  #count { position: absolute; left: 0; right: 0; top: 160px; text-align: center; opacity: 0; }
+  #count span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 14px; padding: 10px 26px; font-size: 40px; font-weight: 700; letter-spacing: .12em; }
+
+  /* Marca (igual aos outros vídeos) */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; background: #0B2545; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #soon { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #soon span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .25em; }
+  #date { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 104px; font-weight: 700; white-space: pre; }
+  #date span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* Legenda: centralizada, caixa preta 82 %, 52 px, até 2 linhas (igual aos outros) */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; z-index: 20; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="hookWrap">
+    <div id="brandbar"></div>
+    <div id="h1"></div>
+    <div id="tile" class="mono"><b></b><span></span></div>
+    <div id="h2"></div>
+  </div>
+
+  <div id="count" class="mono"><span></span></div>
+  <div id="phone"><div id="screen">
+    <div id="notch"></div>
+    <div id="view">
+      <div id="cam"><div id="shots"></div><div id="ripple"></div><div id="finger"></div></div>
+      <div id="fixTop" class="fixed"></div><div id="fixBottom" class="fixed"></div>
+    </div>
+  </div></div>
+  <div id="chips"></div>
+
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="soon"><span class="mono"></span></div>
+    <div id="date" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const MUSIC = 'musica-viagem.wav';
+/** Capa: o roteiro pronto, com o bilhete de Lisboa */
+const COVER = 12.2;
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+const TXT = {
+  pt: {
+    h1: 'Planejar a viagem?', h2: 'Deixa com a IA.', month: 'JANEIRO', count: 'EM POUCOS TOQUES',
+    dest: ['1', 'Destino', 'Lisboa'], dates: ['2', 'Datas', '15 a 17 de jan.'], likes: ['3', 'A IA sugere', 'o que fazer'],
+    ready: ['Roteiro pronto', '3 dias'], daily: ['Dia a dia', 'com custos'], pdf: ['Leve em', 'PDF'], agenda: ['Direto na', 'agenda'],
+    soon: 'EM BREVE', date: '01 JAN 2027', bio: 'ative as notificações ↓',
+    subs: [
+      [0, 2.2, '[♪ música animada]', 'cue'],
+      [2.2, 4.6, 'Escolha o destino: Lisboa.'],
+      [4.6, 6.9, 'Depois, as datas da ida e da volta.'],
+      [6.9, 9.3, 'A IA sugere passeios. Marque os que curtir.'],
+      [9.3, 11.5, 'Toque em "Montar meu roteiro" e a IA faz o resto.'],
+      [11.5, 15.0, 'Roteiro dia a dia: manhã, tarde e noite, com custos.'],
+      [15.0, 18, 'Leve em PDF, planilha ou direto na agenda.'],
+      [18, 21, 'Fairuno: sua viagem planejada em poucos toques.'],
+      [21, 23.7, 'Dia 1º de janeiro de 2027. Ative as notificações!'],
+    ],
+  },
+  en: {
+    h1: 'Planning a trip?', h2: 'Let AI do it.', month: 'JANUARY', count: 'IN A FEW TAPS',
+    dest: ['1', 'Destination', 'Lisbon'], dates: ['2', 'Dates', 'Jan 15–17'], likes: ['3', 'AI suggests', 'things to do'],
+    ready: ['Itinerary ready', '3 days'], daily: ['Day by day', 'with costs'], pdf: ['Take it as', 'PDF'], agenda: ['Straight to', 'your calendar'],
+    soon: 'COMING SOON', date: 'JAN 01 2027', bio: 'turn on notifications ↓',
+    subs: [
+      [0, 2.2, '[♪ upbeat music]', 'cue'],
+      [2.2, 4.6, 'Pick your destination: Lisbon.'],
+      [4.6, 6.9, 'Then your departure and return dates.'],
+      [6.9, 9.3, 'AI suggests things to do. Tap the ones you like.'],
+      [9.3, 11.5, 'Tap "Build my itinerary" and AI does the rest.'],
+      [11.5, 15.0, 'Day by day: morning, afternoon and evening, with costs.'],
+      [15.0, 18, 'Take it as a PDF, a spreadsheet or to your calendar.'],
+      [18, 21, 'Fairuno: your trip planned in a few taps.'],
+      [21, 23.7, 'Launching January 1, 2027. Turn on notifications!'],
+    ],
+  },
+}[LANG];
+
+/* Telas (prints reais) */
+const SHOTS = ['1-vazio', '2-busca', '3-destino', '4-cal', '5-cal-jan', '6-cal-ida', '7-datas', '8-sugestoes', '9-int0', '9-int1', '9-int2', '9-int3', '10-botao', '11-criando', '13-res-inteiro'];
+/* Toques, em px da imagem (780 de largura); no resultado, px da página inteira */
+const TAPS = {
+  pt: { para: [422, 1040], opcao: [390, 1178], ida: [222, 1160], proximo: [640, 874], dia15: [556, 1214], dia17: [141, 1350], chip0: [259, 416], chip1: [190, 520], chip2: [495, 520], chip3: [226, 624], montar: [390, 1384], pdf: [556, 1819], agenda: [390, 1931] },
+  en: { para: [422, 1040], opcao: [390, 1178], ida: [222, 1160], proximo: [640, 874], dia15: [556, 1214], dia17: [141, 1350], chip0: [230, 416], chip1: [514, 416], chip2: [249, 520], chip3: [216, 624], montar: [390, 1384], pdf: [556, 1867], agenda: [390, 1979] },
+}[LANG];
+/* Linha do tempo: [início, tela] */
+const SCREEN_AT = [[0, '1-vazio'], [3.15, '2-busca'], [3.95, '3-destino'], [4.65, '4-cal'], [5.25, '5-cal-jan'], [5.75, '6-cal-ida'], [6.25, '7-datas'],
+  [6.95, '8-sugestoes'], [7.45, '9-int0'], [7.85, '9-int1'], [8.25, '9-int2'], [8.65, '9-int3'], [9.1, '10-botao'], [9.65, '11-criando'], [11.45, '13-res-inteiro']];
+/* Toques: [tempo, alvo] */
+const TAP_AT = [[3.0, 'para'], [3.8, 'opcao'], [4.5, 'ida'], [5.1, 'proximo'], [5.6, 'dia15'], [6.1, 'dia17'],
+  [7.4, 'chip0'], [7.8, 'chip1'], [8.2, 'chip2'], [8.6, 'chip3'], [9.6, 'montar'], [16.45, 'pdf'], [17.0, 'agenda']];
+/* Câmera no resultado: [tempo, centro y] (a tela mostra 1688 px de altura) */
+const RES = { pt: { dia1: 3144, dia2: 4461, export: 2094 }, en: { dia1: 3194, dia2: 4434, export: 2144 } }[LANG];
+const CAM = [[0, 844], [12.5, 844], [13.5, RES.dia1], [14.1, RES.dia1], [14.9, RES.dia2], [15.3, RES.dia2], [16.1, RES.export]];
+/* Etiquetas: [início, fim, id, tipo] */
+const CHIPS = [
+  [3.2, 4.6, 'dest', 'step'], [6.3, 7.0, 'dates', 'step'], [7.0, 9.1, 'likes', 'step'],
+  [11.7, 13.4, 'ready', 'green'], [13.6, 15.4, 'daily', 'gold'], [16.55, 17.75, 'pdf', 'green'], [17.1, 17.75, 'agenda', 'green'],
+];
+const CHIP_POS = { dest: [600, 1060], dates: [560, 1100], likes: [30, 1080], ready: [560, 380], daily: [36, 640], pdf: [620, 720], agenda: [560, 900] };
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on, d = 'block') => { el.style.display = on ? d : 'none'; };
+
+/* ---------- montagem ---------- */
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#h1').textContent = TXT.h1;
+$('#h2').textContent = TXT.h2;
+$('#tile b').textContent = TXT.month;
+$('#count span').textContent = TXT.count;
+$('#shots').innerHTML = SHOTS.map((s) => `<img data-s="${s}" src="telas/viagem-${LANG}-${s}.png" alt="">`).join('');
+for (const id of ['fixTop', 'fixBottom']) $('#' + id).style.backgroundImage = `url(telas/viagem-${LANG}-12-res-topo.png)`;
+$('#chips').innerHTML = CHIPS.map(([, , id, kind], i) => {
+  const v = TXT[id];
+  const body = kind === 'step'
+    ? `<span class="n mono">${v[0]}</span><span><small>${v[1]}</small><span>${v[2]}</span></span>`
+    : kind === 'green'
+      ? `<i>✓</i><span><small>${v[0]}</small><span>${v[1]}</span></span>`
+      : `<span><small>${v[0]}</small><span>${v[1]}</span></span>`;
+  const [x, y] = CHIP_POS[id];
+  return `<div class="chip ${kind === 'gold' ? 'gold' : kind === 'green' ? 'green' : ''}" style="left:${x}px;top:${y}px">${body}</div>`;
+}).join('');
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#soon span').textContent = TXT.soon;
+$('#date').innerHTML = [...TXT.date].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const shotEls = Object.fromEntries([...document.querySelectorAll('#shots img')].map((el) => [el.dataset.s, el]));
+const chipEls = [...document.querySelectorAll('.chip')];
+const dateEls = [...document.querySelectorAll('#date span')];
+const DAYS = ['15', '16', '17', '✓'];
+
+/* Câmera interpolada entre os pontos da lista */
+function camAt(t) {
+  let k = 0;
+  while (k < CAM.length - 1 && CAM[k + 1][0] <= t) k++;
+  const a = CAM[k], b = CAM[k + 1] ?? a;
+  const p = b === a ? 0 : inOut(seg(t, a[0], b[0]));
+  return a[1] + (b[1] - a[1]) * p;
+}
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // 0 · gancho (0–2,2 s)
+  const hookOn = t < 2.25;
+  show($('#hookWrap'), hookOn);
+  if (hookOn) {
+    css($('#hookWrap'), { opacity: 1 - seg(t, 2.0, 2.25) });
+    css($('#brandbar'), { opacity: seg(t, 0.05, 0.35) });
+    const k1 = outBack(seg(t, 0.1, 0.45));
+    css($('#h1'), { opacity: seg(t, 0.1, 0.25), transform: `translateY(${(1 - k1) * 50}px)` });
+    const tk = outBack(seg(t, 0.3, 0.65));
+    css($('#tile'), { opacity: seg(t, 0.3, 0.4), transform: `scale(${0.6 + 0.4 * tk}) rotate(${(1 - tk) * -8}deg)` });
+    const idx = Math.min(DAYS.length - 1, Math.max(0, Math.floor((t - 0.45) / 0.3)));
+    const day = $('#tile span');
+    if (day.textContent !== DAYS[idx]) day.textContent = DAYS[idx];
+    const flip = ((t - 0.45) / 0.3) % 1;
+    css(day, { transform: `scaleY(${t > 0.45 && idx < DAYS.length - 1 ? 0.55 + 0.45 * outCubic(Math.min(1, flip * 3)) : 1})`, color: idx === DAYS.length - 1 ? '#10B981' : '#0B2545' });
+    const k2 = outBack(seg(t, 1.2, 1.55));
+    css($('#h2'), { opacity: seg(t, 1.2, 1.3), transform: `scale(${0.7 + 0.3 * k2})` });
+  }
+
+  // celular (2–18 s)
+  const phoneOn = t >= 1.95 && t < 18;
+  show($('#phone'), phoneOn);
+  if (phoneOn) {
+    const up = outCubic(seg(t, 2.0, 2.5));
+    const down = inOut(seg(t, 17.5, 17.95));
+    css($('#phone'), { transform: `translateY(${(1 - up) * 1300 + down * 1300}px) rotate(${(1 - up) * 6}deg)` });
+    // tela atual, com troca rápida
+    let cur = 0;
+    while (cur < SCREEN_AT.length - 1 && SCREEN_AT[cur + 1][0] <= t) cur++;
+    const [start, name] = SCREEN_AT[cur];
+    const prev = cur > 0 ? SCREEN_AT[cur - 1][1] : null;
+    const fade = seg(t, start, start + 0.12);
+    for (const [s, el] of Object.entries(shotEls)) el.style.opacity = s === name ? fade : s === prev ? 1 - fade : 0;
+    // resultado: topo e barra de baixo do app ficam fixos
+    const fixed = name === '13-res-inteiro' ? fade : 0;
+    $('#fixTop').style.opacity = fixed;
+    $('#fixBottom').style.opacity = fixed;
+    // câmera
+    const fy = camAt(t);
+    css($('#view'), { transform: `scale(${500 / 780})` });
+    css($('#cam'), { transform: `translate(0px, ${844 - fy}px)` });
+    // dedo
+    const tap = TAP_AT.find(([a]) => t >= a - 0.45 && t < a + 0.35);
+    if (tap) {
+      const [a, target] = tap;
+      const [x, y] = TAPS[target];
+      const press = t >= a && t < a + 0.12;
+      css($('#finger'), { left: `${x}px`, top: `${y + (1 - outCubic(seg(t, a - 0.45, a - 0.1))) * 120}px`, opacity: seg(t, a - 0.45, a - 0.3) * (1 - seg(t, a + 0.2, a + 0.35)), transform: `scale(${press ? 0.82 : 1})` });
+      const r = seg(t, a, a + 0.35);
+      css($('#ripple'), { left: `${x}px`, top: `${y}px`, opacity: t >= a ? 0.9 * (1 - r) : 0, transform: `scale(${1 + 1.2 * r})` });
+    } else {
+      css($('#finger'), { opacity: 0 });
+      css($('#ripple'), { opacity: 0 });
+    }
+  }
+  const ck = outBack(seg(t, 2.4, 2.75));
+  css($('#count'), { opacity: seg(t, 2.4, 2.5) * (1 - seg(t, 9.2, 9.5)), transform: `scale(${0.6 + 0.4 * ck})` });
+
+  // etiquetas
+  CHIPS.forEach(([a, b], i) => {
+    const el = chipEls[i];
+    const k = outBack(seg(t, a, a + 0.3));
+    const o = seg(t, a, a + 0.08) * (1 - seg(t, b - 0.12, b));
+    el.style.opacity = o;
+    el.style.display = o > 0 ? 'flex' : 'none';
+    el.style.transform = `scale(${0.6 + 0.4 * k}) rotate(${(1 - k) * -6}deg)`;
+  });
+
+  // marca (18–24 s), igual aos outros vídeos
+  show($('#brand'), t >= 17.9);
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0 });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.55 * (1 - seg(t, 17.95, 18.35)) * (t >= 17.95 ? 1 : 0) });
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#soon'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  dateEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= dateEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2]}</span>` : '';
+  if (subs.innerHTML !== html) subs.innerHTML = html;
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.COVER = COVER;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, '15 16 17 ✓ 2027')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Você já ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  const bg = new Image(); bg.src = `telas/viagem-${LANG}-12-res-topo.png`;
+  await Promise.all([...document.images, bg].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(COVER));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>América do Sul em 7 moedas · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-america.wav).
+  Sete destinos, 2,2 s cada: foto do ponto turístico (Wikimedia Commons, crédito na tela) e a cédula do país
+  desenhada como no app (ilustração simplificada: cor, valor e motivo; não reproduz a nota de verdade).
+  As cédulas e cores vêm de src/data/worldMoney.ts e mockData.ts. O bolívar venezuelano não está entre as
+  moedas do app: a nota dele segue o mesmo estilo, mas o vídeo não diz que o app tem carteira em bolívar.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0B2545; color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  /* 0 · gancho */
+  #hookWrap { position: absolute; inset: 0; display: none; background: radial-gradient(circle at 50% 42%, #163A66 0%, #0B2545 55%, #071A33 100%); }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; }
+  #brandbar svg { width: 78px; height: 78px; }
+  #h1 { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-size: 112px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+  #h2 { position: absolute; left: 0; right: 0; top: 610px; text-align: center; font-size: 76px; font-weight: 800; letter-spacing: -.02em; color: #FCD34D; }
+  #fan { position: absolute; left: 540px; top: 1180px; }
+  #fan .note { position: absolute; width: 560px; left: -280px; top: -130px; transform-origin: 50% 140%; }
+
+  /* Destinos */
+  .slide { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .slide img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  .slide .shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, rgba(5,16,31,.78) 0%, rgba(5,16,31,.15) 30%, rgba(5,16,31,0) 48%, rgba(5,16,31,.35) 70%, rgba(5,16,31,.82) 100%); }
+  .place { position: absolute; left: 80px; right: 80px; top: 200px; }
+  .place .idx { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 6px 18px; font-size: 34px; font-weight: 700; letter-spacing: .1em; }
+  .place .city { display: block; margin-top: 22px; font-size: 104px; font-weight: 800; letter-spacing: -.035em; line-height: 1; text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+  .place .country { display: block; margin-top: 12px; font-size: 54px; font-weight: 700; color: #7DD3FC; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+  .credit { position: absolute; right: 40px; top: 1880px; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.75); text-shadow: 0 1px 6px rgba(0,0,0,.9); text-align: right; }
+  .slide .note { position: absolute; left: 190px; width: 700px; top: 1050px; filter: drop-shadow(0 26px 40px rgba(0,0,0,.55)); }
+  .cur { position: absolute; left: 0; right: 0; top: 1432px; text-align: center; }
+  .cur span { display: inline-flex; align-items: center; gap: 16px; background: #fff; color: #0B2545; border-radius: 22px; padding: 14px 28px; font-size: 42px; font-weight: 800; box-shadow: 0 16px 50px rgba(0,0,0,.4); }
+  .cur b { background: #0B2545; color: #fff; border-radius: 10px; padding: 2px 12px; font-size: 32px; font-family: 'IBM Plex Mono', monospace; }
+
+  /* Marca (igual aos outros vídeos) */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; background: #0B2545; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #soon { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #soon span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .25em; }
+  #date { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 104px; font-weight: 700; white-space: pre; }
+  #date span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* Legenda: centralizada, caixa preta 82 %, 52 px, até 2 linhas (igual aos outros) */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; z-index: 20; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="hookWrap">
+    <div id="brandbar"></div>
+    <div id="h1"></div>
+    <div id="h2"></div>
+    <div id="fan"></div>
+  </div>
+  <div id="slides"></div>
+
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="soon"><span class="mono"></span></div>
+    <div id="date" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const MUSIC = 'musica-america.wav';
+/** Capa: Machu Picchu com a nota de 50 soles */
+const COVER = 9.9;
+const START = 2.2;
+const STEP = 2.2;
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+/*
+ * Destinos. note: [valor, largura mm, altura mm, papel, tinta, motivo, emissor, palavras] (mesmos dados do app).
+ * Fotos: Wikimedia Commons. pos = object-position da foto; zoom = Ken Burns [início, fim].
+ */
+const PLACES = [
+  { id: 'santiago', pos: '50% 60%', zoom: [1.12, 1.0], author: 'Sunlex', lic: 'CC BY 3.0',
+    city: { pt: 'Santiago', en: 'Santiago' }, country: { pt: 'Chile', en: 'Chile' }, code: 'CLP', curName: { pt: 'Peso chileno', en: 'Chilean peso' },
+    note: [10000, 141, 70, '#D9E3F1', '#2F5597', '🦅', 'BANCO CENTRAL DE CHILE', 'PESOS'] },
+  { id: 'buenos-aires', pos: '47% 50%', zoom: [1.04, 1.14], author: 'Dpalma01', lic: 'CC BY-SA 4.0',
+    city: { pt: 'Buenos Aires', en: 'Buenos Aires' }, country: { pt: 'Argentina', en: 'Argentina' }, code: 'ARS', curName: { pt: 'Peso argentino', en: 'Argentine peso' },
+    note: [1000, 155, 65, '#F1E1CC', '#A8611F', '🐦', 'BANCO CENTRAL DE LA REPÚBLICA ARGENTINA', 'PESOS'] },
+  { id: 'uyuni', pos: '44% 50%', zoom: [1.14, 1.02], author: 'Mario Falcetti', lic: 'CC BY-SA 4.0',
+    city: { pt: 'Salar de Uyuni', en: 'Uyuni Salt Flat' }, country: { pt: 'Bolívia', en: 'Bolivia' }, code: 'BOB', curName: { pt: 'Boliviano', en: 'Boliviano' },
+    note: [200, 152, 69, '#ECE1D4', '#7A5530', '🦙', 'BANCO CENTRAL DE BOLIVIA', 'BOLIVIANOS'] },
+  { id: 'machu-picchu', pos: '50% 50%', origin: '50% 100%', zoom: [1.26, 1.36], author: 'Martin St-Amant', lic: 'CC BY-SA 3.0',
+    city: { pt: 'Cusco', en: 'Cusco' }, country: { pt: 'Peru · Machu Picchu', en: 'Peru · Machu Picchu' }, code: 'PEN', curName: { pt: 'Sol', en: 'Sol' },
+    note: [50, 150, 65, '#F1DCE3', '#A03E63', '🏺', 'BANCO CENTRAL DE RESERVA DEL PERÚ', 'SOLES'] },
+  { id: 'salto-angel', pos: '45% 40%', zoom: [1.14, 1.02], author: 'Paulo Capiotti', lic: 'CC BY-SA 2.0',
+    city: { pt: 'Salto Ángel', en: 'Angel Falls' }, country: { pt: 'Venezuela', en: 'Venezuela' }, code: 'VES', curName: { pt: 'Bolívar', en: 'Bolívar' },
+    note: [100, 156, 69, '#E3EAD8', '#4E6B2C', '🌸', 'BANCO CENTRAL DE VENEZUELA', 'BOLÍVARES'] },
+  { id: 'asuncion', pos: '60% 50%', origin: '58% 100%', zoom: [1.36, 1.46], author: 'Office of the President, ROC (Taiwan)', lic: 'CC BY 2.0',
+    city: { pt: 'Assunção', en: 'Asunción' }, country: { pt: 'Paraguai', en: 'Paraguay' }, code: 'PYG', curName: { pt: 'Guarani', en: 'Guaraní' },
+    note: [50000, 160, 70, '#E9E4D1', '#7A6A2A', '🎸', 'BANCO CENTRAL DEL PARAGUAY', 'GUARANÍES'] },
+  { id: 'sao-paulo', pos: '50% 50%', zoom: [1.12, 1.0], author: 'Yeuxpapilon', lic: 'CC0',
+    city: { pt: 'São Paulo', en: 'São Paulo' }, country: { pt: 'Brasil', en: 'Brazil' }, code: 'BRL', curName: { pt: 'Real', en: 'Real' },
+    note: [50, 149, 70, '#F3DFCB', '#A24F17', '🐆', 'BANCO CENTRAL DO BRASIL', 'CINQUENTA REAIS'] },
+];
+
+const TXT = {
+  pt: {
+    h1: 'América do Sul', h2: '7 destinos, 7 moedas',
+    soon: 'EM BREVE', date: '01 JAN 2027', bio: 'ative as notificações ↓',
+    subs: [
+      [0, 2.2, '[♪ música latina animada]', 'cue'],
+      [2.2, 4.4, 'Chile: peso chileno.'],
+      [4.4, 6.6, 'Argentina: peso argentino.'],
+      [6.6, 8.8, 'Bolívia: boliviano.'],
+      [8.8, 11.0, 'Peru: sol.'],
+      [11.0, 13.2, 'Venezuela: bolívar.'],
+      [13.2, 15.4, 'Paraguai: guarani.'],
+      [15.4, 18, 'E no Brasil: real.'],
+      [18, 21, 'Fairuno: o preço justo em cada destino.'],
+      [21, 23.7, 'Dia 1º de janeiro de 2027. Ative as notificações!'],
+    ],
+  },
+  en: {
+    h1: 'South America', h2: '7 places, 7 currencies',
+    soon: 'COMING SOON', date: 'JAN 01 2027', bio: 'turn on notifications ↓',
+    subs: [
+      [0, 2.2, '[♪ upbeat Latin music]', 'cue'],
+      [2.2, 4.4, 'Chile: Chilean peso.'],
+      [4.4, 6.6, 'Argentina: Argentine peso.'],
+      [6.6, 8.8, 'Bolivia: boliviano.'],
+      [8.8, 11.0, 'Peru: sol.'],
+      [11.0, 13.2, 'Venezuela: bolívar.'],
+      [13.2, 15.4, 'Paraguay: guaraní.'],
+      [15.4, 18, 'And Brazil: real.'],
+      [18, 21, 'Fairuno: the fair price wherever you go.'],
+      [21, 23.7, 'Launching January 1, 2027. Turn on notifications!'],
+    ],
+  },
+}[LANG];
+
+/* ---------- cédula (mesmo desenho do componente Banknote do app) ---------- */
+const fitFont = (value, max, width) => Math.min(max, width / (String(value).length * 0.62));
+const rgb01 = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map((v) => v.toFixed(3)); };
+function guilloche(W, H, seed) {
+  const lines = 18, period = W / (2.5 + (seed % 3) * 0.5);
+  return Array.from({ length: lines }, (_, i) => {
+    const y0 = (H / (lines - 1)) * i, amp = 3 + ((i * 7 + seed) % 4);
+    let d = `M0 ${y0.toFixed(1)}`;
+    for (let x = 3; x <= W + 3; x += 3) d += `L${x} ${(y0 + amp * Math.sin((x / period) * 2 * Math.PI + i * 0.55)).toFixed(1)}`;
+    return d;
+  });
+}
+function rosette(cx, cy, radius, amp, petals) {
+  let d = '';
+  for (let deg = 0; deg <= 360; deg += 2) { const t = (deg * Math.PI) / 180, r = radius + amp * Math.sin(petals * t); d += `${deg ? 'L' : 'M'}${(cx + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`; }
+  return d + 'Z';
+}
+let noteSeq = 0;
+function noteSvg([value, wMm, hMm, paper, ink, emoji, issuer, words]) {
+  const id = 'n' + noteSeq++, W = wMm * 2, H = hMm * 2, [r, g, b] = rgb01(ink);
+  const waves = guilloche(W, H, value).map((d) => `<path d="${d}"/>`).join('');
+  const ros = [0, 1, 2].map((k) => `<path d="${rosette(W * 0.17, H * 0.38, 20 + k * 6, 3 + k, 12 + k * 4)}"/>`).join('');
+  return `<svg class="note" viewBox="0 0 ${W} ${H}" style="direction:ltr">
+    <defs>
+      <filter id="${id}e" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${r}  0 0 0 0 ${g}  0 0 0 0 ${b}  -0.45 -0.45 -0.45 1.4 0"/></filter>
+      <linearGradient id="${id}t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${ink}" stop-opacity=".2"/><stop offset=".6" stop-color="${ink}" stop-opacity=".06"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></linearGradient>
+      <clipPath id="${id}c"><rect width="${W}" height="${H}" rx="4"/></clipPath>
+    </defs>
+    <g clip-path="url(#${id}c)" font-family="'Plus Jakarta Sans', Arial, sans-serif">
+      <rect width="${W}" height="${H}" fill="${paper}"/><rect width="${W}" height="${H}" fill="url(#${id}t)"/>
+      <g fill="none" stroke="${ink}" stroke-width=".6" opacity=".22">${waves}</g>
+      <rect x="${W * 0.74}" width="${W * 0.26}" height="${H}" fill="#fff" opacity=".5"/>
+      <ellipse cx="${W * 0.87}" cy="${H * 0.46}" rx="${W * 0.08}" ry="${H * 0.3}" fill="${ink}" opacity=".07"/>
+      <line x1="${W * 0.7}" x2="${W * 0.7}" y1="0" y2="${H}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".45"/>
+      <g fill="none" stroke="${ink}" stroke-width=".7" opacity=".4">${ros}</g>
+      <text x="${W * 0.17}" y="${H * 0.38}" text-anchor="middle" dominant-baseline="central" font-size="${fitFont(value, H * 0.34, W * 0.3)}" font-weight="800" fill="${ink}" letter-spacing="-1">${value}</text>
+      <text x="${W * 0.46}" y="${H * 0.56}" text-anchor="middle" dominant-baseline="central" font-size="${H * 0.58}" filter="url(#${id}e)">${emoji}</text>
+      <text x="${W * 0.95}" y="${H * 0.88}" text-anchor="end" font-size="${fitFont(value, H * 0.2, W * 0.2)}" font-weight="800" fill="${ink}">${value}</text>
+      <text x="${W * 0.5}" y="${H * 0.13}" text-anchor="middle" font-size="${H * 0.068}" font-weight="700" fill="${ink}" letter-spacing="1.2">${issuer}</text>
+      <text x="${W * 0.06}" y="${H * 0.9}" font-size="${H * 0.075}" font-weight="700" fill="${ink}" letter-spacing=".8">${words}</text>
+      <rect x="3" y="3" width="${W - 6}" height="${H - 6}" rx="3" fill="none" stroke="${ink}" stroke-opacity=".3"/>
+    </g></svg>`;
+}
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on, d = 'block') => { el.style.display = on ? d : 'none'; };
+
+/* ---------- montagem ---------- */
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#h1').textContent = TXT.h1;
+$('#h2').textContent = TXT.h2;
+$('#fan').innerHTML = PLACES.map((p) => noteSvg(p.note)).join('');
+$('#slides').innerHTML = PLACES.map((p, i) => `
+  <div class="slide" data-i="${i}">
+    <img class="photo" src="fotos/${p.id}.jpg" alt="" style="object-position:${p.pos};transform-origin:${p.origin ?? '50% 50%'}">
+    <div class="shade"></div>
+    <div class="place"><span class="idx mono">${i + 1}/7</span><span class="city">${p.city[LANG]}</span><span class="country">${p.country[LANG]}</span></div>
+    ${noteSvg(p.note)}
+    <div class="cur"><span><b>${p.code}</b>${p.curName[LANG]}</span></div>
+    <div class="credit">Foto: ${p.author} · ${p.lic} · Wikimedia Commons</div>
+  </div>`).join('');
+if (LANG === 'en') document.querySelectorAll('.credit').forEach((el) => { el.textContent = el.textContent.replace('Foto:', 'Photo:'); });
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#soon span').textContent = TXT.soon;
+$('#date').innerHTML = [...TXT.date].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const slides = [...document.querySelectorAll('.slide')];
+const fanNotes = [...document.querySelectorAll('#fan .note')];
+const dateEls = [...document.querySelectorAll('#date span')];
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // 0 · gancho (0–2,2 s): título e as 7 cédulas abrindo em leque
+  const hookOn = t < START + 0.3;
+  show($('#hookWrap'), hookOn);
+  if (hookOn) {
+    css($('#brandbar'), { opacity: seg(t, 0.05, 0.35) });
+    const k1 = outBack(seg(t, 0.1, 0.5));
+    css($('#h1'), { opacity: seg(t, 0.1, 0.25), transform: `translateY(${(1 - k1) * 60}px)` });
+    const k2 = outBack(seg(t, 0.45, 0.8));
+    css($('#h2'), { opacity: seg(t, 0.45, 0.55), transform: `scale(${0.7 + 0.3 * k2})` });
+    fanNotes.forEach((el, i) => {
+      const a = 0.6 + i * 0.12;
+      const k = outBack(seg(t, a, a + 0.4));
+      const angle = (i - 3) * 9 * k;
+      css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * 500}px) rotate(${angle}deg)` });
+    });
+  }
+
+  // destinos (2,2–17,6 s): troca com um deslize; a foto aproxima ou afasta devagar
+  slides.forEach((el, i) => {
+    const a = START + i * STEP;
+    const b = a + STEP;
+    const last = i === slides.length - 1;
+    const on = t >= a - 0.01 && t < (last ? 18.0 : b + 0.3);
+    show(el, on);
+    if (!on) return;
+    const p = PLACES[i];
+    const inK = outCubic(seg(t, a, a + 0.35));
+    // entra por cima da anterior, deslizando da direita
+    css(el, { transform: `translateX(${(1 - inK) * 1080}px)`, zIndex: 10 + i, opacity: 1 });
+    const z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * seg(t, a, b + 0.3);
+    css(el.querySelector('.photo'), { transform: `scale(${z})` });
+    // nome do lugar
+    const nk = outBack(seg(t, a + 0.2, a + 0.55));
+    css(el.querySelector('.place'), { opacity: seg(t, a + 0.2, a + 0.3), transform: `translateY(${(1 - nk) * -50}px)` });
+    // cédula: chega girando e balança de leve
+    const ck = outBack(seg(t, a + 0.35, a + 0.8));
+    const sway = Math.sin((t - a) * 2.6) * 2.2;
+    css(el.querySelector('.note'), { opacity: seg(t, a + 0.35, a + 0.45), transform: `translate(${(1 - ck) * 700}px, ${(1 - ck) * 160 + Math.sin((t - a) * 2) * 8}px) rotate(${(1 - ck) * 30 - 4 + sway}deg) scale(${0.7 + 0.3 * ck})` });
+    const mk = outBack(seg(t, a + 0.65, a + 0.95));
+    css(el.querySelector('.cur'), { opacity: seg(t, a + 0.65, a + 0.75), transform: `scale(${0.6 + 0.4 * mk})` });
+    css(el.querySelector('.credit'), { opacity: seg(t, a + 0.3, a + 0.6) });
+  });
+
+  // marca (18–24 s), igual aos outros vídeos
+  show($('#brand'), t >= 17.9);
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0, zIndex: 30 });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.55 * (1 - seg(t, 17.95, 18.35)) * (t >= 17.95 ? 1 : 0), zIndex: 31 });
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#soon'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  dateEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= dateEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2]}</span>` : '';
+  if (subs.innerHTML !== html) subs.innerHTML = html;
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+  subs.style.zIndex = 40;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.COVER = COVER;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, '1/7 CLP ARS BOB PEN VES PYG BRL 2027')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'América Ángel Assunção ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(COVER));
+}
+</script>
+</body>
+</html>

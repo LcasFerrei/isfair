@@ -1388,6 +1388,84 @@ Real app screens with a sample wallet.
     },
   },
   {
+    id: "monte-sua-viagem",
+    title: {
+      pt: "Reel: monte sua viagem com a IA (24 s, com música e legendas)",
+      en: "Reel: plan your trip with AI (24 s, music and captions)",
+    },
+    caption: {
+      pt: `Planejar viagem dá trabalho? Deixa com a IA. ✈️
+
+No Fairuno você escolhe o destino, as datas e marca o que quer fazer. A IA monta o roteiro dia a dia (manhã, tarde e noite), com o custo estimado de cada passeio.
+
+Depois é só levar em PDF, em planilha ou direto para a agenda do celular. 📅
+
+Dia 01/01 chega o Fairuno. Ative as notificações 🔔
+
+Telas reais do app com um roteiro de exemplo para Lisboa. Os valores são estimativas.
+
+#fairuno #viagem #roteirodeviagem #lisboa #portugal #dicasdeviagem #embreve`,
+      en: `Trip planning feels like work? Let AI do it. ✈️
+
+In Fairuno you pick the destination, the dates and what you'd like to do. AI builds a day-by-day itinerary (morning, afternoon and evening), with the estimated cost of each activity.
+
+Then take it as a PDF, a spreadsheet or straight to your phone's calendar. 📅
+
+Fairuno lands on Jan 1. Turn on notifications 🔔
+
+Real app screens with a sample Lisbon itinerary. Costs are estimates.
+
+#fairuno #travel #itinerary #lisbon #portugal #traveltips #comingsoon`,
+    },
+  },
+  {
+    id: "america-do-sul",
+    title: {
+      pt: "Reel: América do Sul em 7 moedas (24 s, com música e legendas)",
+      en: "Reel: South America in 7 currencies (24 s, music and captions)",
+    },
+    caption: {
+      pt: `Mochilão pela América do Sul? Cada parada, uma moeda. 🌎
+
+🇨🇱 Santiago: peso chileno
+🇦🇷 Buenos Aires: peso argentino
+🇧🇴 Salar de Uyuni: boliviano
+🇵🇪 Cusco: sol
+🇻🇪 Salto Ángel: bolívar
+🇵🇾 Assunção: guarani
+🇧🇷 São Paulo: real
+
+O Fairuno mostra o preço justo na moeda local e tem carteira para 20 moedas, entre elas o peso argentino, o peso chileno, o boliviano, o sol, o guarani e o real.
+
+Salva pra próxima viagem e marca quem vai junto! 👇
+
+Dia 01/01 chega o Fairuno. Ative as notificações 🔔
+
+Cédulas ilustradas no estilo do app (não são reproduções). Fotos: Sunlex, Dpalma01, Mario Falcetti, Martin St-Amant, Paulo Capiotti, Office of the President ROC (Taiwan) e Yeuxpapilon, via Wikimedia Commons (CC BY, CC BY-SA e CC0).
+
+#fairuno #mochilao #americadosul #viagem #santiago #buenosaires #cusco #uyuni #embreve`,
+      en: `Backpacking South America? Every stop, a new currency. 🌎
+
+🇨🇱 Santiago: Chilean peso
+🇦🇷 Buenos Aires: Argentine peso
+🇧🇴 Uyuni Salt Flat: boliviano
+🇵🇪 Cusco: sol
+🇻🇪 Angel Falls: bolívar
+🇵🇾 Asunción: guaraní
+🇧🇷 São Paulo: real
+
+Fairuno shows the fair price in the local currency and has wallets for 20 currencies, including the Argentine peso, Chilean peso, boliviano, sol, guaraní and real.
+
+Save it for your next trip and tag who's coming! 👇
+
+Fairuno lands on Jan 1. Turn on notifications 🔔
+
+Banknotes illustrated in the app's style (not reproductions). Photos: Sunlex, Dpalma01, Mario Falcetti, Martin St-Amant, Paulo Capiotti, Office of the President ROC (Taiwan) and Yeuxpapilon, via Wikimedia Commons (CC BY, CC BY-SA and CC0).
+
+#fairuno #backpacking #southamerica #travel #santiago #buenosaires #cusco #uyuni #comingsoon`,
+    },
+  },
+  {
     id: "gorjeta-pelo-mundo",
     title: {
       pt: "Reel: gorjeta pelo mundo (24 s, com música e legendas)",

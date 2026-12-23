@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:02,200
+[♪ música latina animada]
+
+2
+00:00:02,200 --> 00:00:04,400
+Chile: peso chileno.
+
+3
+00:00:04,400 --> 00:00:06,600
+Argentina: peso argentino.
+
+4
+00:00:06,600 --> 00:00:08,800
+Bolívia: boliviano.
+
+5
+00:00:08,800 --> 00:00:11,000
+Peru: sol.
+
+6
+00:00:11,000 --> 00:00:13,200
+Venezuela: bolívar.
+
+7
+00:00:13,200 --> 00:00:15,400
+Paraguai: guarani.
+
+8
+00:00:15,400 --> 00:00:18,000
+E no Brasil: real.
+
+9
+00:00:18,000 --> 00:00:21,000
+Fairuno: o preço justo em cada destino.
+
+10
+00:00:21,000 --> 00:00:23,700
+Dia 1º de janeiro de 2027. Ative as notificações!

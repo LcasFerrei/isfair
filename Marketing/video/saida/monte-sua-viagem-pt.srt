@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:02,200
+[♪ música animada]
+
+2
+00:00:02,200 --> 00:00:04,600
+Escolha o destino: Lisboa.
+
+3
+00:00:04,600 --> 00:00:06,900
+Depois, as datas da ida e da volta.
+
+4
+00:00:06,900 --> 00:00:09,300
+A IA sugere passeios. Marque os que curtir.
+
+5
+00:00:09,300 --> 00:00:11,500
+Toque em "Montar meu roteiro" e a IA faz o resto.
+
+6
+00:00:11,500 --> 00:00:15,000
+Roteiro dia a dia: manhã, tarde e noite, com custos.
+
+7
+00:00:15,000 --> 00:00:18,000
+Leve em PDF, planilha ou direto na agenda.
+
+8
+00:00:18,000 --> 00:00:21,000
+Fairuno: sua viagem planejada em poucos toques.
+
+9
+00:00:21,000 --> 00:00:23,700
+Dia 1º de janeiro de 2027. Ative as notificações!

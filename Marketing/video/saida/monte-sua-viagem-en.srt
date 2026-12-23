@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:02,200
+[♪ upbeat music]
+
+2
+00:00:02,200 --> 00:00:04,600
+Pick your destination: Lisbon.
+
+3
+00:00:04,600 --> 00:00:06,900
+Then your departure and return dates.
+
+4
+00:00:06,900 --> 00:00:09,300
+AI suggests things to do. Tap the ones you like.
+
+5
+00:00:09,300 --> 00:00:11,500
+Tap "Build my itinerary" and AI does the rest.
+
+6
+00:00:11,500 --> 00:00:15,000
+Day by day: morning, afternoon and evening, with costs.
+
+7
+00:00:15,000 --> 00:00:18,000
+Take it as a PDF, a spreadsheet or to your calendar.
+
+8
+00:00:18,000 --> 00:00:21,000
+Fairuno: your trip planned in a few taps.
+
+9
+00:00:21,000 --> 00:00:23,700
+Launching January 1, 2027. Turn on notifications!
