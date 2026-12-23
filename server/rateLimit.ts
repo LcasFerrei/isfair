@@ -2,7 +2,8 @@ import { adminClient, hashIp, type ServerEnv } from './supabaseAdmin.js';
 
 /*
  * Limite de uso das rotas que gastam a cota do Gemini (tabela `api_calls`, ver supabase/rate_limits.sql).
- * Sem Supabase configurado ou se o banco falhar, deixa passar: o limite protege a cota, não pode derrubar o app.
+ * Sem Supabase configurado, ou se o banco falhar ou demorar, conta na memória do servidor (memoryLimit):
+ * o app não para, e um script não consegue gastar a cota do Gemini sem limite.
  */
 
 export type LimitedRoute = 'identify' | 'estimate' | 'trip' | 'suggest';
@@ -20,13 +21,33 @@ const DB_TIMEOUT_MS = 1_500;
 
 const tooMany = { status: 429, body: { code: 'rateLimit', error: 'Muitos pedidos. Tente de novo mais tarde.' } };
 
+/**
+ * Reserva quando o banco não responde: mesmos limites por IP, contados na memória desta instância do servidor.
+ * Cada instância da Vercel tem a sua contagem, então é menos preciso que o banco, mas segura abuso.
+ */
+const memory = new Map<string, number[]>();
+function memoryLimit(route: LimitedRoute, ip: string | undefined) {
+  const now = Date.now();
+  const hourAgo = now - 60 * 60 * 1000;
+  const key = `${route}:${ip ?? 'sem-ip'}`;
+  const recent = (memory.get(key) ?? []).filter((at) => at > hourAgo);
+  if (recent.length >= PER_IP_PER_HOUR[route]) {
+    memory.set(key, recent);
+    return tooMany;
+  }
+  recent.push(now);
+  memory.set(key, recent);
+  if (memory.size > 5_000) for (const [k, list] of memory) if (!list.some((at) => at > hourAgo)) memory.delete(k);
+  return null;
+}
+
 /** Devolve a resposta 429 se passou do limite; null se pode seguir (e já conta este pedido). */
 export async function checkRateLimit(route: LimitedRoute, ip: string | undefined, env: RateLimitEnv) {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<null>((resolve) => {
+  const timeout = new Promise<typeof tooMany | null>((resolve) => {
     timer = setTimeout(() => {
-      console.warn('[rateLimit] sem limite neste pedido: o banco demorou demais');
-      resolve(null);
+      console.warn('[rateLimit] o banco demorou demais: limite contado na memória');
+      resolve(memoryLimit(route, ip));
     }, DB_TIMEOUT_MS);
   });
   return Promise.race([countCall(route, ip, env), timeout]).finally(() => clearTimeout(timer));
@@ -35,7 +56,7 @@ export async function checkRateLimit(route: LimitedRoute, ip: string | undefined
 async function countCall(route: LimitedRoute, ip: string | undefined, env: RateLimitEnv) {
   const db = adminClient(env);
   const ipHash = hashIp(ip, env);
-  if (!db || !ipHash) return null;
+  if (!db || !ipHash) return memoryLimit(route, ip);
   try {
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const dailyLimit = Number(env.GEMINI_DAILY_LIMIT) || 0;
@@ -51,7 +72,8 @@ async function countCall(route: LimitedRoute, ip: string | undefined, env: RateL
     const { error } = await db.from('api_calls').insert({ route, ip_hash: ipHash });
     if (error) throw error;
   } catch (error) {
-    console.warn('[rateLimit] sem limite neste pedido:', (error as Error).message ?? error);
+    console.warn('[rateLimit] banco falhou, limite contado na memória:', (error as Error).message ?? error);
+    return memoryLimit(route, ip);
   }
   return null;
 }

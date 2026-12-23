@@ -116,6 +116,7 @@ export default defineConfig(({ mode }) => {
     // `npm run dev:phone` liga HTTPS: pelo IP da rede o celular só libera localização em HTTPS.
     // No computador (localhost) o navegador já libera em HTTP, sem aviso de certificado.
     plugins: [react(), ...(mode === 'phone' ? [basicSsl()] : []), apiDevServer(env), adsTxt(env)],
-    server: { host: true, port: 5173 },
+    // Só o `npm run dev:phone` abre o servidor para a rede (para testar no celular); o `npm run dev` fica só neste computador
+    server: { host: mode === 'phone', port: 5173 },
   };
 });
