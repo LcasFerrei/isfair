@@ -1,22 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_CITY, getCity } from '../data/cities';
 import { PRODUCTS, detectCurrency } from '../data/mockData';
-import { WALLET_CURRENCIES } from '../data/money';
 import { localCurrencyFor } from '../data/worldCurrencies';
 import { useLiveRates } from '../hooks/useLiveRates';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useI18n, type UiKey } from '../i18n';
-import { walletTotal } from '../lib/cash';
 import { CAR_SITE, HOTEL_SITE, carUrl, flightUrl, hotelUrl } from '../lib/bookingLinks';
 import { cityCode } from '../lib/cityCode';
 import { BookingSaver } from './Bookings';
 import { cn } from '../lib/cn';
-import { formatFx, formatMoney } from '../lib/format';
+import { formatFx } from '../lib/format';
 import { setStartAt, type StartAt } from '../lib/startTab';
 import { MAX_ADULTS } from '../lib/tripConfig';
-import { EMPTY_DRAFT, TRIP_DRAFT_KEY, validDates, type Draft } from '../lib/tripDraft';
+import { TRIP_DRAFT_KEY, handLandingDraftToApp, readLandingDraft, validDates, writeLandingDraft, type Draft } from '../lib/tripDraft';
 import { useRouter } from '../router';
-import type { City, CurrencyCode, Wallet, WalletCurrency } from '../types';
+import type { City, CurrencyCode } from '../types';
 import { CityAutocomplete } from './CityAutocomplete';
 import { DateRow } from './DateRow';
 import { ArrowRight, Bed, Camera, Car, ExternalLink, Luggage, Plane, ScanLine, Wallet as WalletIcon, type IconType } from './icons';
@@ -48,14 +46,15 @@ export function QuickPanel({ tab, onTabChange, draftVersion = 0 }: QuickPanelPro
   const { t } = useI18n();
   const { navigate } = useRouter();
   // Hotel e carro dividem a cidade e as datas: quem procura um costuma procurar o outro
-  const [stay, setStay] = useState<Stay>(firstStay);
-  const [flight, setFlight] = useState<Flight>(firstFlight);
+  // Página pública: parte só do que foi preenchido nela, nunca da viagem que está no app
+  const [stay, setStay] = useState<Stay>(() => firstStay(true));
+  const [flight, setFlight] = useState<Flight>(() => firstFlight(true));
   // Destino novo vindo da foto: hotel e carro passam a usar a mesma cidade (datas e hóspedes ficam)
   useEffect(() => {
     if (draftVersion === 0) return;
-    const { city } = firstStay();
+    const { city } = firstStay(true);
     if (city) setStay((s) => ({ ...s, city }));
-    const { to } = firstFlight();
+    const { to } = firstFlight(true);
     if (to) setFlight((f) => ({ ...f, to }));
   }, [draftVersion]);
 
@@ -178,53 +177,34 @@ function PriceTab({ onStart }: TabProps) {
   );
 }
 
-/** Só leitura: quem grava (e migra a carteira antiga) é o app */
-function readWallets(): Partial<Record<WalletCurrency, Wallet>> {
-  try {
-    const raw = localStorage.getItem('isfair:wallets');
-    if (raw) return JSON.parse(raw) as Partial<Record<WalletCurrency, Wallet>>;
-    const legacy = localStorage.getItem('isfair:wallet');
-    return legacy ? { BRL: JSON.parse(legacy) as Wallet } : {};
-  } catch {
-    return {};
-  }
-}
-
+/** Página pública: nunca mostra o saldo de quem usa o aparelho; a carteira de verdade fica dentro do app */
 function WalletTab({ onStart }: TabProps) {
   const { t } = useI18n();
-  const [wallets] = useState(readWallets);
-  const balances = WALLET_CURRENCIES.map((code) => ({ code, cents: walletTotal(wallets[code] ?? {}) })).filter((b) => b.cents > 0);
-  const empty = balances.length === 0;
-
   return (
     <Row
       action={
         <Button size="lg" className={CTA} onClick={() => onStart({ tab: 'cash' })}>
-          <WalletIcon className="h-5 w-5" /> {t(empty ? 'wallet.addMoney' : 'menu.myWallet')}
+          <WalletIcon className="h-5 w-5" /> {t('menu.myWallet')}
         </Button>
       }
     >
-      {empty ? (
-        <div className="self-center">
-          <p className="font-semibold">{t('wallet.emptyTitle')}</p>
-          <p className="mt-0.5 text-sm text-ink-2">{t('wallet.emptyText')}</p>
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-x-8 gap-y-3 self-center">
-          {balances.slice(0, 4).map(({ code, cents }) => (
-            <Datum key={code} label={code} className="text-2xl">
-              <bdi dir="ltr">{formatMoney(cents / 100, code)}</bdi>
-            </Datum>
-          ))}
-        </div>
-      )}
+      <div className="self-center">
+        <p className="font-semibold">{t('wallet.emptyTitle')}</p>
+        <p className="mt-0.5 text-sm text-ink-2">{t('wallet.emptyText')}</p>
+      </div>
     </Row>
   );
 }
 
 function TripTab({ onStart }: TabProps) {
   const { t } = useI18n();
-  const [draft, setDraft] = useLocalStorage<Draft>(TRIP_DRAFT_KEY, EMPTY_DRAFT);
+  const [draft, setDraftState] = useState<Draft>(readLandingDraft);
+  const setDraft = (update: (d: Draft) => Draft) =>
+    setDraftState((d) => {
+      const next = update(d);
+      writeLandingDraft(next);
+      return next;
+    });
   const origin = draft.origin ?? null;
   const to = draft.stops[0]?.city ?? null;
   const dates = validDates([draft.stops[0]?.arrival ?? '', draft.endDate]);
@@ -232,7 +212,14 @@ function TripTab({ onStart }: TabProps) {
   return (
     <Row
       action={
-        <Button size="lg" className={CTA} onClick={() => onStart({ tab: 'trip' })}>
+        <Button
+          size="lg"
+          className={CTA}
+          onClick={() => {
+            handLandingDraftToApp();
+            onStart({ tab: 'trip' });
+          }}
+        >
           {t('trip.create')} <ArrowRight className="h-5 w-5 rtl:-scale-x-100" />
         </Button>
       }
@@ -286,11 +273,11 @@ export interface Stay {
   adults: number;
 }
 
-/** Começa com o destino da viagem que a pessoa já estava montando, se houver */
-export function firstStay(): Stay {
+/** Começa com o destino da viagem que a pessoa já estava montando, se houver (na página inicial, só o que foi preenchido nela) */
+export function firstStay(landing = false): Stay {
   let city: City | null = null;
   try {
-    const draft = JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null;
+    const draft = landing ? readLandingDraft() : (JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null);
     city = draft?.stops?.[0]?.city ?? null;
   } catch {
     // Rascunho ilegível: começa vazio
@@ -387,11 +374,11 @@ export interface Flight {
 }
 
 /** Começa com a origem e o destino da viagem que a pessoa já estava montando, se houver */
-export function firstFlight(): Flight {
+export function firstFlight(landing = false): Flight {
   let from: City | null = null;
   let to: City | null = null;
   try {
-    const draft = JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null;
+    const draft = landing ? readLandingDraft() : (JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null);
     from = draft?.origin ?? null;
     to = draft?.stops?.[0]?.city ?? null;
   } catch {

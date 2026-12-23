@@ -10,7 +10,7 @@ import { PlaneScrollbar } from '../components/PlaneScrollbar';
 import { PlacesCarousel } from '../components/PlacesCarousel';
 import type { PlacePhoto } from '../data/places';
 import { placeCity } from '../lib/placeTrip';
-import { EMPTY_DRAFT, TRIP_DRAFT_KEY, type Draft } from '../lib/tripDraft';
+import { readLandingDraft, writeLandingDraft, type Draft } from '../lib/tripDraft';
 import { PriceRangeBar } from '../components/PriceRangeBar';
 import { PANEL_TABS, QuickPanel, type PanelTab } from '../components/QuickPanel';
 import { RateTicker } from '../components/RateTicker';
@@ -53,12 +53,8 @@ export function Landing() {
   const [draftVersion, setDraftVersion] = useState(0);
   const planPlace = (place: PlacePhoto) => {
     const city = placeCity(place, lang, info.intl);
-    let draft: Draft = EMPTY_DRAFT;
-    try {
-      draft = { ...EMPTY_DRAFT, ...(JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) ?? 'null') as Draft | null) };
-    } catch {
-      // rascunho ilegível: começa um novo
-    }
+    // Só o rascunho da própria página inicial, nunca a viagem que está no app
+    const draft = readLandingDraft();
     const next: Draft = {
       ...draft,
       multi: false,
@@ -66,11 +62,7 @@ export function Landing() {
       origin: draft.origin?.id === city.id ? null : draft.origin,
       stops: draft.stops.length ? draft.stops.map((s, i) => (i === 0 ? { ...s, city } : s)) : [{ city, arrival: '' }],
     };
-    try {
-      localStorage.setItem(TRIP_DRAFT_KEY, JSON.stringify(next));
-    } catch {
-      // sem armazenamento: o painel não tem como receber o destino
-    }
+    writeLandingDraft(next);
     setDraftVersion((v) => v + 1);
     openPanel('trip');
   };

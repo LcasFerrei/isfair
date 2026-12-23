@@ -1,8 +1,42 @@
 import { addDays, MAX_TRIP_DAYS } from './tripConfig';
 import type { City, TripBudget } from '../types';
 
-/** Onde o rascunho da viagem fica salvo: a página inicial também escreve aqui (De e Para) */
+/** Onde o rascunho da viagem do app fica salvo */
 export const TRIP_DRAFT_KEY = 'isfair:trip-form';
+
+/**
+ * Rascunho da página inicial (pública): só o que foi preenchido nela, nesta aba do navegador.
+ * Ela nunca lê a viagem que está no app; ao tocar em "Montar meu roteiro", o que foi preenchido aqui vai para o app.
+ */
+export const LANDING_DRAFT_KEY = 'isfair:landing-trip';
+
+export function readLandingDraft(): Draft {
+  try {
+    return { ...EMPTY_DRAFT, ...(JSON.parse(sessionStorage.getItem(LANDING_DRAFT_KEY) ?? 'null') as Draft | null) };
+  } catch {
+    return EMPTY_DRAFT;
+  }
+}
+
+export function writeLandingDraft(draft: Draft) {
+  try {
+    sessionStorage.setItem(LANDING_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // sem storage: fica só na tela
+  }
+}
+
+/** Leva para o app o que foi preenchido na página inicial (se algo foi) */
+export function handLandingDraftToApp() {
+  const draft = readLandingDraft();
+  const filled = draft.origin || draft.stops.some((s) => s.city || s.arrival) || draft.endDate;
+  if (!filled) return;
+  try {
+    localStorage.setItem(TRIP_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // sem storage: o app começa vazio
+  }
+}
 
 export interface Stop {
   city: City | null;

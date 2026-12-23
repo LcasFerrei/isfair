@@ -3,7 +3,7 @@ import { isAuthError, isAuthRetryableFetchError, type User } from '@supabase/sup
 import { useI18n } from '../i18n';
 import { requestWelcome } from '../lib/accountEmail';
 import { GOOGLE_AUTH_ENABLED, supabase } from '../lib/supabase';
-import { flushSync, startSync } from '../lib/sync';
+import { clearAccountData, flushSync, startSync } from '../lib/sync';
 
 export interface AuthUser {
   id: string;
@@ -173,6 +173,8 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     // Antes de sair, sobe o que ainda não foi para a conta
     await flushSync();
     // scope 'local': sai só deste aparelho; mesmo sem internet a sessão local é apagada
+    // Os dados da conta saem do aparelho (voltam da nuvem ao entrar de novo)
+    clearAccountData();
     await client.auth.signOut({ scope: 'local' });
     setUser(null);
   }, [client]);

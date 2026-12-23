@@ -60,6 +60,37 @@ type Item = { id: string; createdAt?: number };
 
 export const isSyncedKey = (key: string) => key in SYNCED;
 
+/** Dados pessoais que não sobem para a conta, mas também saem do aparelho junto com ela */
+const DEVICE_PERSONAL = [
+  'isfair:trip-form',
+  'isfair:recent-cities',
+  'isfair:notifications',
+  'isfair:fx-baseline',
+  'isfair:city-v2',
+  'isfair:wallet',
+];
+const SESSION_PERSONAL = ['isfair:start-at', 'isfair:landing-trip'];
+
+/**
+ * Ao sair da conta: apaga deste aparelho os dados dela (já estão na nuvem e voltam quando entrar de novo),
+ * para quem usar o aparelho depois não ver carteira, histórico, viagens nem reservas.
+ * O que não conseguiu subir (sem internet) fica guardado para subir na próxima vez que esta conta entrar;
+ * se outra conta entrar, a sincronização troca pelos dados dela.
+ */
+export function clearAccountData() {
+  const meta = readMeta();
+  const pending = new Set(meta.dirty);
+  for (const key of [...Object.keys(SYNCED), ...DEVICE_PERSONAL]) {
+    if (!pending.has(key)) writeLocal(key, undefined);
+  }
+  try {
+    if (pending.size === 0) localStorage.removeItem(META_KEY);
+    for (const key of SESSION_PERSONAL) sessionStorage.removeItem(key);
+  } catch {
+    // sem storage não há o que apagar
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Estado guardado no navegador                                        */
 /* ------------------------------------------------------------------ */
