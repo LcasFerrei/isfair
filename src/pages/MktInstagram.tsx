@@ -1357,6 +1357,37 @@ Price range from the app; staged scene. Photos: Mariordo (Mario Roberto Durán O
     },
   },
   {
+    id: "carteira-moedas",
+    title: {
+      pt: "Reel: a carteira em várias moedas (24 s, com música e legendas)",
+      en: "Reel: the multi-currency wallet (24 s, music and captions)",
+    },
+    caption: {
+      pt: `Viajando com real, euro, dólar e iene no mesmo bolso? 💶💴💵
+
+No Fairuno cada moeda tem a sua carteira (são 20). Na hora de pagar, o app mostra quais notas entregar e quanto de troco receber. Pagou? A carteira se atualiza sozinha.
+
+Nunca mais fique contando nota estrangeira na fila. 😅
+
+Dia 01/01 chega o Fairuno. Ative as notificações 🔔
+
+Telas reais do app com uma carteira de exemplo.
+
+#fairuno #viagem #cambio #dicasdeviagem #euro #mochilao #embreve`,
+      en: `Traveling with reais, euros, dollars and yen in one pocket? 💶💴💵
+
+In Fairuno every currency has its own wallet (20 of them). When it's time to pay, the app shows which notes to hand over and the change you get back. Paid? Your wallet updates itself.
+
+No more counting foreign notes in line. 😅
+
+Fairuno lands on Jan 1. Turn on notifications 🔔
+
+Real app screens with a sample wallet.
+
+#fairuno #travel #currency #traveltips #euro #backpacking #comingsoon`,
+    },
+  },
+  {
     id: "gorjeta-pelo-mundo",
     title: {
       pt: "Reel: gorjeta pelo mundo (24 s, com música e legendas)",

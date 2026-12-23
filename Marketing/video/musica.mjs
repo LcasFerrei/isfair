@@ -1,6 +1,7 @@
 // Trilha original do vídeo "Fairuno está chegando": sintetizada aqui, sem amostras de terceiros (livre de direitos).
-// 120 BPM, Ré maior, 24 s. Uso: node musica.mjs [saida.wav] [chegando|turista|coco]
+// 120 BPM, Ré maior, 24 s. Uso: node musica.mjs [saida.wav] [chegando|turista|coco|carteira]
 // chegando: D–A–Bm–G. turista: Bm–G–D–A, com som de "errado" em cada ✗ e "plim" em cada ✓ do vídeo.
+// carteira: harmonia do turista, com toques na tela e "plim" no troco e na carteira atualizada (vídeo carteira-moedas).
 // coco: harmonia do turista, com clique da câmera, teclas do preço, "errado" no Gringo Tax e "plim" na economia (vídeo coco-copacabana).
 import { writeFileSync } from 'node:fs';
 
@@ -205,6 +206,26 @@ if (VARIANT === 'coco') {
   }
   // "plim" duplo quando economiza (15,6 s)
   [15.6, 15.75].forEach((t0, i) => {
+    for (const [m, d] of [[88 + i * 5, 0], [95 + i * 5, 0.07]]) {
+      add(t0 + d, 0.7, (t) => Math.sin(2 * Math.PI * midi(m) * t) * Math.exp(-t / 0.2) * 0.085, i ? 0.3 : -0.3);
+    }
+  });
+}
+
+// Efeitos do vídeo "carteira em várias moedas"
+if (VARIANT === 'carteira') {
+  // toques na tela: abas de moeda, Pagar, campo do valor e "Paguei"
+  for (const t0 of [3.0, 4.1, 5.2, 6.3, 8.0, 8.8, 13.5]) {
+    let p = 0;
+    add(t0, 0.05, (t) => { const n = rnd(); const hp = n - p; p = n; return hp * Math.exp(-t / 0.006) * 0.35; }, 0.1);
+    add(t0, 0.06, (t) => Math.sin(2 * Math.PI * 2400 * t) * Math.exp(-t / 0.01) * 0.05, 0.1);
+  }
+  // moedinhas caindo no troco (11,2 s)
+  [11.2, 11.32, 11.41].forEach((t0, i) => {
+    add(t0, 0.35, (t) => (Math.sin(2 * Math.PI * (2900 + i * 400) * t) + 0.5 * Math.sin(2 * Math.PI * (4100 + i * 300) * t)) * Math.exp(-t / 0.09) * 0.05, i - 1);
+  });
+  // "plim" duplo quando a carteira se atualiza (14,6 s)
+  [14.6, 14.75].forEach((t0, i) => {
     for (const [m, d] of [[88 + i * 5, 0], [95 + i * 5, 0.07]]) {
       add(t0 + d, 0.7, (t) => Math.sin(2 * Math.PI * midi(m) * t) * Math.exp(-t / 0.2) * 0.085, i ? 0.3 : -0.3);
     }

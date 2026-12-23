@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,200
+[♪ upbeat music]
+
+2
+00:00:02,200 --> 00:00:07,500
+One wallet per currency: 20 in the app.
+
+3
+00:00:07,500 --> 00:00:10,600
+At a café in Paris, the bill is €13.50. Tap Pay.
+
+4
+00:00:10,600 --> 00:00:14,000
+Fairuno shows which notes to hand over and your change.
+
+5
+00:00:14,000 --> 00:00:18,000
+Paid? Your wallet updates itself. [ding]
+
+6
+00:00:18,000 --> 00:00:21,000
+Fairuno: your travel cash, under control.
+
+7
+00:00:21,000 --> 00:00:23,700
+Launching January 1, 2027. Turn on notifications!

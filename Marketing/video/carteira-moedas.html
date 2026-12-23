@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Carteira em várias moedas · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-carteira.wav).
+  As telas do celular são prints reais do app (pasta telas/, 390×844 com 2×), tirados com carteiras de exemplo
+  em BRL, EUR, USD, JPY e GBP. O pagamento de € 13,50 no café é o cálculo de verdade do app:
+  entregar € 14 (nota de 10 + 2 moedas de 2) e receber € 0,50 de troco.
+  Posições dos toques (px da imagem) medidas no próprio app; iguais em pt e en.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #163A66 0%, #0B2545 55%, #071A33 100%); color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+  /* 0 · gancho */
+  #hookWrap { position: absolute; inset: 0; display: none; }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; }
+  #brandbar svg { width: 78px; height: 78px; }
+  #h1 { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 96px; font-weight: 800; letter-spacing: -.03em; }
+  #tile { position: absolute; left: 270px; top: 680px; width: 540px; height: 360px; border-radius: 34px; background: rgba(255,255,255,.07); border: 4px solid rgba(255,255,255,.15); display: grid; place-items: center; overflow: hidden; }
+  #tile span { font-size: 230px; font-weight: 700; color: #F59E0B; line-height: 1; }
+  #tile::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; background: #0B2545; }
+  #h2 { position: absolute; left: 0; right: 0; top: 1090px; text-align: center; font-size: 110px; font-weight: 800; letter-spacing: -.035em; color: #FCD34D; }
+
+  /* Celular com prints reais */
+  #phone { position: absolute; left: 272px; top: 250px; width: 536px; height: 1118px; border-radius: 78px; background: #0A0A0A; box-shadow: 0 50px 120px rgba(0,0,0,.6), inset 0 0 0 4px #2A2A2A; display: none; }
+  #screen { position: absolute; left: 18px; top: 18px; width: 500px; height: 1082px; border-radius: 62px; overflow: hidden; background: #fff; }
+  #notch { position: absolute; left: 50%; top: 12px; width: 130px; height: 34px; margin-left: -65px; border-radius: 20px; background: #0A0A0A; z-index: 5; }
+  /* #view mede 780×1688 (px da imagem) e é reduzido para a tela de 500 px */
+  #view { position: absolute; left: 0; top: 0; width: 780px; height: 1688px; transform-origin: 0 0; }
+  #cam { position: absolute; left: 0; top: 0; width: 780px; transform-origin: 0 0; }
+  #cam img { position: absolute; left: 0; top: 0; width: 780px; opacity: 0; }
+  #finger { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(15,23,42,.28); border: 5px solid rgba(255,255,255,.95); box-shadow: 0 6px 20px rgba(0,0,0,.35); opacity: 0; }
+  #ripple { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 6px solid #0284C7; opacity: 0; }
+
+  /* Etiquetas por cima do celular */
+  .chip { position: absolute; display: flex; align-items: center; gap: 18px; padding: 20px 30px; border-radius: 26px; background: #fff; color: #0B2545; font-size: 44px; font-weight: 800; box-shadow: 0 20px 60px rgba(0,0,0,.4); opacity: 0; white-space: nowrap; }
+  .chip small { display: block; font-size: 26px; font-weight: 600; color: #526071; }
+  .chip .code { background: #0B2545; color: #fff; border-radius: 12px; padding: 4px 14px; font-size: 34px; }
+  .chip.gold { background: #F59E0B; }
+  .chip.green { background: #ECFDF5; color: #065F46; border: 4px solid #6EE7B7; }
+  .chip.green i { width: 72px; height: 72px; border-radius: 50%; background: #10B981; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 44px; }
+  #count { position: absolute; left: 0; right: 0; top: 160px; text-align: center; opacity: 0; }
+  #count span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 14px; padding: 10px 26px; font-size: 40px; font-weight: 700; letter-spacing: .12em; }
+
+  /* Marca (igual aos outros vídeos) */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; background: #0B2545; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #soon { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #soon span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .25em; }
+  #date { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 104px; font-weight: 700; white-space: pre; }
+  #date span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* Legenda: centralizada, caixa preta 82 %, 52 px, até 2 linhas (igual aos outros) */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; z-index: 20; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="hookWrap">
+    <div id="brandbar"></div>
+    <div id="h1"></div>
+    <div id="tile" class="mono"><span></span></div>
+    <div id="h2"></div>
+  </div>
+
+  <div id="count" class="mono"><span></span></div>
+  <div id="phone"><div id="screen">
+    <div id="notch"></div>
+    <div id="view"><div id="cam"><div id="shots"></div><div id="ripple"></div><div id="finger"></div></div></div>
+  </div></div>
+  <div id="chips"></div>
+
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="soon"><span class="mono"></span></div>
+    <div id="date" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const MUSIC = 'musica-carteira.wav';
+/** Capa: o app mostrando quais notas entregar e o troco */
+const COVER = 11.9;
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+const TXT = {
+  pt: {
+    h1: 'Viajando com', h2: 'várias moedas?', count: '20 MOEDAS',
+    cur: { brl: ['Brasil', 'BRL'], eur: ['Europa', 'EUR'], jpy: ['Japão', 'JPY'], gbp: ['Reino Unido', 'GBP'] },
+    cafe: ['Café em Paris', '€ 13,50'], hand: ['Entregue', '€ 14'], change: ['Troco certo', '€ 0,50'], updated: ['Carteira atualizada', '€ 96,50'],
+    soon: 'EM BREVE', date: '01 JAN 2027', bio: 'ative as notificações ↓',
+    subs: [
+      [0, 2.2, '[♪ música animada]', 'cue'],
+      [2.2, 7.5, 'Uma carteira para cada moeda: são 20 no app.'],
+      [7.5, 10.6, 'No café em Paris, a conta deu € 13,50. Toque em Pagar.'],
+      [10.6, 14, 'O Fairuno mostra que notas entregar e o troco certo.'],
+      [14, 18, 'Pagou? A carteira se atualiza sozinha. [plim]'],
+      [18, 21, 'Fairuno: seu dinheiro de viagem sob controle.'],
+      [21, 23.7, 'Dia 1º de janeiro de 2027. Ative as notificações!'],
+    ],
+  },
+  en: {
+    h1: 'Traveling with', h2: 'many currencies?', count: '20 CURRENCIES',
+    cur: { brl: ['Brazil', 'BRL'], eur: ['Europe', 'EUR'], jpy: ['Japan', 'JPY'], gbp: ['United Kingdom', 'GBP'] },
+    cafe: ['Café in Paris', '€13.50'], hand: ['Hand over', '€14'], change: ['Right change', '€0.50'], updated: ['Wallet updated', '€96.50'],
+    soon: 'COMING SOON', date: 'JAN 01 2027', bio: 'turn on notifications ↓',
+    subs: [
+      [0, 2.2, '[♪ upbeat music]', 'cue'],
+      [2.2, 7.5, 'One wallet per currency: 20 in the app.'],
+      [7.5, 10.6, 'At a café in Paris, the bill is €13.50. Tap Pay.'],
+      [10.6, 14, 'Fairuno shows which notes to hand over and your change.'],
+      [14, 18, 'Paid? Your wallet updates itself. [ding]'],
+      [18, 21, 'Fairuno: your travel cash, under control.'],
+      [21, 23.7, 'Launching January 1, 2027. Turn on notifications!'],
+    ],
+  },
+}[LANG];
+
+/* Telas (prints reais) e toques, em px da imagem (780 de largura) */
+const SHOTS = ['brl', 'eur', 'jpy', 'gbp', 'pagar-vazio', 'pagar', 'depois'];
+const TAPS = { tabEUR: [505, 490], arrow: [708, 490], back: [72, 490], pay: [211, 864], field: [410, 608], paid: [390, 1853] };
+/* Linha do tempo: [início, tela] */
+const SCREEN_AT = [[0, 'brl'], [3.1, 'eur'], [4.2, 'jpy'], [5.3, 'gbp'], [6.4, 'eur'], [8.1, 'pagar-vazio'], [8.95, 'pagar'], [13.65, 'depois']];
+/* Toques: [tempo, alvo] */
+const TAP_AT = [[3.0, 'tabEUR'], [4.1, 'arrow'], [5.2, 'arrow'], [6.3, 'back'], [8.0, 'pay'], [8.8, 'field'], [13.5, 'paid']];
+/* Câmera dentro da tela: [tempo, foco x, foco y, zoom] (foco no centro da tela) */
+const CAM = [[0, 390, 844, 1], [10.5, 390, 844, 1], [11.0, 390, 1090, 1], [12.7, 390, 1090, 1], [13.2, 390, 1338, 1], [13.6, 390, 1338, 1], [13.65, 390, 844, 1]];
+/* Etiquetas: [início, fim, id, x, y, lado] */
+const CHIPS = [
+  [2.5, 3.1, 'brl', 'cur'], [3.15, 4.2, 'eur', 'cur'], [4.25, 5.3, 'jpy', 'cur'], [5.35, 6.4, 'gbp', 'cur'],
+  [7.6, 10.4, 'cafe', 'gold'], [10.95, 13.3, 'hand', 'plain'], [11.25, 13.3, 'change', 'green'], [14.6, 17.6, 'updated', 'green'],
+];
+const CHIP_POS = { brl: [600, 1010], eur: [600, 1010], jpy: [600, 1010], gbp: [600, 1010], cafe: [40, 400], hand: [24, 700], change: [740, 930], updated: [380, 1020] };
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on, d = 'block') => { el.style.display = on ? d : 'none'; };
+
+/* ---------- montagem ---------- */
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#h1').textContent = TXT.h1;
+$('#h2').textContent = TXT.h2;
+$('#count span').textContent = TXT.count;
+$('#shots').innerHTML = SHOTS.map((s) => `<img data-s="${s}" src="telas/carteira-${LANG}-${s}.png" alt="">`).join('');
+$('#chips').innerHTML = CHIPS.map(([, , id, kind], i) => {
+  const [a, b] = kind === 'cur' ? TXT.cur[id] : TXT[id];
+  const body = kind === 'cur'
+    ? `<span class="code mono">${b}</span><span>${a}</span>`
+    : kind === 'green'
+      ? `<i>✓</i><span><small>${a}</small><span class="mono">${b}</span></span>`
+      : `<span><small>${a}</small><span class="mono">${b}</span></span>`;
+  const [x, y] = CHIP_POS[id];
+  return `<div class="chip ${kind === 'gold' ? 'gold' : kind === 'green' ? 'green' : ''}" data-i="${i}" style="left:${x}px;top:${y}px">${body}</div>`;
+}).join('');
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#soon span').textContent = TXT.soon;
+$('#date').innerHTML = [...TXT.date].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const shotEls = Object.fromEntries([...document.querySelectorAll('#shots img')].map((el) => [el.dataset.s, el]));
+const chipEls = [...document.querySelectorAll('.chip')];
+const dateEls = [...document.querySelectorAll('#date span')];
+const SYMBOLS = ['R$', '€', 'US$', '¥', '£'];
+
+/* Câmera interpolada entre os pontos da lista */
+function camAt(t) {
+  let k = 0;
+  while (k < CAM.length - 1 && CAM[k + 1][0] <= t) k++;
+  const a = CAM[k], b = CAM[k + 1] ?? a;
+  const p = b === a ? 0 : inOut(seg(t, a[0], b[0]));
+  return [1, 2, 3].map((i) => a[i] + (b[i] - a[i]) * p);
+}
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // 0 · gancho (0–2,2 s)
+  const hookOn = t < 2.25;
+  show($('#hookWrap'), hookOn);
+  if (hookOn) {
+    css($('#hookWrap'), { opacity: 1 - seg(t, 2.0, 2.25) });
+    css($('#brandbar'), { opacity: seg(t, 0.05, 0.35) });
+    const k1 = outBack(seg(t, 0.1, 0.45));
+    css($('#h1'), { opacity: seg(t, 0.1, 0.25), transform: `translateY(${(1 - k1) * 50}px)` });
+    const tk = outBack(seg(t, 0.3, 0.65));
+    css($('#tile'), { opacity: seg(t, 0.3, 0.4), transform: `scale(${0.6 + 0.4 * tk})` });
+    const idx = Math.min(SYMBOLS.length - 1, Math.max(0, Math.floor((t - 0.45) / 0.3)));
+    const sym = $('#tile span');
+    if (sym.textContent !== SYMBOLS[idx]) sym.textContent = SYMBOLS[idx];
+    const flip = ((t - 0.45) / 0.3) % 1;
+    css(sym, { transform: `scaleY(${t > 0.45 && idx < SYMBOLS.length - 1 ? 0.55 + 0.45 * outCubic(Math.min(1, flip * 3)) : 1})`, fontSize: SYMBOLS[idx].length > 2 ? '170px' : '230px' });
+    const k2 = outBack(seg(t, 0.9, 1.25));
+    css($('#h2'), { opacity: seg(t, 0.9, 1.0), transform: `scale(${0.7 + 0.3 * k2})` });
+  }
+
+  // celular (2–18 s)
+  const phoneOn = t >= 1.95 && t < 18;
+  show($('#phone'), phoneOn);
+  if (phoneOn) {
+    const up = outCubic(seg(t, 2.0, 2.5));
+    const down = inOut(seg(t, 17.5, 17.95));
+    css($('#phone'), { transform: `translateY(${(1 - up) * 1300 + down * 1300}px) rotate(${(1 - up) * 6}deg)` });
+    // tela atual, com troca rápida
+    let cur = 0;
+    while (cur < SCREEN_AT.length - 1 && SCREEN_AT[cur + 1][0] <= t) cur++;
+    const [start, name] = SCREEN_AT[cur];
+    const prev = cur > 0 ? SCREEN_AT[cur - 1][1] : null;
+    const fade = seg(t, start, start + 0.12);
+    for (const [s, el] of Object.entries(shotEls)) el.style.opacity = s === name ? fade : s === prev ? 1 - fade : 0;
+    // câmera
+    const [fx, fy, z] = camAt(t);
+    css($('#view'), { transform: `scale(${500 / 780})` });
+    css($('#cam'), { transform: `translate(390px, 844px) scale(${z}) translate(${-fx}px, ${-fy}px)` });
+    // dedo
+    const tap = TAP_AT.find(([a]) => t >= a - 0.45 && t < a + 0.35);
+    if (tap) {
+      const [a, target] = tap;
+      const [x, y] = TAPS[target];
+      const press = t >= a && t < a + 0.12;
+      css($('#finger'), { left: `${x}px`, top: `${y + (1 - outCubic(seg(t, a - 0.45, a - 0.1))) * 120}px`, opacity: seg(t, a - 0.45, a - 0.3) * (1 - seg(t, a + 0.2, a + 0.35)), transform: `scale(${press ? 0.82 : 1})` });
+      const r = seg(t, a, a + 0.35);
+      css($('#ripple'), { left: `${x}px`, top: `${y}px`, opacity: t >= a ? 0.9 * (1 - r) : 0, transform: `scale(${1 + 1.2 * r})` });
+    } else {
+      css($('#finger'), { opacity: 0 });
+      css($('#ripple'), { opacity: 0 });
+    }
+  }
+  const ck = outBack(seg(t, 2.4, 2.75));
+  css($('#count'), { opacity: seg(t, 2.4, 2.5) * (1 - seg(t, 7.2, 7.5)), transform: `scale(${0.6 + 0.4 * ck})` });
+
+  // etiquetas
+  CHIPS.forEach(([a, b], i) => {
+    const el = chipEls[i];
+    const k = outBack(seg(t, a, a + 0.3));
+    const o = seg(t, a, a + 0.08) * (1 - seg(t, b - 0.12, b));
+    el.style.opacity = o;
+    el.style.display = o > 0 ? 'flex' : 'none';
+    el.style.transform = `scale(${0.6 + 0.4 * k}) rotate(${(1 - k) * -6}deg)`;
+  });
+
+  // marca (18–24 s), igual aos outros vídeos
+  show($('#brand'), t >= 17.9);
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0 });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.55 * (1 - seg(t, 17.95, 18.35)) * (t >= 17.95 ? 1 : 0) });
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#soon'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  dateEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= dateEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2].replace(/ (\[[^\]]+\])$/, ' <em style="color:#FDE68A">$1</em>')}</span>` : '';
+  if (subs.innerHTML !== html) subs.innerHTML = html;
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.COVER = COVER;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, 'R$ € ¥ £ 13,50')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Você já ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(COVER));
+}
+</script>
+</body>
+</html>
