@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coco em Copacabana · vídeo</title>
+<!--
+  Reels 1080×1920, 24 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-coco.wav).
+  História (POV): turista em Copacabana, o vendedor pede R$ 25 no coco, a pessoa abre o Fairuno, tira foto,
+  digita o preço e o app responde "Gringo Tax" (faixa justa R$ 8–12, a mesma de src/data/mockData.ts).
+  Depois negocia R$ 10 e economiza R$ 15. Marca no fim igual aos outros vídeos.
+  Fotos: Wikimedia Commons, CC BY-SA 4.0 (créditos na tela e na legenda).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0B2545; color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,37,69,.65) 0%, rgba(11,37,69,.1) 30%, rgba(11,37,69,.15) 60%, rgba(5,16,31,.75) 100%); }
+  .label { position: absolute; left: 80px; top: 250px; }
+  .label .chip { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 22px; font-size: 38px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .label .where { display: block; margin-top: 14px; font-size: 34px; font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .credit { position: absolute; left: 80px; bottom: 110px; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.8); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+
+  /* 0 · gancho */
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; }
+  #brandbar svg { width: 78px; height: 78px; }
+  #pov { position: absolute; left: 80px; top: 560px; display: inline-block; background: #fff; color: #0B2545; border-radius: 14px; padding: 8px 26px; font-size: 52px; font-weight: 700; letter-spacing: .1em; }
+  #hook { position: absolute; left: 80px; top: 680px; width: 920px; font-size: 132px; font-weight: 800; letter-spacing: -.035em; line-height: 1.02; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
+  #hook span { display: inline-block; opacity: 0; }
+  #hook span.hl { color: #FCD34D; }
+
+  /* Balões de fala */
+  .bubble { position: absolute; box-sizing: border-box; padding: 30px 40px; background: #fff; color: #0F172A; font-size: 56px; font-weight: 800; line-height: 1.12; box-shadow: 0 24px 70px rgba(0,0,0,.4); opacity: 0; }
+  .bubble small { display: block; font-size: 30px; font-weight: 600; color: #526071; margin-bottom: 6px; }
+  .bubble.them { left: 80px; border-radius: 44px 44px 44px 10px; transform-origin: 0% 100%; }
+  .bubble.me { right: 80px; background: #0284C7; color: #fff; border-radius: 44px 44px 10px 44px; transform-origin: 100% 100%; }
+  .bubble.me small { color: rgba(255,255,255,.8); }
+  .bubble .price { color: #DC2626; font-size: 96px; letter-spacing: -.02em; }
+
+  /* Celular */
+  #phone { position: absolute; left: 255px; top: 300px; width: 570px; height: 1150px; border-radius: 86px; background: #0A0A0A; box-shadow: 0 50px 120px rgba(0,0,0,.6), inset 0 0 0 4px #2A2A2A; display: none; }
+  #screen { position: absolute; left: 18px; top: 18px; right: 18px; bottom: 18px; border-radius: 70px; overflow: hidden; background: #F5F7FA; }
+  #notch { position: absolute; left: 50%; top: 22px; width: 150px; height: 40px; margin-left: -75px; border-radius: 22px; background: #0A0A0A; z-index: 5; }
+  .ui { position: absolute; inset: 0; display: none; }
+  /* câmera */
+  #cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
+  #cam .top { position: absolute; left: 0; right: 0; top: 0; padding: 86px 34px 22px; display: flex; align-items: center; gap: 12px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0)); font-size: 30px; font-weight: 700; }
+  #cam .top svg { width: 44px; height: 44px; }
+  #cam .hint { position: absolute; left: 0; right: 0; bottom: 200px; text-align: center; }
+  #cam .hint span { display: inline-block; background: rgba(0,0,0,.6); border-radius: 999px; padding: 10px 24px; font-size: 26px; font-weight: 600; }
+  #cam .shutter { position: absolute; left: 50%; bottom: 56px; width: 116px; height: 116px; margin-left: -58px; border-radius: 50%; border: 8px solid #fff; box-sizing: border-box; display: grid; place-items: center; }
+  #cam .shutter i { width: 84px; height: 84px; border-radius: 50%; background: #fff; }
+  #corners { position: absolute; left: 258px; top: 386px; width: 210px; height: 210px; }
+  #corners b { position: absolute; width: 56px; height: 56px; border: 0 solid #F59E0B; }
+  #camflash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  /* app: cabeçalho */
+  .appbar { height: 150px; box-sizing: border-box; padding: 82px 30px 0; background: #0B2545; display: flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 700; }
+  .appbar svg { width: 46px; height: 46px; }
+  .appbody { padding: 30px; color: #0F172A; }
+  .card { background: #fff; border: 2px solid #DCE2EA; border-radius: 26px; padding: 24px; }
+  /* formulário */
+  #form .shot { display: flex; gap: 20px; align-items: center; }
+  #form .shot img { width: 150px; height: 150px; object-fit: cover; object-position: 55% 40%; border-radius: 18px; }
+  #form .item { font-size: 34px; font-weight: 800; }
+  #form .found { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; border-radius: 999px; padding: 4px 16px; background: #E8F5ED; color: #0D6832; border: 2px solid #B8E0C7; font-size: 22px; font-weight: 700; opacity: 0; }
+  #form .k { margin: 34px 4px 12px; font-size: 26px; font-weight: 700; color: #526071; }
+  #form .input { height: 104px; box-sizing: border-box; border: 3px solid #DCE2EA; border-radius: 22px; background: #fff; padding: 0 26px; display: flex; align-items: center; font-size: 50px; font-weight: 600; }
+  #form .input.on { border-color: #0284C7; }
+  #caret { display: inline-block; width: 4px; height: 56px; margin-left: 4px; background: #0284C7; }
+  #form .btn { margin-top: 26px; height: 104px; border-radius: 22px; background: #0B2545; color: #fff; display: grid; place-items: center; font-size: 34px; font-weight: 700; }
+  /* resultado */
+  #result .item { font-size: 34px; font-weight: 800; }
+  #result .place { font-size: 22px; font-weight: 600; color: #526071; margin-top: 4px; }
+  #result .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; font-size: 26px; font-weight: 600; color: #526071; opacity: 0; }
+  #result .row b { font-size: 44px; color: #0F172A; }
+  #result .row b.ok { color: #0D6832; }
+  #verdict { margin-top: 24px; border-radius: 22px; border: 4px solid #F0BFC4; background: #FDECEE; color: #A31621; padding: 18px 22px; display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: 0; }
+  #verdict svg { width: 48px; height: 48px; flex: none; }
+  #meter { position: relative; margin-top: 30px; height: 30px; border-radius: 15px; overflow: hidden; display: flex; opacity: 0; }
+  #meter i { display: block; height: 100%; }
+  #pin { position: absolute; top: -14px; width: 8px; height: 58px; margin-left: -4px; border-radius: 4px; background: #0F172A; }
+  #meterLabels { display: flex; justify-content: space-between; margin-top: 10px; font-size: 20px; font-weight: 600; color: #6B7788; opacity: 0; }
+  #tip { margin-top: 24px; border-radius: 20px; background: #EAF4FB; color: #0B4A6F; padding: 18px 22px; font-size: 26px; font-weight: 600; line-height: 1.3; opacity: 0; }
+  #tip b { color: #0B2545; }
+
+  /* Carimbo grande por cima do celular */
+  #stamp {
+    position: absolute; left: 50%; top: 50%; white-space: nowrap; opacity: 0; display: flex; align-items: center; gap: 18px;
+    border: 12px solid #DC2626; color: #DC2626; background: rgba(255,255,255,.95); border-radius: 22px;
+    padding: 14px 36px; font-size: 92px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    box-shadow: 0 16px 50px rgba(0,0,0,.4);
+  }
+  #x2 { position: absolute; right: 120px; top: 1240px; background: #DC2626; color: #fff; border-radius: 22px; padding: 14px 24px; font-size: 54px; font-weight: 800; opacity: 0; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+
+  /* Toast de economia */
+  #saved { position: absolute; left: 80px; right: 80px; top: 1140px; display: flex; align-items: center; gap: 26px; padding: 30px 36px; border-radius: 34px; background: #ECFDF5; border: 4px solid #6EE7B7; color: #065F46; font-size: 58px; font-weight: 800; opacity: 0; box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+  #saved i { flex: none; width: 96px; height: 96px; border-radius: 50%; background: #10B981; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 60px; }
+  #saved small { display: block; font-size: 30px; font-weight: 600; color: #047857; }
+
+  /* Marca (igual aos outros vídeos) */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; background: #0B2545; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #soon { position: absolute; left: 0; right: 0; top: 850px; text-align: center; }
+  #soon span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .25em; }
+  #date { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 104px; font-weight: 700; white-space: pre; }
+  #date span { display: inline-block; }
+  #bio { position: absolute; left: 0; right: 0; top: 1110px; text-align: center; font-size: 40px; font-weight: 600; color: #7DD3FC; opacity: 0; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* Legenda: centralizada, caixa preta 82 %, 52 px, até 2 linhas (igual aos outros) */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; z-index: 20; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <!-- 0 · gancho (0–2 s) -->
+  <div id="s0" class="scene">
+    <img class="bg" src="fotos/copacabana.jpg" alt="" style="object-position:30% 60%"><div class="shade"></div>
+    <div id="brandbar"></div>
+    <div id="pov" class="mono">POV</div>
+    <div id="hook"></div>
+    <div class="credit" data-t="cr0"></div>
+  </div>
+
+  <!-- 1 · o vendedor (2–5,2 s) e 3 · a negociação (14–18 s): mesma praia -->
+  <div id="s1" class="scene">
+    <img class="bg" src="fotos/copacabana-areia.jpg" alt="" style="object-position:40% 50%"><div class="shade"></div>
+    <div class="label"><span class="chip mono" data-t="c1"></span><span class="where" data-t="w1"></span></div>
+    <div class="bubble them" id="b1" style="top:560px"><small data-t="seller"></small><span data-t="call"></span></div>
+    <div class="bubble them" id="b2" style="top:810px"><small data-t="seller"></small><span data-t="offer"></span> <span class="price mono" data-t="offerV"></span></div>
+    <div class="bubble me" id="b3" style="top:1110px"><small data-t="you"></small><span data-t="think"></span></div>
+    <div class="credit" data-t="cr1"></div>
+  </div>
+
+  <div id="s3" class="scene">
+    <img class="bg" src="fotos/copacabana-areia.jpg" alt="" style="object-position:60% 50%"><div class="shade"></div>
+    <div class="bubble me" id="b4" style="top:480px"><small data-t="you"></small><span data-t="counter"></span></div>
+    <div class="bubble them" id="b5" style="top:760px"><small data-t="seller"></small><span data-t="deal"></span></div>
+    <div id="saved"><i>✓</i><span><small data-t="savedK"></small><span data-t="savedV"></span></span></div>
+    <div class="credit" data-t="cr1"></div>
+  </div>
+
+  <!-- 2 · o celular (5,2–14 s) -->
+  <div id="s2" class="scene">
+    <img class="bg" src="fotos/copacabana-areia.jpg" alt="" style="object-position:50% 50%; filter: brightness(.45) saturate(.8)">
+  </div>
+  <div id="phone"><div id="screen">
+    <div id="notch"></div>
+    <div id="cam" class="ui">
+      <img src="fotos/coco.jpg" alt="">
+      <div class="top"><svg viewBox="45 30 1230 1200" class="logo-s"></svg><span data-t="camTitle"></span></div>
+      <div id="corners">
+        <b style="left:0;top:0;border-left-width:9px;border-top-width:9px;border-top-left-radius:22px"></b>
+        <b style="right:0;top:0;border-right-width:9px;border-top-width:9px;border-top-right-radius:22px"></b>
+        <b style="left:0;bottom:0;border-left-width:9px;border-bottom-width:9px;border-bottom-left-radius:22px"></b>
+        <b style="right:0;bottom:0;border-right-width:9px;border-bottom-width:9px;border-bottom-right-radius:22px"></b>
+      </div>
+      <div class="hint"><span data-t="camHint"></span></div>
+      <div class="shutter"><i></i></div>
+      <div id="camflash"></div>
+    </div>
+    <div id="form" class="ui">
+      <div class="appbar"><svg viewBox="45 30 1230 1200" class="logo-s"></svg><span>Fair<span style="color:#7DD3FC">uno</span></span></div>
+      <div class="appbody">
+        <div class="card shot"><img src="fotos/coco.jpg" alt=""><div><div class="item" data-t="item"></div><div class="found" id="found">✓ <span data-t="found"></span></div></div></div>
+        <div class="k" data-t="askPrice"></div>
+        <div class="input mono" id="input"><span id="typed"></span><span id="caret"></span></div>
+        <div class="btn" id="btn" data-t="check"></div>
+      </div>
+    </div>
+    <div id="result" class="ui">
+      <div class="appbar"><svg viewBox="45 30 1230 1200" class="logo-s"></svg><span>Fair<span style="color:#7DD3FC">uno</span></span></div>
+      <div class="appbody">
+        <div class="card">
+          <div class="item" data-t="item"></div>
+          <div class="place" data-t="place"></div>
+          <div class="row" id="r1"><span data-t="charged"></span><b class="mono" data-t="chargedV"></b></div>
+          <div class="row" id="r2"><span data-t="fair"></span><b class="mono ok" data-t="fairV"></b></div>
+          <div id="verdict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg><span>Gringo Tax</span></div>
+          <div id="meter"><i style="flex:8;background:#E2E8F0"></i><i style="flex:4;background:#10B981"></i><i style="flex:4;background:#F59E0B"></i><i style="flex:14;background:#DC2626"></i><span id="pin"></span></div>
+          <div id="meterLabels" class="mono"><span>R$ 0</span><span>8</span><span>12</span><span>16</span><span>R$ 30</span></div>
+        </div>
+        <div id="tip"></div>
+      </div>
+    </div>
+  </div></div>
+  <div id="stamp" class="mono"></div>
+  <div id="x2" class="mono" data-t="x2"></div>
+
+  <!-- 4 · marca (18–24 s) -->
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="soon"><span class="mono"></span></div>
+    <div id="date" class="mono"></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 24;
+const MUSIC = 'musica-coco.wav';
+/** Capa do vídeo: o momento do carimbo "Gringo Tax" */
+const COVER = 12.05;
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+/* Fotos: Wikimedia Commons, CC BY-SA 4.0 */
+const CREDITS = {
+  cr0: 'Foto: Mariordo (Mario Roberto Durán Ortiz) · CC BY-SA 4.0 · Wikimedia Commons',
+  cr1: 'Fotos: Boaventuravinicius, Photoexpo · CC BY-SA 4.0 · Wikimedia Commons',
+};
+const TXT = {
+  pt: {
+    ...CREDITS,
+    hook: ['Primeiro', 'dia', 'em', '|', 'Copacabana*'],
+    c1: 'Praia de Copacabana', w1: 'Rio de Janeiro',
+    seller: 'O vendedor:', you: 'Você:',
+    call: '“Ô, gringo! Coco gelado?”', offer: '“Pra você…', offerV: 'R$ 25!”', think: 'Será que é justo?',
+    camTitle: 'Verificar preço', camHint: 'Aponte para o produto',
+    item: 'Água de coco', found: 'Identificado', askPrice: 'Quanto estão cobrando?', typed: 'R$ 25', check: 'Verificar preço',
+    place: 'Copacabana · Rio de Janeiro', charged: 'Cobrado', chargedV: 'R$ 25,00', fair: 'Preço justo', fairV: 'R$ 8 – 12',
+    tip: '<b>Dica:</b> ofereça R$ 10. Nas barracas do calçadão costuma ser mais barato.',
+    stamp: 'Gringo Tax', x2: '2× o preço',
+    counter: '“R$ 10, pode ser?”', deal: '“Fechado!”', savedK: 'Você economizou', savedV: 'R$ 15 num coco',
+    soon: 'EM BREVE', date: '01 JAN 2027', bio: 'ative as notificações ↓',
+    subs: [
+      [0, 2, '[♪ música animada]', 'cue'],
+      [2, 5.2, 'Primeiro dia no Rio, e o coco sai por R$ 25. Será que é justo?'],
+      [5.2, 7.6, 'Abre o Fairuno e tira uma foto. [clique da câmera]'],
+      [7.6, 10.4, 'O app reconhece a água de coco. Você digita o preço.'],
+      [10.4, 14, 'Gringo Tax! Ali o justo é de R$ 8 a R$ 12. [som de erro]'],
+      [14, 18, 'Agora você negocia sabendo. E economiza R$ 15.'],
+      [18, 21, 'Fairuno: chega de pagar preço de gringo.'],
+      [21, 23.7, 'Dia 1º de janeiro de 2027. Ative as notificações!'],
+    ],
+  },
+  en: {
+    ...CREDITS,
+    cr0: 'Photo: Mariordo (Mario Roberto Durán Ortiz) · CC BY-SA 4.0 · Wikimedia Commons',
+    cr1: 'Photos: Boaventuravinicius, Photoexpo · CC BY-SA 4.0 · Wikimedia Commons',
+    hook: ['Your', 'first', 'day', 'in', '|', 'Copacabana*'],
+    c1: 'Copacabana Beach', w1: 'Rio de Janeiro, Brazil',
+    seller: 'The vendor:', you: 'You:',
+    call: '“Hey, gringo! Cold coconut?”', offer: '“For you…', offerV: 'R$ 25!”', think: 'Is that fair?',
+    camTitle: 'Check a price', camHint: 'Point at the item',
+    item: 'Coconut water', found: 'Identified', askPrice: 'How much are they asking?', typed: 'R$ 25', check: 'Check price',
+    place: 'Copacabana · Rio de Janeiro', charged: 'Asked', chargedV: 'R$ 25.00', fair: 'Fair price', fairV: 'R$ 8 – 12',
+    tip: '<b>Tip:</b> offer R$ 10. Kiosks on the boardwalk are usually cheaper.',
+    stamp: 'Gringo Tax', x2: '2× the price',
+    counter: '“R$ 10, okay?”', deal: '“Deal!”', savedK: 'You saved', savedV: 'R$ 15 on one coconut',
+    soon: 'COMING SOON', date: 'JAN 01 2027', bio: 'turn on notifications ↓',
+    subs: [
+      [0, 2, '[♪ upbeat music]', 'cue'],
+      [2, 5.2, 'First day in Rio, and a coconut costs R$ 25. Is that fair?'],
+      [5.2, 7.6, 'Open Fairuno and snap a photo. [camera click]'],
+      [7.6, 10.4, 'The app recognizes coconut water. You type the price.'],
+      [10.4, 14, 'Gringo Tax! The fair price there is R$ 8 to R$ 12. [error sound]'],
+      [14, 18, 'Now you negotiate knowing the real price. R$ 15 saved.'],
+      [18, 21, 'Fairuno: no more gringo prices.'],
+      [21, 23.7, 'Launching January 1, 2027. Turn on notifications!'],
+    ],
+  },
+}[LANG];
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on, d = 'block') => { el.style.display = on ? d : 'none'; };
+
+/* ---------- montagem ---------- */
+document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = TXT[el.dataset.t]; });
+$('#hook').innerHTML = TXT.hook.map((w) => (w === '|' ? '<br>' : `<span class="${w.endsWith('*') ? 'hl' : ''}">${w.replace('*', '')}</span> `)).join('');
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+document.querySelectorAll('.logo-s').forEach((el) => { el.innerHTML = logoSvg(); });
+$('#tip').innerHTML = TXT.tip;
+$('#stamp').innerHTML = `<svg viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>${TXT.stamp}`;
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#soon span').textContent = TXT.soon;
+$('#date').innerHTML = [...TXT.date].map((ch) => `<span>${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+$('#bio').textContent = TXT.bio;
+
+const hookEls = [...document.querySelectorAll('#hook span')];
+const dateEls = [...document.querySelectorAll('#date span')];
+
+/* Entrada e saída de cena, com zoom lento na foto */
+function sceneAt(scene, t, s, len) {
+  const on = t >= s - 0.15 && t < s + len + 0.05;
+  show(scene, on);
+  if (!on) return false;
+  css(scene, { opacity: seg(t, s - 0.15, s + 0.1) });
+  const img = $(':scope > img', scene);
+  if (img) css(img, { transform: `scale(${1.06 + 0.08 * seg(t, s, s + len)})` });
+  return true;
+}
+/* Balão: pula para dentro no tempo a */
+function bubbleAt(el, t, a, out = 99) {
+  const k = outBack(seg(t, a, a + 0.35));
+  css(el, { opacity: seg(t, a, a + 0.1) * (1 - seg(t, out, out + 0.2)), transform: `scale(${0.5 + 0.5 * k})` });
+}
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // 0 · gancho (0–2 s)
+  if (sceneAt($('#s0'), t, 0, 2.05)) {
+    css($('#s0'), { opacity: 1 - seg(t, 1.85, 2.05) });
+    css($('#brandbar'), { opacity: seg(t, 0.05, 0.35) });
+    const pk = outBack(seg(t, 0.1, 0.4));
+    css($('#pov'), { opacity: seg(t, 0.1, 0.2), transform: `scale(${pk})` });
+    hookEls.forEach((el, i) => {
+      const a = 0.3 + i * 0.12;
+      const k = outBack(seg(t, a, a + 0.35));
+      css(el, { opacity: seg(t, a, a + 0.15), transform: `translateY(${(1 - k) * 60}px) scale(${0.85 + 0.15 * k})` });
+    });
+    css($('.credit', $('#s0')), { opacity: seg(t, 0.3, 0.6) });
+  }
+
+  // 1 · o vendedor (2–5,2 s)
+  if (sceneAt($('#s1'), t, 2, 3.2)) {
+    const lk = outCubic(seg(t, 2.05, 2.4));
+    css($('.label', $('#s1')), { opacity: lk, transform: `translateX(${(1 - lk) * -50}px)` });
+    bubbleAt($('#b1'), t, 2.35);
+    bubbleAt($('#b2'), t, 3.2);
+    const pulse = t > 3.6 ? 1 + 0.06 * Math.sin((t - 3.6) * 10) : 1;
+    css($('#b2 .price'), { display: 'inline-block', transform: `scale(${pulse})` });
+    bubbleAt($('#b3'), t, 4.2);
+  }
+
+  // 2 · celular (5,2–14 s)
+  const phoneOn = t >= 5.05 && t < 14.1;
+  sceneAt($('#s2'), t, 5.2, 8.8);
+  show($('#phone'), phoneOn);
+  if (phoneOn) {
+    const up = outCubic(seg(t, 5.1, 5.7));
+    const down = inOut(seg(t, 13.7, 14.1));
+    css($('#phone'), { transform: `translateY(${(1 - up) * 1300 + down * 1300}px) rotate(${(1 - up) * 8}deg)` });
+    const camOn = t < 7.6, formOn = t >= 7.6 && t < 10.4, resOn = t >= 10.4;
+    show($('#cam'), camOn); show($('#form'), formOn); show($('#result'), resOn);
+    if (camOn) {
+      // foto "viva": balança de leve, como na mão
+      css($('#cam img'), { transform: `scale(1.08) translate(${Math.sin(t * 2.1) * 6}px, ${Math.cos(t * 1.7) * 5}px)` });
+      const lock = seg(t, 6.2, 6.8);
+      const breathe = 1 + 0.05 * Math.sin(t * 6) * (1 - lock);
+      css($('#corners'), { transform: `scale(${(1.25 - 0.25 * outCubic(lock)) * breathe})`, opacity: seg(t, 5.6, 5.8) });
+      $('#corners').querySelectorAll('b').forEach((b) => { b.style.borderColor = lock >= 1 ? '#10B981' : '#F59E0B'; });
+      css($('#cam .shutter'), { transform: `scale(${t > 7.15 && t < 7.35 ? 0.86 : 1})` });
+      css($('#camflash'), { opacity: t >= 7.2 ? 0.9 * (1 - seg(t, 7.2, 7.55)) : 0 });
+    }
+    if (formOn) {
+      const fk = outBack(seg(t, 7.8, 8.1));
+      css($('#found'), { opacity: seg(t, 7.8, 7.9), transform: `scale(${fk})` });
+      const n = t < 8.4 ? 0 : Math.min(TXT.typed.length, 1 + Math.floor((t - 8.4) / 0.15));
+      $('#typed').textContent = TXT.typed.slice(0, n);
+      $('#input').classList.toggle('on', t >= 8.2);
+      $('#caret').style.opacity = t >= 8.2 && Math.sin(t * 12) > -0.2 ? 1 : 0;
+      const press = t > 9.85 && t < 10.1;
+      css($('#btn'), { transform: `scale(${press ? 0.95 : 1})`, background: press ? '#12325C' : '#0B2545' });
+      $('#btn').textContent = t >= 10.05 ? '• • •' : TXT.check;
+    }
+    if (resOn) {
+      css($('#r1'), { opacity: seg(t, 10.5, 10.65) });
+      css($('#r2'), { opacity: seg(t, 10.65, 10.8) });
+      const vk = outBack(seg(t, 10.9, 11.2));
+      css($('#verdict'), { opacity: seg(t, 10.9, 11), transform: `scale(${0.8 + 0.2 * vk})` });
+      css($('#meter'), { opacity: seg(t, 11.1, 11.25) });
+      css($('#meterLabels'), { opacity: seg(t, 11.1, 11.25) });
+      $('#pin').style.left = `${(10 + 15 * outCubic(seg(t, 11.25, 11.85))) / 30 * 100}%`;
+      const tk = outCubic(seg(t, 12.4, 12.7));
+      css($('#tip'), { opacity: tk, transform: `translateY(${(1 - tk) * 30}px)` });
+    }
+  }
+  // carimbo por cima do celular
+  const a = 10.9;
+  const k = outBack(seg(t, a, a + 0.22));
+  const shake = t > a && t < a + 0.35 ? Math.sin((t - a) * 90) * 12 * (1 - seg(t, a, a + 0.35)) : 0;
+  const stampOut = seg(t, 12.25, 12.45);
+  css($('#stamp'), { opacity: seg(t, a, a + 0.06) * (1 - stampOut), transform: `translate(-50%,-50%) translate(${shake}px, 120px) rotate(-9deg) scale(${(2.2 - 1.2 * k) * (1 - 0.2 * stampOut)})` });
+  const xk = outBack(seg(t, 11.25, 11.5));
+  css($('#x2'), { opacity: seg(t, 11.25, 11.35) * (1 - seg(t, 13.6, 13.8)), transform: `scale(${xk}) rotate(${8 - (1 - xk) * 20}deg)` });
+
+  // 3 · negociação (14–18 s)
+  if (sceneAt($('#s3'), t, 14, 3.95)) {
+    bubbleAt($('#b4'), t, 14.25);
+    bubbleAt($('#b5'), t, 14.95);
+    const sk = outBack(seg(t, 15.5, 15.85));
+    css($('#saved'), { opacity: seg(t, 15.5, 15.6), transform: `translateY(${(1 - sk) * 80}px) scale(${0.85 + 0.15 * sk})` });
+    css($('#saved i'), { transform: `scale(${1 + 0.15 * (1 - seg(t, 15.6, 15.9)) * (t > 15.6 ? 1 : 0)})` });
+  }
+
+  // 4 · marca (18–24 s), igual aos outros vídeos
+  show($('#brand'), t >= 17.9);
+  css($('#brand'), { opacity: t >= 17.9 ? 1 : 0 });
+  const lk = outBack(seg(t, 17.95, 18.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, 17.95, 18.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - 18.4) * 7) * seg(t, 18.4, 18.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.55 * (1 - seg(t, 17.95, 18.35)) * (t >= 17.95 ? 1 : 0) });
+  const nk = outCubic(seg(t, 18.3, 18.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const sk = outBack(seg(t, 19.0, 19.35));
+  css($('#soon'), { opacity: seg(t, 19.0, 19.1), transform: `scale(${0.5 + 0.5 * sk})` });
+  dateEls.forEach((el, i) => {
+    const a = 19.4 + i * 0.05;
+    const k = outBack(seg(t, a, a + 0.3));
+    css(el, { opacity: seg(t, a, a + 0.1), transform: `translateY(${(1 - k) * -70}px)`, color: i >= dateEls.length - 4 ? '#F59E0B' : '#fff' });
+  });
+  const bk = outCubic(seg(t, 21.1, 21.5));
+  css($('#bio'), { opacity: bk * (0.75 + 0.25 * Math.sin(Math.max(0, t - 21.5) * 5)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, 18.4, 18.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - 18.3) * 1.25;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 23.4 ? `brightness(${1 - 0.6 * seg(t, 23.4, 24)})` : '';
+
+  // Legendas
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2].replace(/ (\[[^\]]+\])$/, ' <em style="color:#FDE68A">$1</em>')}</span>` : '';
+  if (subs.innerHTML !== html) subs.innerHTML = html;
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.COVER = COVER;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, 'R$ 25,00 POV')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Você já ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(COVER));
+}
+</script>
+</body>
+</html>

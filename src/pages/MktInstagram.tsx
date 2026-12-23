@@ -1326,6 +1326,37 @@ Illustrative amounts. Photos: Wilfredo Rodríguez · CC0 · Wikimedia Commons
     },
   },
   {
+    id: "coco-copacabana",
+    title: {
+      pt: "Reel: POV, coco de R$ 25 em Copacabana (24 s, com música e legendas)",
+      en: "Reel: POV, a R$ 25 coconut in Copacabana (24 s, music and captions)",
+    },
+    caption: {
+      pt: `POV: primeiro dia em Copacabana e o coco sai por R$ 25 🥥
+
+Uma foto no Fairuno e pronto: Gringo Tax. Ali o justo é de R$ 8 a R$ 12. Com o preço certo na mão, dá para negociar sem medo.
+
+Qual foi o coco mais caro que você já pagou? 👇
+
+Dia 01/01 chega o Fairuno. Ative as notificações 🔔
+
+Faixa de preço do app; cena ilustrativa. Fotos: Mariordo (Mario Roberto Durán Ortiz), Boaventuravinicius, Photoexpo · CC BY-SA 4.0 · Wikimedia Commons
+
+#fairuno #riodejaneiro #copacabana #aguadecoco #precodeturista #dicasdeviagem #embreve`,
+      en: `POV: your first day in Copacabana and a coconut costs R$ 25 🥥
+
+One photo in Fairuno: Gringo Tax. The fair price there is R$ 8 to R$ 12. With the real price in hand, you can negotiate with confidence.
+
+What's the most you've ever paid for a coconut? 👇
+
+Fairuno lands on Jan 1. Turn on notifications 🔔
+
+Price range from the app; staged scene. Photos: Mariordo (Mario Roberto Durán Ortiz), Boaventuravinicius, Photoexpo · CC BY-SA 4.0 · Wikimedia Commons
+
+#fairuno #riodejaneiro #copacabana #coconutwater #touristtrap #traveltips #comingsoon`,
+    },
+  },
+  {
     id: "gorjeta-pelo-mundo",
     title: {
       pt: "Reel: gorjeta pelo mundo (24 s, com música e legendas)",

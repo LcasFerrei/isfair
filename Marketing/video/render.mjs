@@ -1,5 +1,5 @@
 // Renderiza um vídeo desta pasta (<nome>.html) em MP4 (1080×1920, 30 fps, H.264 + AAC) com a música e gera a legenda .srt e a capa.
-// Vídeos: fairuno-chegando (padrão), preco-de-turista, gorjeta-pelo-mundo, contagem-reveillon. A página diz a música (window.MUSIC).
+// Vídeos: fairuno-chegando (padrão), preco-de-turista, gorjeta-pelo-mundo, contagem-reveillon, coco-copacabana. A página diz a música (window.MUSIC).
 // Uso:
 //   node render.mjs                                  → saida/fairuno-chegando-pt.mp4 e -en.mp4
 //   node render.mjs video=preco-de-turista           → saida/preco-de-turista-pt.mp4 e -en.mp4
@@ -80,10 +80,10 @@ for (const lang of langs) {
   const duration = await evaluate('window.DURATION');
   const subs = await evaluate('window.SUBS');
   writeFileSync(join(OUT, `${VIDEO}-${lang}.srt`), subs.map(([a, b, text], i) => `${i + 1}\n${srtTime(a)} --> ${srtTime(b)}\n${text}\n`).join('\n'));
-  writeFileSync(join(OUT, `${VIDEO}-capa-${lang}.jpg`), await frame(20.5));
+  writeFileSync(join(OUT, `${VIDEO}-capa-${lang}.jpg`), await frame((await evaluate('window.COVER')) ?? 20.5));
 
   const music = (await evaluate('window.MUSIC')) ?? 'musica.wav';
-  if (!existsSync(join(HERE, music))) execFileSync(process.execPath, existsSync(join(HERE, music.replace('.wav', '.mjs'))) && music !== 'musica.wav' ? [join(HERE, music.replace('.wav', '.mjs')), join(HERE, music)] : [join(HERE, 'musica.mjs'), join(HERE, music), music.includes('turista') ? 'turista' : 'chegando'], { stdio: 'inherit' });
+  if (!existsSync(join(HERE, music))) execFileSync(process.execPath, existsSync(join(HERE, music.replace('.wav', '.mjs'))) && music !== 'musica.wav' ? [join(HERE, music.replace('.wav', '.mjs')), join(HERE, music)] : [join(HERE, 'musica.mjs'), join(HERE, music), music.includes('turista') ? 'turista' : music.includes('coco') ? 'coco' : 'chegando'], { stdio: 'inherit' });
   const file = join(OUT, `${VIDEO}-${lang}.mp4`);
   const ff = spawn(FFMPEG, [
     '-y', '-hide_banner', '-loglevel', 'error',
