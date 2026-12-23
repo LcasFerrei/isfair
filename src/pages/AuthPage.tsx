@@ -615,7 +615,9 @@ function PasswordField({ value, onChange, error, shakeKey, showStrength, autoCom
         // A regra dos 8 caracteres só interessa a quem está criando a senha
         placeholder={showStrength ? t('auth.passwordPlaceholder') : undefined}
         autoComplete={autoComplete}
-        dir="ltr"
+        // A senha digitada é sempre da esquerda para a direita; vazio, o campo segue o idioma,
+        // senão a dica em árabe ("8 أحرف على الأقل") aparece com o número do lado errado
+        dir={value ? 'ltr' : undefined}
         trailing={
           <button
             type="button"

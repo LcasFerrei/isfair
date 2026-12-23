@@ -8,6 +8,7 @@ import type { CityContext, Trip } from '../types';
 import { PLANE_PATH } from './FlightPath';
 import { Logo } from './Logo';
 import { Datum } from './ui/Section';
+import { cityName } from '../data/cityNames';
 
 /** "De → Para" em destaque: código do aeroporto ou da cidade quando ele é conhecido, nome e país. */
 export function Leg({ label, place, className }: { label?: string; place: Pick<CityContext, 'name' | 'country' | 'currency'>; className?: string }) {
@@ -16,7 +17,7 @@ export function Leg({ label, place, className }: { label?: string; place: Pick<C
     <div className={cn('min-w-0', className)}>
       {label && <p className="label">{label}</p>}
       {code && <p className="font-mono text-3xl font-semibold leading-tight tracking-tight lg:text-4xl">{code}</p>}
-      <p className={cn('break-words', code ? 'font-semibold leading-snug' : 'text-xl font-bold leading-tight tracking-tight lg:text-2xl')}>{place.name}</p>
+      <p className={cn('break-words', code ? 'font-semibold leading-snug' : 'text-xl font-bold leading-tight tracking-tight lg:text-2xl')}>{cityName(place.name)}</p>
       {place.country && <p className="break-words text-sm text-ink-2">{place.country}</p>}
     </div>
   );

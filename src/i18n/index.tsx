@@ -13,6 +13,7 @@ import * as pt from './locales/pt';
 import * as zh from './locales/zh';
 import type { UiDict, UiKey } from './locales/pt';
 import type { Content, CuratedCityId, Lang, NoteValue, ProductId } from './types';
+import { cityName, setCityNamesLang } from '../data/cityNames';
 
 export type { Lang, UiKey };
 
@@ -101,7 +102,7 @@ function createI18n(lang: Lang, setLang: (lang: Lang) => void) {
     cityTip: (city: City) => {
       if (city.curated) return content.cityTips[city.id as CuratedCityId] ?? city.tip;
       return city.countryCode === 'BR'
-        ? t('city.estimatedTipBR', { city: city.name, region: city.state })
+        ? t('city.estimatedTipBR', { city: cityName(city.name), region: city.state })
         : t('city.estimatedTipWorld', { country: city.country });
     },
     currencyName: (code: CurrencyCode) => content.currencies[code],
@@ -122,6 +123,19 @@ export type I18n = ReturnType<typeof createI18n>;
 
 const I18nContext = createContext<I18n | null>(null);
 
+/**
+ * Fonte árabe que combina com a Plus Jakarta Sans (que não tem letras árabes): sem ela, cada aparelho usa
+ * a fonte árabe que tiver, com outra grossura e outro tamanho. Só é baixada quando o idioma é árabe.
+ */
+function loadArabicFont() {
+  if (document.getElementById('font-arabic')) return;
+  const link = document.createElement('link');
+  link.id = 'font-arabic';
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';
+  document.head.appendChild(link);
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [stored, setLang] = useLocalStorage<Lang>('isfair:lang', detectLanguage());
   const lang = LOCALES[stored] ? stored : 'en';
@@ -129,10 +143,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   // Antes de renderizar os filhos: os formatadores de número/data usam o locale atual
   setFormatLocale(value.info.intl);
+  setCityNamesLang(lang);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = value.dir;
+    if (lang === 'ar') loadArabicFont();
   }, [lang, value.dir]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

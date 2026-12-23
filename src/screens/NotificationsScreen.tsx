@@ -24,6 +24,7 @@ import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import { formatFx, formatMoney, formatRelative } from '../lib/format';
 import type { AppNotification, CurrencyCode, NotificationPrefs } from '../types';
+import { cityName } from '../data/cityNames';
 
 /** Título e texto da notificação no idioma atual (usado também na notificação do sistema). */
 export function describeNotification(n: AppNotification, i18n: I18n, rates: Record<string, number>) {
@@ -33,7 +34,7 @@ export function describeNotification(n: AppNotification, i18n: I18n, rates: Reco
       return { title: t('notif.welcomeTitle'), body: t('notif.welcomeBody') };
     case 'city':
       return {
-        title: t('notif.cityTitle', { city: n.city }),
+        title: t('notif.cityTitle', { city: cityName(n.city) }),
         body: t('notif.cityBody', { currency: `${currencyName(n.currency as CurrencyCode) || n.currency} (${n.currency})` }),
       };
     case 'fx': {
@@ -60,7 +61,7 @@ export function describeNotification(n: AppNotification, i18n: I18n, rates: Reco
         body: t('notif.gringoBody', {
           item: n.itemName ?? (product ? productName(product) : ''),
           amount: formatMoney(n.overAmount, n.currency),
-          city: n.city,
+          city: cityName(n.city),
         }),
       };
     }

@@ -23,6 +23,7 @@ import { ArrowRight, Bed, Camera, Car, ExternalLink, Luggage, Plane, ScanLine, W
 import { Button } from './ui/Button';
 import { Datum } from './ui/Section';
 import { ProductIcon } from './ProductIcon';
+import { cityName } from '../data/cityNames';
 
 export type PanelTab = 'price' | 'trip' | 'flight' | 'hotel' | 'car' | 'wallet';
 
@@ -363,7 +364,7 @@ export function StayTab({ kind, stay, onChange }: StayTabProps) {
       <p role="status" className="mt-3 text-sm text-ink-2">
         {url ? t('home.opensPartner', { site: hotel ? HOTEL_SITE : CAR_SITE }) : t('home.missing')}
       </p>
-      {url && city && <BookingSaver kind={kind} title={city.name} start={start} end={end} currencies={[readHomeCurrency(), city.currency]} />}
+      {url && city && <BookingSaver kind={kind} title={cityName(city.name)} start={start} end={end} currencies={[readHomeCurrency(), city.currency]} />}
     </>
   );
 }
@@ -399,7 +400,7 @@ export function firstFlight(): Flight {
   return { from, to, dates: ['', ''], oneWay: false };
 }
 
-const placeLabel = (city: City) => cityCode(city) ?? city.name;
+const placeLabel = (city: City) => cityCode(city) ?? cityName(city.name);
 
 /** Passagens: a busca abre já preenchida no Google Voos, em outra aba */
 export function FlightTab({ flight, onChange }: { flight: Flight; onChange: (flight: Flight) => void }) {

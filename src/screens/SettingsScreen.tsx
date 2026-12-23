@@ -29,6 +29,7 @@ import { CURRENCIES } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { formatMoney } from '../lib/format';
 import type { City, CurrencyCode, WalletCurrency } from '../types';
+import { cityName } from '../data/cityNames';
 
 export type PickerKind = 'city' | 'currency' | 'language';
 
@@ -112,7 +113,7 @@ export function SettingsScreen({
             title={t('settings.city')}
             subtitle={
               <span className="flex items-center gap-2">
-                <span className="truncate">{city.name}</span>
+                <span className="truncate">{cityName(city.name)}</span>
                 <CityBadge city={city} />
               </span>
             }

@@ -36,6 +36,7 @@ import { convert, formatDate, formatDay, formatFx, formatMoney, formatForeign, i
 import { parseDay, tripDays } from '../lib/tripConfig';
 import { today } from '../lib/tripDraft';
 import type { City, Consultation, FxContext, Tab, Trip, Wallet, WalletCurrency } from '../types';
+import { cityName } from '../data/cityNames';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RECENT_CHECKS = 3;
@@ -369,7 +370,7 @@ function ChecksCard({ history, fx, onOpen, onNavigate, className }: ChecksCardPr
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{h.item?.name ?? (product ? productName(product) : '')}</span>
                   <span className="block truncate text-sm text-ink-2">
-                    {cityOf(h).name} · <span className="font-mono text-xs tabular-nums">{formatDate(h.createdAt)}</span>
+                    {cityName(cityOf(h).name)} · <span className="font-mono text-xs tabular-nums">{formatDate(h.createdAt)}</span>
                   </span>
                 </span>
                 <span className="flex shrink-0 flex-col items-end gap-1">
@@ -423,7 +424,7 @@ function CityCard({ city, fx, onOpen }: { city: City; fx: FxContext; onOpen: () 
   ] as (Row | '' | undefined)[]).filter((row): row is Row => Boolean(row));
 
   return (
-    <Card title={t('result.inCity', { city: city.name })} icon={<MapPin className="h-5 w-5" />}>
+    <Card title={t('result.inCity', { city: cityName(city.name) })} icon={<MapPin className="h-5 w-5" />}>
       {rows.length === 0 ? (
         <p className="text-ink-2">{t('dash.cityNothing')}</p>
       ) : (

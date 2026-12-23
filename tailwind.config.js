@@ -1,6 +1,7 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
-const SCRIPTS = ['"Segoe UI"', '"Noto Sans Arabic"', '"Hiragino Sans"', '"Yu Gothic UI"', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans CJK JP"'];
+// Letras que a fonte latina não tem: árabe (IBM Plex Sans Arabic, carregada só em árabe), depois as fontes do sistema
+const SCRIPTS = ['"IBM Plex Sans Arabic"', '"Segoe UI"', '"Noto Sans Arabic"', '"Hiragino Sans"', '"Yu Gothic UI"', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans CJK JP"'];
 
 /** @type {import('tailwindcss').Config} */
 export default {

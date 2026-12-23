@@ -31,6 +31,7 @@ import { formatForeign, formatMoney } from '../lib/format';
 import { getPriceRange, getVerdict } from '../lib/pricing';
 import { Link } from '../router';
 import type { VerdictLevel, WalletCurrency } from '../types';
+import { cityName } from '../data/cityNames';
 
 const PAGE = 'mx-auto max-w-6xl px-4 sm:px-6';
 const H2 = 'text-2xl font-bold tracking-tight sm:text-3xl';
@@ -257,7 +258,7 @@ function SampleTicket() {
     <div ref={ref} className="panel" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}>
       <div className="flex items-start justify-between gap-3 p-5">
         <div className="min-w-0">
-          <p className="label">{DEFAULT_CITY.name}</p>
+          <p className="label">{cityName(DEFAULT_CITY.name)}</p>
           <p className="mt-0.5 font-bold">{productName(coco)}</p>
           <p className="text-sm text-ink-2">{productUnit(coco)}</p>
         </div>

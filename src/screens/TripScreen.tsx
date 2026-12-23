@@ -32,6 +32,7 @@ import { EMPTY_DRAFT, EMPTY_STOP, TRIP_DRAFT_KEY, validDates, type Draft, type S
 import { MAX_ACTIVITIES_PER_DAY, removeActivity, saveActivity, saveDay, type ActivitySpot } from '../lib/tripEdit';
 import { downloadTripCalendar, downloadTripSheet, printTrip } from '../lib/tripExport';
 import type { City, FxContext, Trip, TripInterest, TripPlan } from '../types';
+import { cityName } from '../data/cityNames';
 
 const INTEREST_EMOJI: Record<TripInterest, string> = {
   nature: '🏔️',
@@ -399,10 +400,10 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
                 .filter((g) => g.status !== 'error')
                 .map(({ city, status, suggestions }) => (
                   <div key={city.id}>
-                    {groups.length > 1 && <p className="mb-2 text-sm font-semibold text-ink-2">{city.name}</p>}
+                    {groups.length > 1 && <p className="mb-2 text-sm font-semibold text-ink-2">{cityName(city.name)}</p>}
                     {status === 'loading' ? (
                       <p role="status" className="flex min-h-[2.75rem] items-center gap-2 text-sm text-ink-2">
-                        <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> {t('trip.interestsLoading', { city: city.name })}
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> {t('trip.interestsLoading', { city: cityName(city.name) })}
                       </p>
                     ) : (
                       <InterestChips items={suggestions} selected={interests} onToggle={toggleInterest} />
@@ -448,7 +449,7 @@ function TripForm({ state, fx }: { state: TripsState; fx: FxContext }) {
         <div className="lg:sticky lg:top-32 lg:col-start-2 lg:row-start-2 lg:mt-5 lg:self-start lg:rounded-xl lg:border lg:border-line lg:bg-white lg:p-6">
           {cities.length > 0 && (
             <div className="hidden lg:block">
-              <p className="text-xl font-bold tracking-tight">{cities.map((c) => c.name).join(' · ')}</p>
+              <p className="text-xl font-bold tracking-tight">{cities.map((c) => cityName(c.name)).join(' · ')}</p>
               {origin && <p className="mt-1 text-ink-2">{t('trip.leaving', { city: origin.name })}</p>}
               {days >= 1 && (
                 <p className="mt-2 font-mono text-sm tabular-nums text-ink-2">

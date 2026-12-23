@@ -21,6 +21,7 @@ import { Switch } from '../components/ui/Switch';
 import { useCommunityStats } from '../lib/community';
 import { MIN_REPORTS } from '../lib/communityConfig';
 import type { Consultation, FxContext } from '../types';
+import { cityName } from '../data/cityNames';
 
 interface ResultScreenProps {
   consultation: Consultation;
@@ -81,7 +82,7 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
             <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3 lg:px-6">
               <p className="flex min-w-0 gap-2 text-sm font-semibold">
                 {code && <span className="font-mono">{code}</span>}
-                <span className="truncate">{city.name}</span>
+                <span className="truncate">{cityName(city.name)}</span>
               </p>
               <p className="shrink-0 font-mono text-xs tabular-nums text-ink-2">{formatDate(c.createdAt)}</p>
             </div>
@@ -158,10 +159,10 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
             icon={<IconCircle><MapPin className="h-5 w-5" /></IconCircle>}
             title={
               c.ai
-                ? t('scanner.fairPriceIn', { city: city.name })
+                ? t('scanner.fairPriceIn', { city: cityName(city.name) })
                 : city.curated
                   ? t('result.fairRangeIn', { area: cityArea(city) })
-                  : t('result.fairRangeEstimated', { city: city.name })
+                  : t('result.fairRangeEstimated', { city: cityName(city.name) })
             }
             subtitle={
               <>
@@ -187,7 +188,7 @@ export function ResultScreen({ consultation: c, fx, origin, communityRefresh, on
           {tip && <ListRow icon={<IconCircle><Lightbulb className="h-5 w-5" /></IconCircle>} title={t('result.localTip')} subtitle={tip} />}
           <ListRow
             icon={<IconCircle><Store className="h-5 w-5" /></IconCircle>}
-            title={t('result.inCity', { city: city.name })}
+            title={t('result.inCity', { city: cityName(city.name) })}
             subtitle={cityTip(city)}
           />
         </div>
@@ -286,7 +287,7 @@ function ReportPanel({ consultation: c, fx, origin, onReport }: ReportPanelProps
         title={t('result.thanks')}
         subtitle={
           COMMUNITY_SHARED
-            ? t('result.thanksShared', { paid: money(c.paidReported), city: cityOf(c).name })
+            ? t('result.thanksShared', { paid: money(c.paidReported), city: cityName(cityOf(c).name) })
             : t('result.thanksSaved', { paid: money(c.paidReported) })
         }
       />

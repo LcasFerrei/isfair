@@ -9,6 +9,7 @@ import { findProduct } from '../data/mockData';
 import { useI18n } from '../i18n';
 import { convert, formatMoney, formatDate, formatForeign, isSameCurrency } from '../lib/format';
 import type { Consultation, FxContext } from '../types';
+import { cityName } from '../data/cityNames';
 
 interface HistoryScreenProps {
   history: Consultation[];
@@ -93,7 +94,7 @@ export function HistoryScreen({ history, fx, onOpen, onClear, onStart }: History
                 <span className="min-w-0 flex-1 lg:contents">
                   <span className="block truncate font-semibold">{h.item?.name ?? (product ? productName(product) : '')}</span>
                   <span className="block truncate text-sm text-ink-2">
-                    {cityOf(h).name}
+                    {cityName(cityOf(h).name)}
                     <span className="block font-mono text-xs tabular-nums">{formatDate(h.createdAt)}</span>
                   </span>
                 </span>

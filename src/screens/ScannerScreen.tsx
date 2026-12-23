@@ -18,6 +18,7 @@ import { identifyPhoto, type IdentifyFailure } from '../lib/identify';
 import { examplePrice, getPriceRange, getVerdict } from '../lib/pricing';
 import type { City, DetectedItem, FxContext, PriceEstimate, PriceRange, Product, ProductCategory, VerdictLevel } from '../types';
 import { speak } from '../lib/speak';
+import { cityName } from '../data/cityNames';
 
 /** O que a tela de resultado precisa para registrar a consulta */
 export interface Verification {
@@ -506,7 +507,7 @@ function FairPriceCard({
 
   const speakSummary = () => {
     if (!range) return;
-    const parts = [t('scanner.speakRange', { item: name, city: city.name, min: formatMoney(range.fairMin), max: formatMoney(range.fairMax) })];
+    const parts = [t('scanner.speakRange', { item: name, city: cityName(city.name), min: formatMoney(range.fairMin), max: formatMoney(range.fairMax) })];
     if (verdict) {
       const over = price - range.fairMax;
       parts.push(
@@ -555,7 +556,7 @@ function FairPriceCard({
 
       <div className="p-4 lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <p className="label">{t('scanner.fairPriceIn', { city: city.name })}</p>
+          <p className="label">{t('scanner.fairPriceIn', { city: cityName(city.name) })}</p>
           {ai ? <p className="text-xs text-ink-2">{t('scanner.aiEstimate')}</p> : fallback && <CityBadge city={city} />}
         </div>
 

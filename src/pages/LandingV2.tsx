@@ -18,6 +18,7 @@ import { currencySymbol, formatAmount, formatMoney } from '../lib/format';
 import { VERDICT_META, getPriceRange } from '../lib/pricing';
 import { Link } from '../router';
 import type { VerdictLevel, WalletCurrency } from '../types';
+import { cityName } from '../data/cityNames';
 
 /*
  * Página inicial 2.0 (prévia em /v2). A versão atual continua em pages/Landing.tsx.
@@ -315,7 +316,7 @@ function Receipt() {
         <div className="relative bg-white px-6 pb-8 pt-7 text-ink" style={{ clipPath: RECEIPT_EDGE }}>
           <div className="flex items-baseline justify-between font-mono text-xs uppercase tracking-widest text-ink-3">
             <span>Fairuno · {c('receiptHeader')}</span>
-            <span>{DEMO_CITY.name}</span>
+            <span>{cityName(DEMO_CITY.name)}</span>
           </div>
           <p className="mt-5 text-xl font-bold">{productName(DEMO_PRODUCT)}</p>
           <dl className="mt-4 space-y-2.5 border-y border-dashed border-ink/25 py-4 font-mono text-sm" aria-live="polite">
@@ -414,7 +415,7 @@ function Ticker() {
   const brazil = PRODUCTS.filter((p) => p.quick).map((p, i) => {
     const city = cities[i % cities.length];
     const r = getPriceRange(p, city);
-    return { key: `${p.id}-${city.id}`, text: `${productShort(p)} · ${city.name}`, price: range('BRL', r.fairMin, r.fairMax) };
+    return { key: `${p.id}-${city.id}`, text: `${productShort(p)} · ${cityName(city.name)}`, price: range('BRL', r.fairMin, r.fairMax) };
   });
   const world = WORLD_TICKER.map((w) => ({
     key: `${w.city.en}-${w.item.en}`,

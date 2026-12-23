@@ -6,6 +6,7 @@ import { useCitySearch } from '../hooks/useCitySearch';
 import { useI18n } from '../i18n';
 import { cn } from '../lib/cn';
 import type { City } from '../types';
+import { cityName } from '../data/cityNames';
 
 const MAX_OPTIONS = 7;
 
@@ -57,7 +58,7 @@ export function CityAutocomplete({
   const { trimmed, active, results, searching, error } = useCitySearch(query, info.api, snap);
 
   // As cidades conhecidas pelo app aparecem na hora, sem esperar a busca
-  const known = active ? CURATED_CITIES.filter((c) => plain(c.name).startsWith(plain(trimmed))) : [];
+  const known = active ? CURATED_CITIES.filter((c) => [c.name, cityName(c.name)].some((n) => plain(n).startsWith(plain(trimmed)))) : [];
   const bar = variant === 'bar';
   const found = [...known, ...results.filter((r) => !known.some((k) => k.id === r.id))]
     .filter((c) => !exclude.some((e) => e.id === c.id))
@@ -115,7 +116,7 @@ export function CityAutocomplete({
             aria-controls={`${id}-options`}
             aria-autocomplete="list"
             aria-activedescendant={expanded && options[current] ? `${id}-option-${current}` : undefined}
-            value={typed ?? value?.name ?? ''}
+            value={typed ?? (value ? cityName(value.name) : '')}
             onChange={(e) => {
               setTyped(e.target.value);
               setHighlighted(0);
@@ -184,7 +185,7 @@ export function CityAutocomplete({
               >
                 <MapPin className="h-5 w-5 shrink-0 text-ink-3" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{city.name}</span>
+                  <span className="block truncate font-semibold">{cityName(city.name)}</span>
                   <span className="block truncate text-sm text-ink-2">{[city.state, city.country].filter(Boolean).join(', ')}</span>
                 </span>
                 {bar && <CityBadge city={city} />}
