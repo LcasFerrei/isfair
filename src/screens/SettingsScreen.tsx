@@ -10,11 +10,14 @@ import {
   LocateFixed,
   Mail,
   MapPin,
+  Trash2,
   Wallet as WalletIcon,
 } from '../components/icons';
 import { CityBadge } from '../components/CityBadge';
 import { CurrencyList, LanguageList } from '../components/Choices';
 import { ConfirmSheet } from '../components/ui/ConfirmSheet';
+import { Button } from '../components/ui/Button';
+import { Sheet } from '../components/ui/Sheet';
 import { IconCircle, ListRow, PageTitle } from '../components/ui/Section';
 import { Flag } from '../components/ui/Flag';
 import { Switch } from '../components/ui/Switch';
@@ -171,6 +174,7 @@ export function SettingsScreen({
               trailing={chevron}
               onClick={walletCents > 0 ? () => setConfirm('wallet') : undefined}
             />
+            <DeleteAccountRow />
             <SyncNote />
           </Group>
 
@@ -247,6 +251,65 @@ function MarketingRow() {
       subtitle={failed ? t('settings.marketingError') : t('settings.marketingHint')}
       trailing={<Switch checked={value} onChange={change} label={t('settings.marketing')} />}
     />
+  );
+}
+
+/** Excluir a conta e tudo dela, aqui e na nuvem (LGPD, art. 18). Só aparece para quem está logado. */
+function DeleteAccountRow() {
+  const { t } = useI18n();
+  const { user, deleteAccount } = useAuth();
+  const { navigate } = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (!user) return null;
+
+  const close = () => {
+    if (busy) return;
+    setOpen(false);
+    setFailed(false);
+  };
+  const confirm = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await deleteAccount();
+      setBusy(false);
+      setOpen(false);
+      navigate('landing');
+    } catch {
+      setBusy(false);
+      setFailed(true);
+    }
+  };
+
+  return (
+    <>
+      <ListRow
+        icon={<IconCircle><Trash2 className="h-5 w-5" /></IconCircle>}
+        title={t('settings.deleteAccount')}
+        subtitle={t('settings.deleteAccountHint')}
+        trailing={<ChevronRight className="h-5 w-5 shrink-0 self-center text-ink-3 rtl:-scale-x-100" />}
+        onClick={() => setOpen(true)}
+      />
+      <Sheet open={open} onClose={close} title={t('settings.deleteAccountTitle')}>
+        <p className="text-ink-2">{t('settings.deleteAccountText')}</p>
+        {failed && (
+          <p role="alert" className="mt-3 text-sm font-semibold text-abusive">
+            {t('settings.deleteAccountError')}
+          </p>
+        )}
+        <div className="mt-6 grid gap-2">
+          <Button size="lg" className="bg-abusive text-white hover:bg-abusive/90" disabled={busy} onClick={confirm}>
+            {busy ? t('settings.deleteAccountBusy') : t('settings.deleteAccountConfirm')}
+          </Button>
+          <Button size="lg" variant="secondary" disabled={busy} onClick={close}>
+            {t('common.cancel')}
+          </Button>
+        </div>
+      </Sheet>
+    </>
   );
 }
 

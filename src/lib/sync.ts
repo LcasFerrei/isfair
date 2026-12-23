@@ -76,16 +76,18 @@ const SESSION_PERSONAL = ['isfair:start-at', 'isfair:landing-trip'];
  * para quem usar o aparelho depois não ver carteira, histórico, viagens nem reservas.
  * O que não conseguiu subir (sem internet) fica guardado para subir na próxima vez que esta conta entrar;
  * se outra conta entrar, a sincronização troca pelos dados dela.
+ * `all`: conta excluída; apaga tudo, inclusive o que não subiu.
  */
-export function clearAccountData() {
+export function clearAccountData({ all = false } = {}) {
   const meta = readMeta();
-  const pending = new Set(meta.dirty);
+  const pending = new Set(all ? [] : meta.dirty);
   for (const key of [...Object.keys(SYNCED), ...DEVICE_PERSONAL]) {
     if (!pending.has(key)) writeLocal(key, undefined);
   }
   try {
     if (pending.size === 0) localStorage.removeItem(META_KEY);
     for (const key of SESSION_PERSONAL) sessionStorage.removeItem(key);
+    if (all) for (const key of Object.keys(localStorage)) if (key.startsWith('isfair:welcome-done:')) localStorage.removeItem(key);
   } catch {
     // sem storage não há o que apagar
   }

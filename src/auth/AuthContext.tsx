@@ -58,6 +58,8 @@ interface AuthValue {
   requestPasswordReset: (email: string) => Promise<void>;
   resendConfirmation: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
+  /** Exclui a conta e todos os dados dela (nuvem e aparelho) */
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -208,6 +210,26 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     [client],
   );
 
+  const deleteAccount = useCallback(async () => {
+    const session = (await client.auth.getSession()).data.session;
+    if (!session) throw new AuthError('generic');
+    let res: Response;
+    try {
+      res = await fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ action: 'delete' }),
+      });
+    } catch {
+      throw new AuthError('network');
+    }
+    if (!res.ok) throw new AuthError('generic');
+    // A conta não existe mais: nada fica guardado para subir depois
+    clearAccountData({ all: true });
+    await client.auth.signOut({ scope: 'local' });
+    setUser(null);
+  }, [client]);
+
   const value = useMemo<AuthValue>(
     () => ({
       user,
@@ -222,8 +244,9 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
       requestPasswordReset,
       resendConfirmation,
       updatePassword,
+      deleteAccount,
     }),
-    [user, ready, recovering, signUp, signIn, signInWithGoogle, signOut, requestPasswordReset, resendConfirmation, updatePassword],
+    [user, ready, recovering, signUp, signIn, signInWithGoogle, signOut, requestPasswordReset, resendConfirmation, updatePassword, deleteAccount],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -324,6 +347,15 @@ function LocalAuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  // Conta só deste navegador: apaga o login e os dados do aparelho
+  const deleteAccount = useCallback(async () => {
+    const id = localStorage.getItem(SESSION_KEY);
+    writeUsers(Object.fromEntries(Object.entries(readUsers()).filter(([, u]) => u.id !== id)));
+    localStorage.removeItem(SESSION_KEY);
+    clearAccountData({ all: true });
+    setUser(null);
+  }, []);
+
   // Sem servidor de e-mail: a tela mostra a confirmação de qualquer forma (não revela se a conta existe)
   const noop = useCallback(async () => {}, []);
   const unavailable = useCallback(async () => {
@@ -344,8 +376,9 @@ function LocalAuthProvider({ children }: { children: ReactNode }) {
       requestPasswordReset: noop,
       resendConfirmation: noop,
       updatePassword: unavailable,
+      deleteAccount,
     }),
-    [user, signUp, signIn, signOut, noop, unavailable],
+    [user, signUp, signIn, signOut, noop, unavailable, deleteAccount],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -62,7 +62,7 @@ const TERMS_PT: LegalDocument = {
       id: 'conta',
       heading: '5. Conta',
       paragraphs: [
-        'Criar uma conta é opcional. Nesta versão, a conta fica guardada apenas no aparelho em que foi criada. Você é responsável por manter sua senha em segurança e por tudo o que for feito com sua conta.',
+        'Criar uma conta é opcional. Com a conta, o histórico, as viagens, a carteira e as reservas ficam guardados na nuvem e aparecem em todos os seus aparelhos, como explica a Política de privacidade. Você é responsável por manter sua senha em segurança e por tudo o que for feito com sua conta. Você pode excluir a conta a qualquer momento em Configurações.',
       ],
     },
     {
@@ -109,7 +109,7 @@ const TERMS_PT: LegalDocument = {
       id: 'mudancas',
       heading: '11. Mudanças e encerramento',
       paragraphs: [
-        'Podemos atualizar o Fairuno e estes Termos. Mudanças relevantes serão avisadas no app antes de valer. Podemos suspender o acesso de quem violar estes Termos. Você pode parar de usar o Fairuno a qualquer momento e apagar seus dados em Configurações.',
+        'Podemos atualizar o Fairuno e estes Termos. Mudanças relevantes serão avisadas no app antes de valer. Podemos suspender o acesso de quem violar estes Termos. Você pode parar de usar o Fairuno a qualquer momento, apagar seus dados ou excluir a sua conta em Configurações.',
       ],
     },
     {
@@ -167,7 +167,7 @@ const TERMS_EN: LegalDocument = {
       id: 'conta',
       heading: '5. Account',
       paragraphs: [
-        'Creating an account is optional. In this version, the account is stored only on the device where it was created. You are responsible for keeping your password safe and for everything done with your account.',
+        'Creating an account is optional. With an account, your history, trips, wallet and bookings are stored in the cloud and appear on all your devices, as explained in the Privacy policy. You are responsible for keeping your password safe and for everything done with your account. You can delete your account at any time in Settings.',
       ],
     },
     {
@@ -214,7 +214,7 @@ const TERMS_EN: LegalDocument = {
       id: 'mudancas',
       heading: '11. Changes and termination',
       paragraphs: [
-        'We may update Fairuno and these Terms. Significant changes will be announced in the app before they take effect. We may suspend access for anyone who violates these Terms. You can stop using Fairuno at any time and delete your data in Settings.',
+        'We may update Fairuno and these Terms. Significant changes will be announced in the app before they take effect. We may suspend access for anyone who violates these Terms. You can stop using Fairuno at any time, delete your data or delete your account in Settings.',
       ],
     },
     {
@@ -239,9 +239,9 @@ const PRIVACY_PT: LegalDocument = {
   sections: [
     {
       id: 'aparelho',
-      heading: '1. O que fica só no seu aparelho',
+      heading: '1. Onde ficam os seus dados',
       paragraphs: [
-        'A maior parte dos dados do Fairuno é guardada apenas no navegador do seu aparelho e não é enviada para nós:',
+        'Sem conta, estes dados ficam apenas no navegador do seu aparelho e não são enviados para nós:',
       ],
       items: [
         ['Preferências', 'idioma, cidade, moeda de casa, localização automática ligada ou não e preferências de notificação.'],
@@ -249,8 +249,17 @@ const PRIVACY_PT: LegalDocument = {
         ['Carteira', 'as cédulas e moedas que você cadastrou e as últimas 100 movimentações.'],
         ['Viagens', 'os últimos 30 roteiros e o formulário que você estiver preenchendo.'],
         ['Notificações', 'os avisos gerados pelo app (as últimas 50).'],
-        ['Conta', 'nome, e-mail e senha protegida por hash (PBKDF2), apenas neste aparelho, nesta versão.'],
+        ['Reservas', 'as reservas de passagem, hotel e carro que você salvar no app (as últimas 100).'],
         ['Cache', 'cotações, estimativas de preço (por 7 dias), sugestões de passeios (por 30 dias) e cidades recentes, para o app abrir rápido e gastar menos internet.'],
+      ],
+    },
+    {
+      id: 'nuvem',
+      heading: '1.1. Com conta: o que fica na nuvem',
+      paragraphs: [
+        'Se você criar uma conta e entrar nela, guardamos no nosso banco de dados (Supabase), ligados só à sua conta, para aparecerem em todos os seus aparelhos: o histórico, as viagens, a carteira e as movimentações, as reservas salvas, as suas cotações e a moeda de casa. Só você tem acesso a eles.',
+        'Também guardamos os dados da conta: nome, e-mail, idioma, a sua escolha sobre ofertas por e-mail e a senha, protegida com hash. Se entrar com o Google, recebemos dele só o nome e o e-mail.',
+        'Ao sair da conta, esses dados são apagados do aparelho e continuam na conta. Ao excluir a conta, eles são apagados de vez (seção 9).',
       ],
     },
     {
@@ -295,7 +304,7 @@ const PRIVACY_PT: LegalDocument = {
         ['ExchangeRate-API (open.er-api.com)', 'nenhum dado pessoal; só baixamos as cotações do dia.'],
         ['Open Food Facts', 'o nome do produto identificado, para buscar a foto da embalagem.'],
         ['Google Fonts', 'a fonte do app é carregada dos servidores do Google.'],
-        ['Supabase', 'banco de dados dos relatos de preço (seção 4) e das contas.'],
+        ['Supabase', 'banco de dados das contas, dos dados guardados com a conta (seção 1.1) e dos relatos de preço (seção 4).'],
         ['Resend', 'nome, e-mail e idioma, para enviar os e-mails da conta (confirmação, nova senha e boas-vindas) e, só se você aceitar, ofertas e dicas de viagem. Você pode sair a qualquer momento pelo link no fim de cada e-mail ou em Configurações.'],
         ['Vercel', 'hospedagem do site e do servidor, com registros de acesso (IP, navegador, data).'],
         ['Google AdSense', 'anúncios, conforme a seção 6.'],
@@ -324,7 +333,7 @@ const PRIVACY_PT: LegalDocument = {
       id: 'retencao',
       heading: '8. Por quanto tempo',
       paragraphs: [
-        'Os dados no seu aparelho ficam lá até você apagá-los. O histórico, a carteira e as notificações têm limite de itens, e as estimativas expiram em 7 dias. As fotos não são guardadas por nós. Os relatos de preço ficam no banco de dados enquanto o serviço existir, mas só os dos últimos 12 meses entram na média; o código do IP é apagado em 30 dias. Os prazos de terceiros seguem as políticas de cada serviço.',
+        'Os dados no seu aparelho ficam lá até você apagá-los ou sair da conta. Os dados guardados com a conta ficam na nuvem até você excluir a conta. O histórico, a carteira e as notificações têm limite de itens, e as estimativas expiram em 7 dias. As fotos não são guardadas por nós. Os relatos de preço ficam no banco de dados enquanto o serviço existir, mas só os dos últimos 12 meses entram na média; o código do IP é apagado em 30 dias. Os prazos de terceiros seguem as políticas de cada serviço.',
       ],
     },
     {
@@ -332,7 +341,7 @@ const PRIVACY_PT: LegalDocument = {
       heading: '9. Seus direitos',
       paragraphs: [
         'Você pode pedir confirmação e acesso aos dados, correção, anonimização, portabilidade, eliminação, informação sobre compartilhamento e revogação do consentimento (LGPD, art. 18, e GDPR).',
-        'Como os seus dados ficam no seu aparelho, você mesmo controla a maior parte: em Configurações, apague o histórico e a carteira; ao limpar os dados do site no navegador, tudo do Fairuno é removido. Para apagar os relatos de preço enviados com a sua conta, ou para outros pedidos, escreva para {email}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) ou à autoridade do seu país.',
+        'Você mesmo controla a maior parte: em Configurações, apague o histórico e a carteira, ou toque em "Excluir minha conta" para apagar de vez a conta e tudo ligado a ela: os dados guardados na nuvem, os relatos de preço enviados com a conta e o seu contato na lista de e-mails. Sem conta, limpar os dados do site no navegador remove tudo do Fairuno. Para outros pedidos, escreva para {email}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) ou à autoridade do seu país.',
       ],
     },
     {
@@ -353,7 +362,7 @@ const PRIVACY_PT: LegalDocument = {
       id: 'mudancas',
       heading: '12. Mudanças nesta Política',
       paragraphs: [
-        'Quando o Fairuno passar a guardar dados na nuvem (por exemplo, para sincronizar a conta entre aparelhos), esta Política será atualizada antes. Mudanças relevantes serão avisadas no app.',
+        'Quando o Fairuno mudar o que coleta ou com quem compartilha, esta Política será atualizada antes. Mudanças relevantes serão avisadas no app.',
       ],
     },
     {
@@ -371,16 +380,25 @@ const PRIVACY_EN: LegalDocument = {
   sections: [
     {
       id: 'aparelho',
-      heading: '1. What stays on your device only',
-      paragraphs: ['Most Fairuno data is stored only in your device’s browser and is never sent to us:'],
+      heading: '1. Where your data is stored',
+      paragraphs: ['Without an account, this data is stored only in your device’s browser and is never sent to us:'],
       items: [
         ['Preferences', 'language, city, home currency, whether automatic location is on, and notification preferences.'],
         ['History', 'your last 50 price checks, with item, amount, city and verdict.'],
         ['Wallet', 'the notes and coins you entered and the last 100 transactions.'],
         ['Trips', 'your last 30 itineraries and the form you are filling in.'],
         ['Notifications', 'alerts generated by the app (the last 50).'],
-        ['Account', 'name, email and a hashed password (PBKDF2), on this device only, in this version.'],
+        ['Bookings', 'the flight, hotel and car bookings you save in the app (the last 100).'],
         ['Cache', 'exchange rates, price estimates (for 7 days), things-to-do suggestions (for 30 days) and recent cities, so the app opens fast and uses less data.'],
+      ],
+    },
+    {
+      id: 'nuvem',
+      heading: '1.1. With an account: what is stored in the cloud',
+      paragraphs: [
+        'If you create an account and sign in, we store in our database (Supabase), linked only to your account, so they appear on all your devices: your history, trips, wallet and transactions, saved bookings, your own rates and your home currency. Only you can access them.',
+        'We also store the account details: name, email, language, your choice about emails with offers and your password, stored hashed. If you sign in with Google, we receive only your name and email from it.',
+        'When you sign out, this data is removed from the device and stays in your account. When you delete your account, it is permanently deleted (section 9).',
       ],
     },
     {
@@ -425,7 +443,7 @@ const PRIVACY_EN: LegalDocument = {
         ['ExchangeRate-API (open.er-api.com)', 'no personal data; we only download the day’s rates.'],
         ['Open Food Facts', 'the identified product name, to find a packaging photo.'],
         ['Google Fonts', 'the app’s font is loaded from Google’s servers.'],
-        ['Supabase', 'database for price reports (section 4) and accounts.'],
+        ['Supabase', 'database for accounts, the data stored with your account (section 1.1) and price reports (section 4).'],
         ['Resend', 'name, email and language, to send account emails (confirmation, new password and welcome) and, only if you agree, travel deals and tips. You can unsubscribe anytime with the link at the end of each email or in Settings.'],
         ['Vercel', 'hosting for the website and server, with access logs (IP, browser, date).'],
         ['Google AdSense', 'advertising, as described in section 6.'],
@@ -454,7 +472,7 @@ const PRIVACY_EN: LegalDocument = {
       id: 'retencao',
       heading: '8. How long',
       paragraphs: [
-        'Data on your device stays there until you delete it. History, wallet and notifications have item limits, and estimates expire after 7 days. We do not store photos. Price reports stay in the database while the service exists, but only those from the last 12 months count toward the average; the IP code is deleted after 30 days. Third-party retention follows each service’s policy.',
+        'Data on your device stays there until you delete it or sign out. Data stored with your account stays in the cloud until you delete the account. History, wallet and notifications have item limits, and estimates expire after 7 days. We do not store photos. Price reports stay in the database while the service exists, but only those from the last 12 months count toward the average; the IP code is deleted after 30 days. Third-party retention follows each service’s policy.',
       ],
     },
     {
@@ -462,7 +480,7 @@ const PRIVACY_EN: LegalDocument = {
       heading: '9. Your rights',
       paragraphs: [
         'You can request confirmation of and access to your data, correction, anonymization, portability, deletion, information about sharing and withdrawal of consent (LGPD art. 18 and GDPR).',
-        'Because your data lives on your device, you control most of it yourself: in Settings, clear the history and wallet; clearing the site data in your browser removes everything from Fairuno. To delete the price reports sent with your account, or for other requests, write to {email}. You may also complain to Brazil’s National Data Protection Authority (ANPD) or to the authority in your country.',
+        'You control most of it yourself: in Settings, clear the history and wallet, or tap "Delete my account" to permanently delete the account and everything linked to it: the data stored in the cloud, the price reports sent with the account and your contact on the email list. Without an account, clearing the site data in your browser removes everything from Fairuno. For other requests, write to {email}. You may also complain to Brazil’s National Data Protection Authority (ANPD) or to the authority in your country.',
       ],
     },
     {
@@ -481,7 +499,7 @@ const PRIVACY_EN: LegalDocument = {
       id: 'mudancas',
       heading: '12. Changes to this Policy',
       paragraphs: [
-        'If Fairuno starts storing data in the cloud (for example, to sync your account across devices), this Policy will be updated first. Significant changes will be announced in the app.',
+        'When Fairuno changes what it collects or who it shares data with, this Policy will be updated first. Significant changes will be announced in the app.',
       ],
     },
     {
