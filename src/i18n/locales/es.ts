@@ -3,6 +3,11 @@ import type { UiDict } from './pt';
 
 export const ui: UiDict = {
   'common.back': 'Volver',
+  'crash.title': 'Algo salió mal en esta pantalla',
+  'crash.body': 'Tus datos siguen guardados. Recarga para intentarlo de nuevo.',
+  'crash.reload': 'Recargar',
+  'crash.reset': '¿Sigue fallando? Borrar los datos de este dispositivo',
+  'crash.resetHint': 'Esto borra la cartera, el historial y los itinerarios guardados en este dispositivo. Si iniciaste sesión, vuelven desde tu cuenta.',
   'auth.errEmailNotConfirmed': 'Confirma tu correo antes de entrar. Busca el enlace que te enviamos.',
   'auth.errWeakPassword': 'Contraseña demasiado débil. Usa letras, números y al menos 8 caracteres.',
   'auth.errSamePassword': 'La nueva contraseña debe ser distinta de la actual.',
@@ -447,6 +452,7 @@ export const ui: UiDict = {
   'wallet.chooseCurrency': 'Moneda de la cartera',
   'wallet.unsupported': 'La cartera con billetes y cambio aún no tiene la moneda {currency}. Ya funciona con las 20 monedas de la lista de la app.',
   'wallet.banknote': 'Billete',
+  'wallet.noteOrCoin': 'Billete o moneda',
   'rate.title': 'El cambio que conseguiste',
   'rate.subtitle': '¿Cambiaste dinero en una casa de cambio? Ingresa la cotización que conseguiste y la app la usará en sus cuentas.',
   'rate.today': 'Cotización del día',

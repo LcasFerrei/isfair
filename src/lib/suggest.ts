@@ -1,5 +1,6 @@
 import type { City, TripSuggestion } from '../types';
 import { cityContext } from './estimate';
+import { postAi } from './aiFetch';
 
 const CACHE_KEY = 'isfair:trip-suggestions';
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -37,11 +38,7 @@ function writeCache(key: string, suggestions: TripSuggestion[]) {
 }
 
 async function fetchSuggestions(city: City, language: string): Promise<TripSuggestion[]> {
-  const response = await fetch('/api/suggest', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ city: cityContext(city), language }),
-  });
+  const response = await postAi('/api/suggest', { city: cityContext(city), language });
   const data = (await response.json().catch(() => null)) as { suggestions?: TripSuggestion[] } | null;
   if (!response.ok || !data?.suggestions?.length) throw new Error('failed');
   writeCache(suggestionKey(city, language), data.suggestions);

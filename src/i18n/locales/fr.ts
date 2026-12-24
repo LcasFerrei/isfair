@@ -3,6 +3,11 @@ import type { UiDict } from './pt';
 
 export const ui: UiDict = {
   'common.back': 'Retour',
+  'crash.title': 'Un problème est survenu sur cet écran',
+  'crash.body': 'Vos données sont toujours enregistrées. Rechargez pour réessayer.',
+  'crash.reload': 'Recharger',
+  'crash.reset': 'Toujours un problème ? Effacer les données de cet appareil',
+  'crash.resetHint': "Cela efface le portefeuille, l'historique et les itinéraires enregistrés sur cet appareil. Si vous êtes connecté, ils reviennent depuis votre compte.",
   'auth.errEmailNotConfirmed': 'Confirmez votre e-mail avant de vous connecter. Cherchez le lien que nous vous avons envoyé.',
   'auth.errWeakPassword': 'Mot de passe trop faible. Utilisez des lettres, des chiffres et au moins 8 caractères.',
   'auth.errSamePassword': 'Le nouveau mot de passe doit être différent de l’actuel.',
@@ -447,6 +452,7 @@ export const ui: UiDict = {
   'wallet.chooseCurrency': 'Devise du portefeuille',
   'wallet.unsupported': 'Le portefeuille avec billets et monnaie ne gère pas encore {currency}. Il fonctionne déjà avec les 20 devises de la liste de l’app.',
   'wallet.banknote': 'Billet',
+  'wallet.noteOrCoin': 'Billet ou pièce',
   'rate.title': 'Le taux que vous avez obtenu',
   'rate.subtitle': 'Vous avez changé de l’argent dans un bureau de change ? Saisissez le taux obtenu : l’app l’utilisera dans ses calculs.',
   'rate.today': 'Taux du jour',

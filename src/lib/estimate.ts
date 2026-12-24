@@ -1,4 +1,5 @@
 import type { City, CityContext, PriceEstimate } from '../types';
+import { postAi } from './aiFetch';
 
 const CACHE_KEY = 'isfair:estimates';
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -59,12 +60,7 @@ export async function requestEstimate(item: string, city: City, language: string
   const cached = getCachedEstimate(item, city, language);
   if (cached) return cached;
 
-  const response = await fetch('/api/estimate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ item, city: cityContext(city), language }),
-    signal,
-  });
+  const response = await postAi('/api/estimate', { item, city: cityContext(city), language }, signal);
   const data = (await response.json().catch(() => null)) as (PriceEstimate & { code?: string }) | null;
   if (!response.ok || !data?.range) throw new Error(data?.code ?? 'failed');
   cacheEstimate(item, city, language, data);

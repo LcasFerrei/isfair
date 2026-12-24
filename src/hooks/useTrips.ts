@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { uid } from '../lib/format';
 import type { City, Trip, TripErrorCode, TripPlan, TripRequest } from '../types';
 import { useLocalStorage } from './useLocalStorage';
+import { postAi } from '../lib/aiFetch';
 
 const MAX_TRIPS = 30;
 const ERROR_CODES: TripErrorCode[] = ['unavailable', 'badRequest', 'rateLimit', 'failed'];
@@ -19,11 +20,7 @@ export function useTrips() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/trip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-      });
+      const response = await postAi('/api/trip', request);
       const data = (await response.json().catch(() => null)) as (TripPlan & { code?: TripErrorCode }) | null;
       if (!response.ok || !data?.days) {
         setError(ERROR_CODES.find((code) => code === data?.code) ?? 'failed');

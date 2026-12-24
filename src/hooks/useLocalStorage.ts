@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { EXTERNAL_EVENT, isSyncedKey, markChanged } from '../lib/sync';
 
+/** O valor guardado tem o mesmo formato do inicial (lista, objeto, texto...)? Dado estragado não derruba a tela. */
+const sameShape = (stored: unknown, initial: unknown) => {
+  if (initial === null || initial === undefined) return true;
+  if (Array.isArray(initial)) return Array.isArray(stored);
+  if (typeof initial === 'object') return typeof stored === 'object' && stored !== null && !Array.isArray(stored);
+  return typeof stored === typeof initial;
+};
+
 function read<T>(key: string, initial: T): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : initial;
+    if (!raw) return initial;
+    const stored = JSON.parse(raw) as unknown;
+    return sameShape(stored, initial) ? (stored as T) : initial;
   } catch {
     return initial;
   }

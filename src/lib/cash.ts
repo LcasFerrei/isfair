@@ -3,9 +3,23 @@ import type { ChangePiece, Denomination, Wallet, WalletCurrency } from '../types
 
 export const toCents = (value: number) => Math.round(value * 100);
 
-/** Todas as cédulas e moedas da moeda, da maior para a menor. */
+/**
+ * Moedas da carteira sem as que têm o mesmo valor de uma cédula (peso mexicano 20, peso uruguaio 50,
+ * yuan 1, rúpia 10 e 20). A carteira guarda a quantidade por valor, então nota e moeda de mesmo valor
+ * são contadas juntas, na linha da cédula.
+ */
+export const walletCoins = (currency: WalletCurrency): Denomination[] => {
+  const noteValues = new Set(MONEY[currency].notes.map((d) => d.value));
+  return MONEY[currency].coins.filter((d) => !noteValues.has(d.value));
+};
+
+/** Valor que existe como cédula e como moeda: a linha da cédula vale pelas duas. */
+export const hasCoinTwin = (denom: Denomination, currency: WalletCurrency) =>
+  denom.kind === 'note' && MONEY[currency].coins.some((d) => d.value === denom.value);
+
+/** Todas as cédulas e moedas da moeda, da maior para a menor (um valor aparece uma vez só). */
 export const allPieces = (currency: WalletCurrency): Denomination[] =>
-  [...MONEY[currency].notes, ...MONEY[currency].coins].sort((a, b) => b.value - a.value);
+  [...MONEY[currency].notes, ...walletCoins(currency)].sort((a, b) => b.value - a.value);
 
 export function walletTotal(wallet: Wallet): number {
   return Object.entries(wallet).reduce((sum, [value, count]) => sum + toCents(Number(value)) * count, 0);
@@ -20,7 +34,7 @@ export function walletPieces(wallet: Wallet, currency: WalletCurrency): ChangePi
 
 export function walletCounts(wallet: Wallet, currency: WalletCurrency) {
   const count = (list: Denomination[]) => list.reduce((sum, d) => sum + (wallet[d.value] ?? 0), 0);
-  return { notes: count(MONEY[currency].notes), coins: count(MONEY[currency].coins) };
+  return { notes: count(MONEY[currency].notes), coins: count(walletCoins(currency)) };
 }
 
 export const piecesToWallet = (pieces: ChangePiece[]): Wallet =>

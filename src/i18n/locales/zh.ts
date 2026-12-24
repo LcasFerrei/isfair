@@ -3,6 +3,11 @@ import type { UiDict } from './pt';
 
 export const ui: UiDict = {
   'common.back': '返回',
+  'crash.title': '此页面出了点问题',
+  'crash.body': '你的数据仍然保存着。重新加载即可再试一次。',
+  'crash.reload': '重新加载',
+  'crash.reset': '还是不行？清除此设备上的数据',
+  'crash.resetHint': '这会清除此设备上保存的钱包、记录和行程。如果你已登录，它们会从你的账户恢复。',
   'auth.errEmailNotConfirmed': '请先确认邮箱再登录。请查找我们发送到你收件箱的链接。',
   'auth.errWeakPassword': '密码太弱。请使用字母、数字，且至少 8 个字符。',
   'auth.errSamePassword': '新密码不能与当前密码相同。',
@@ -444,6 +449,7 @@ export const ui: UiDict = {
   'wallet.chooseCurrency': '钱包货币',
   'wallet.unsupported': '带纸币和找零的钱包暂不支持 {currency}。目前已支持应用列表中的 20 种货币。',
   'wallet.banknote': '纸币',
+  'wallet.noteOrCoin': '纸币或硬币',
   'rate.title': '你实际换到的汇率',
   'rate.subtitle': '在兑换处换了钱？输入你拿到的汇率，应用会在计算中使用它。',
   'rate.today': '今日汇率',

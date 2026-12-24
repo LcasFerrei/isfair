@@ -9,6 +9,11 @@ import type { Content, CuratedCityId, NoteValue, ProductId, ProductText } from '
  */
 export const ui = {
   'common.back': 'Voltar',
+  'crash.title': 'Algo deu errado nesta tela',
+  'crash.body': 'Seus dados continuam salvos. Recarregue para tentar de novo.',
+  'crash.reload': 'Recarregar',
+  'crash.reset': 'Ainda com problema? Apagar os dados deste aparelho',
+  'crash.resetHint': 'Isso apaga carteira, histórico e roteiros guardados neste aparelho. Se você estiver logado, eles voltam da sua conta.',
   'auth.errEmailNotConfirmed': 'Confirme seu e-mail antes de entrar. Procure o link que enviamos na sua caixa de entrada.',
   'auth.errWeakPassword': 'Senha fraca demais. Use letras, números e pelo menos 8 caracteres.',
   'auth.errSamePassword': 'A nova senha precisa ser diferente da atual.',
@@ -454,6 +459,7 @@ export const ui = {
   'wallet.chooseCurrency': 'Moeda da carteira',
   'wallet.unsupported': 'A carteira com notas e troco ainda não tem a moeda {currency}. Ela já funciona com as 20 moedas da lista do app.',
   'wallet.banknote': 'Cédula',
+  'wallet.noteOrCoin': 'Cédula ou moeda',
   'rate.title': 'Câmbio que você pagou',
   'rate.subtitle': 'Trocou dinheiro na casa de câmbio? Coloque a cotação que conseguiu: o app passa a usar ela nas contas.',
   'rate.today': 'Cotação do dia',

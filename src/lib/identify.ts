@@ -1,4 +1,5 @@
 import type { CityContext, IdentifyErrorCode, IdentifyResponse } from '../types';
+import { postAi } from './aiFetch';
 
 const MAX_SIDE_PX = 1024;
 const JPEG_QUALITY = 0.8;
@@ -18,19 +19,21 @@ async function compressImage(file: File): Promise<string> {
 /** Código de erro traduzível (identify.<code>) */
 export type IdentifyFailure = IdentifyErrorCode | 'offline';
 
+/** Códigos que têm texto traduzido; qualquer outro erro vira 'failed' */
+export const KNOWN_FAILURES = ['unavailable', 'badImage', 'rateLimit', 'failed', 'offline'] as const satisfies readonly IdentifyFailure[];
+
 /**
  * Envia a foto para o backend, que consulta o Gemini. `language` é o idioma da descrição.
  * Em caso de falha, lança Error cuja mensagem é um IdentifyFailure.
  */
 export async function identifyPhoto(file: File, language: string, city: CityContext): Promise<IdentifyResponse> {
-  const image = await compressImage(file);
+  // Arquivo que o navegador não consegue abrir (corrompido, HEIC no computador...)
+  const image = await compressImage(file).catch(() => {
+    throw new Error('badImage' satisfies IdentifyFailure);
+  });
   let response: Response;
   try {
-    response = await fetch('/api/identify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image, mimeType: 'image/jpeg', language, city }),
-    });
+    response = await postAi('/api/identify', { image, mimeType: 'image/jpeg', language, city });
   } catch {
     throw new Error('offline' satisfies IdentifyFailure);
   }

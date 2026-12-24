@@ -10,7 +10,7 @@ import { MobilePayPanel, RatePanel, TipPanel } from '../components/WalletExtras'
 import { findProduct } from '../data/mockData';
 import { MONEY, isWalletCurrency } from '../data/money';
 import { useI18n } from '../i18n';
-import { breakdown, planPayment, toCents, walletCounts, walletPieces, walletTotal } from '../lib/cash';
+import { breakdown, hasCoinTwin, planPayment, toCents, walletCoins, walletCounts, walletPieces, walletTotal } from '../lib/cash';
 import { cn } from '../lib/cn';
 import { formatMoney, formatDate, formatForeign, isSameCurrency, parseMoney, toInputValue } from '../lib/format';
 import type { MyRates } from '../lib/myRates';
@@ -368,6 +368,8 @@ function EditWallet({ wallet, onCancel, onSave }: { wallet: Wallet; onCancel: ()
           <PieceRow
             key={denom.value}
             denom={denom}
+            subtitle={hasCoinTwin(denom, currency) ? t('wallet.noteOrCoin') : undefined}
+            wrap={hasCoinTwin(denom, currency)}
             trailing={<Stepper value={draft[denom.value] ?? 0} onChange={(n) => setCount(denom.value, n)} />}
           />
         ))}
@@ -381,7 +383,7 @@ function EditWallet({ wallet, onCancel, onSave }: { wallet: Wallet; onCancel: ()
       <PageTitle title={t('wallet.editTitle')} subtitle={t('wallet.editSubtitle')} />
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-8">
         {renderGroup(t('wallet.banknotes'), MONEY[currency].notes)}
-        {renderGroup(t('wallet.coinsTitle'), MONEY[currency].coins)}
+        {renderGroup(t('wallet.coinsTitle'), walletCoins(currency))}
       </div>
 
       <div className="sticky bottom-[calc(61px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 border-t border-line bg-white px-4 py-3 lg:bottom-0 lg:mx-0 lg:flex lg:items-center lg:justify-end lg:gap-8 lg:border-x lg:px-6">
@@ -560,7 +562,7 @@ function PayView({ wallet, fx, label, totalInput, onTotalChange, onBack, onEditW
 
 /* ------------------------------------------------------------------ */
 
-function PieceRow({ denom, subtitle, trailing }: { denom: Denomination; subtitle?: string; trailing: ReactNode }) {
+function PieceRow({ denom, subtitle, wrap, trailing }: { denom: Denomination; subtitle?: string; wrap?: boolean; trailing: ReactNode }) {
   const { t, noteLabel } = useI18n();
   const { money } = useWalletMoney();
   const fallbackSubtitle =
@@ -576,7 +578,7 @@ function PieceRow({ denom, subtitle, trailing }: { denom: Denomination; subtitle
         <p dir="ltr" className="whitespace-nowrap text-left rtl:text-right font-semibold font-mono text-[15px] tabular-nums sm:text-base">
           {money(denom.value)}
         </p>
-        <p className="truncate text-sm text-ink-2">
+        <p className={cn('text-sm text-ink-2', wrap ? 'line-clamp-2' : 'truncate')}>
           {subtitle ?? fallbackSubtitle}
         </p>
       </div>

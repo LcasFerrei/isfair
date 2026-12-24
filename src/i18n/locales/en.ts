@@ -3,6 +3,11 @@ import type { UiDict } from './pt';
 
 export const ui: UiDict = {
   'common.back': 'Back',
+  'crash.title': 'Something went wrong on this screen',
+  'crash.body': 'Your data is still saved. Reload to try again.',
+  'crash.reload': 'Reload',
+  'crash.reset': "Still not working? Erase this device's data",
+  'crash.resetHint': "This erases the wallet, history and trips stored on this device. If you're signed in, they come back from your account.",
   'auth.errEmailNotConfirmed': 'Confirm your email before signing in. Look for the link we sent to your inbox.',
   'auth.errWeakPassword': 'Password is too weak. Use letters, numbers and at least 8 characters.',
   'auth.errSamePassword': 'The new password must be different from the current one.',
@@ -447,6 +452,7 @@ export const ui: UiDict = {
   'wallet.chooseCurrency': 'Wallet currency',
   'wallet.unsupported': 'The wallet with notes and change doesn’t support {currency} yet. It already works with the app’s 20 listed currencies.',
   'wallet.banknote': 'Banknote',
+  'wallet.noteOrCoin': 'Banknote or coin',
   'rate.title': 'The exchange rate you got',
   'rate.subtitle': 'Changed money at an exchange office? Enter the rate you got and the app will use it in its math.',
   'rate.today': 'Today’s rate',

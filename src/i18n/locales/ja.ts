@@ -3,6 +3,11 @@ import type { UiDict } from './pt';
 
 export const ui: UiDict = {
   'common.back': '戻る',
+  'crash.title': 'この画面で問題が発生しました',
+  'crash.body': 'データは保存されたままです。再読み込みしてもう一度お試しください。',
+  'crash.reload': '再読み込み',
+  'crash.reset': 'まだ直りませんか？この端末のデータを消去',
+  'crash.resetHint': 'この端末に保存されたウォレット、履歴、旅行プランが消去されます。ログインしている場合は、アカウントから復元されます。',
   'auth.errEmailNotConfirmed': 'ログインの前にメールアドレスを確認してください。送信したリンクを受信トレイでご確認ください。',
   'auth.errWeakPassword': 'パスワードが弱すぎます。英字と数字を使い、8文字以上にしてください。',
   'auth.errSamePassword': '新しいパスワードは現在のものと別にしてください。',
@@ -444,6 +449,7 @@ export const ui: UiDict = {
   'wallet.chooseCurrency': '財布の通貨',
   'wallet.unsupported': '紙幣とおつりの財布は {currency} にまだ対応していません。アプリに掲載の20通貨にはすでに対応しています。',
   'wallet.banknote': '紙幣',
+  'wallet.noteOrCoin': '紙幣または硬貨',
   'rate.title': '実際に両替したレート',
   'rate.subtitle': '両替所でお金を替えましたか？実際のレートを入力すると、アプリの計算に使われます。',
   'rate.today': '今日のレート',

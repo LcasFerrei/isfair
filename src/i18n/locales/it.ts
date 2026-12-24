@@ -3,6 +3,11 @@ import type { UiDict } from './pt';
 
 export const ui: UiDict = {
   'common.back': 'Indietro',
+  'crash.title': 'Qualcosa è andato storto in questa schermata',
+  'crash.body': 'I tuoi dati sono ancora salvati. Ricarica per riprovare.',
+  'crash.reload': 'Ricarica',
+  'crash.reset': 'Ancora problemi? Cancella i dati di questo dispositivo',
+  'crash.resetHint': "Vengono cancellati portafoglio, cronologia e itinerari salvati su questo dispositivo. Se hai effettuato l'accesso, tornano dal tuo account.",
   'auth.errEmailNotConfirmed': 'Conferma la tua email prima di accedere. Cerca il link che ti abbiamo inviato.',
   'auth.errWeakPassword': 'Password troppo debole. Usa lettere, numeri e almeno 8 caratteri.',
   'auth.errSamePassword': 'La nuova password deve essere diversa da quella attuale.',
@@ -447,6 +452,7 @@ export const ui: UiDict = {
   'wallet.chooseCurrency': 'Valuta del portafoglio',
   'wallet.unsupported': 'Il portafoglio con banconote e resto non supporta ancora {currency}. Funziona già con le 20 valute dell’elenco dell’app.',
   'wallet.banknote': 'Banconota',
+  'wallet.noteOrCoin': 'Banconota o moneta',
   'rate.title': 'Il cambio che hai ottenuto',
   'rate.subtitle': 'Hai cambiato soldi in un ufficio di cambio? Inserisci il tasso che hai ottenuto: l’app lo userà nei suoi calcoli.',
   'rate.today': 'Cambio del giorno',

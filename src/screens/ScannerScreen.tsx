@@ -14,7 +14,7 @@ import { useI18n, type UiKey } from '../i18n';
 import { cn } from '../lib/cn';
 import { cacheEstimate, cityContext, getCachedEstimate, requestEstimate } from '../lib/estimate';
 import { formatMoney, formatForeign, isSameCurrency, parseMoney, toInputValue } from '../lib/format';
-import { identifyPhoto, type IdentifyFailure } from '../lib/identify';
+import { identifyPhoto, KNOWN_FAILURES, type IdentifyFailure } from '../lib/identify';
 import { examplePrice, getPriceRange, getVerdict } from '../lib/pricing';
 import type { City, DetectedItem, FxContext, PriceEstimate, PriceRange, Product, ProductCategory, VerdictLevel } from '../types';
 import { speak } from '../lib/speak';
@@ -151,7 +151,11 @@ export function ScannerScreen({
       }
     } catch (error) {
       if (id !== scanId.current) return;
-      setScanMessage({ kind: 'error', code: (error as Error).message as IdentifyFailure });
+      const message = (error as Error).message;
+      const code = (KNOWN_FAILURES as readonly string[]).includes(message) ? (message as IdentifyFailure) : 'failed';
+      // Foto que não abre: tira a prévia quebrada
+      if (code === 'badImage') setPhotoUrl(null);
+      setScanMessage({ kind: 'error', code });
     }
     setPhase('done');
   };
