@@ -649,6 +649,8 @@ export const ui: UiDict = {
   'landing.terms': 'Termini d’uso',
   'landing.privacy': 'Privacy',
   'landing.rights': '© 2026 Fairuno. Fatto in Brasile.',
+  'landing.follow': 'Segui Fairuno',
+  'landing.socialLink': 'Fairuno su {name}',
   'auth.loginTitle': 'Bentornato',
   'auth.loginSubtitle': 'Accedi per vedere portafoglio, cronologia e viaggi su qualsiasi dispositivo.',
   'auth.signupTitle': 'Crea il tuo account gratis',

@@ -646,6 +646,8 @@ export const ui: UiDict = {
   'landing.terms': '利用規約',
   'landing.privacy': 'プライバシー',
   'landing.rights': '© 2026 Fairuno. Made in Brazil.',
+  'landing.follow': 'Fairuno をフォロー',
+  'landing.socialLink': '{name} の Fairuno',
   'auth.loginTitle': 'おかえりなさい',
   'auth.loginSubtitle': 'ログインすると、財布・履歴・旅行をどの端末でも確認できます。',
   'auth.signupTitle': '無料アカウントを作成',

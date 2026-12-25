@@ -646,6 +646,8 @@ export const ui: UiDict = {
   'landing.terms': '使用条款',
   'landing.privacy': '隐私',
   'landing.rights': '© 2026 Fairuno。巴西制造。',
+  'landing.follow': '关注 Fairuno',
+  'landing.socialLink': 'Fairuno 的 {name}',
   'auth.loginTitle': '欢迎回来',
   'auth.loginSubtitle': '登录后，可在任何设备上查看你的钱包、记录和行程。',
   'auth.signupTitle': '创建免费账户',

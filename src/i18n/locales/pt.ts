@@ -656,6 +656,8 @@ export const ui = {
   'landing.terms': 'Termos de uso',
   'landing.privacy': 'Privacidade',
   'landing.rights': '© 2026 Fairuno. Feito no Brasil.',
+  'landing.follow': 'Siga o Fairuno',
+  'landing.socialLink': 'Fairuno no {name}',
   'auth.loginTitle': 'Bem-vindo de volta',
   'auth.loginSubtitle': 'Entre para ver sua carteira, seu histórico e suas viagens em qualquer aparelho.',
   'auth.signupTitle': 'Crie sua conta grátis',

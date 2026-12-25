@@ -65,6 +65,43 @@ function adsTxt(env: Record<string, string>): Plugin {
   };
 }
 
+/**
+ * Endereço oficial do site, para robots.txt, sitemap e as tags de compartilhamento (que pedem link completo).
+ * SITE_URL vale primeiro; sem ele, a Vercel informa o domínio de produção no build (fairuno.com quando estiver
+ * ligado, senão isfair.vercel.app).
+ */
+function siteUrl(env: Record<string, string>) {
+  const vercel = env.VERCEL_PROJECT_PRODUCTION_URL;
+  return (env.SITE_URL || (vercel ? `https://${vercel}` : 'https://isfair.vercel.app')).replace(/\/$/, '');
+}
+
+/** Páginas públicas que o Google deve conhecer (as de conta e senha ficam de fora) */
+const PUBLIC_PAGES = ['/', '/app', '/termos', '/privacidade'];
+
+/** robots.txt, sitemap.xml e as tags do link compartilhado (WhatsApp, Instagram, Facebook, X) */
+function seoFiles(env: Record<string, string>): Plugin {
+  const site = siteUrl(env);
+  return {
+    name: 'fairuno-seo',
+    transformIndexHtml(html) {
+      return html.split('%SITE_URL%').join(site);
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: ['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /nova-senha', '', `Sitemap: ${site}/sitemap.xml`, ''].join('\n'),
+      });
+      const urls = PUBLIC_PAGES.map((path) => `  <url><loc>${site}${path === '/' ? '/' : path}</loc></url>`).join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
+
 /** IP de quem chamou (no dev, quase sempre o próprio computador) */
 function ipOf(req: IncomingMessage) {
   const forwarded = req.headers['x-forwarded-for'];
@@ -117,7 +154,7 @@ export default defineConfig(({ mode }) => {
   return {
     // `npm run dev:phone` liga HTTPS: pelo IP da rede o celular só libera localização em HTTPS.
     // No computador (localhost) o navegador já libera em HTTP, sem aviso de certificado.
-    plugins: [react(), ...(mode === 'phone' ? [basicSsl()] : []), apiDevServer(env), adsTxt(env)],
+    plugins: [react(), ...(mode === 'phone' ? [basicSsl()] : []), apiDevServer(env), adsTxt(env), seoFiles(env)],
     // Só o `npm run dev:phone` abre o servidor para a rede (para testar no celular); o `npm run dev` fica só neste computador
     server: { host: mode === 'phone', port: 5173 },
   };

@@ -79,4 +79,9 @@ export {
   IconX as X,
   IconCash as Banknotes,
   type Icon as IconType,
+  IconBrandInstagram as Instagram,
+  IconBrandFacebook as Facebook,
+  IconBrandWhatsapp as WhatsApp,
+  IconBrandTiktok as TikTok,
+  IconBrandX as XBrand,
 } from '@tabler/icons-react';

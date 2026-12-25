@@ -648,6 +648,8 @@ export const ui: UiDict = {
   'landing.terms': 'شروط الاستخدام',
   'landing.privacy': 'الخصوصية',
   'landing.rights': '© 2026 Fairuno. صُنع في البرازيل.',
+  'landing.follow': 'تابِع Fairuno',
+  'landing.socialLink': 'Fairuno على {name}',
   'auth.loginTitle': 'مرحبًا بعودتك',
   'auth.loginSubtitle': 'سجّل الدخول لترى محفظتك وسجلّك ورحلاتك على أي جهاز.',
   'auth.signupTitle': 'أنشئ حسابك المجاني',

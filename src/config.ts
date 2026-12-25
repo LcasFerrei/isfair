@@ -10,6 +10,18 @@ export const CONTACT_EMAIL = 'atendimento.fairuno@gmail.com';
  */
 export const COMMUNITY_SHARED = import.meta.env.VITE_COMMUNITY === 'true';
 
+/**
+ * Redes sociais do rodapé da página inicial. Cole o link de cada uma; a que ficar vazia não aparece.
+ * WhatsApp: link do canal (https://whatsapp.com/channel/...) ou do número (https://wa.me/55DDDNUMERO).
+ */
+export const SOCIAL_LINKS = {
+  instagram: 'https://www.instagram.com/fairuno/',
+  facebook: '',
+  whatsapp: '',
+  tiktok: '',
+  x: '',
+};
+
 /** Data da versão atual dos Termos e da Política de privacidade (AAAA-MM-DD) */
 export const LEGAL_UPDATED_AT = '2026-12-23';
 

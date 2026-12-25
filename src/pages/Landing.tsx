@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bed, Car, ChevronDown, Coins, Luggage, ScanLine, TrafficCone, Users, Volume2, Wallet as WalletIcon, type IconType } from '../components/icons';
+import { SOCIAL_LINKS } from '../config';
+import { ArrowRight, Bed, Car, ChevronDown, Coins, Facebook, Instagram, Luggage, TikTok, WhatsApp, XBrand, ScanLine, TrafficCone, Users, Volume2, Wallet as WalletIcon, type IconType } from '../components/icons';
 import { useAuth } from '../auth/AuthContext';
 import { AdSlot } from '../components/AdSlot';
 import { CurrencyTabs } from '../components/CurrencyTabs';
@@ -108,6 +109,7 @@ export function Landing() {
               {t('landing.privacy')}
             </Link>
           </nav>
+          <SocialLinks />
           <p>{t('landing.rights')}</p>
         </div>
       </footer>
@@ -504,5 +506,37 @@ function FinalCta() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Redes sociais (links em src/config.ts; a que estiver sem link não aparece) */
+const SOCIALS = [
+  { key: 'instagram', name: 'Instagram', icon: Instagram },
+  { key: 'facebook', name: 'Facebook', icon: Facebook },
+  { key: 'whatsapp', name: 'WhatsApp', icon: WhatsApp },
+  { key: 'tiktok', name: 'TikTok', icon: TikTok },
+  { key: 'x', name: 'X', icon: XBrand },
+] as const;
+
+function SocialLinks() {
+  const { t } = useI18n();
+  const networks = SOCIALS.filter((s) => SOCIAL_LINKS[s.key]);
+  if (networks.length === 0) return null;
+  return (
+    <nav aria-label={t('landing.follow')} className="-mx-2.5 flex items-center gap-1 sm:mx-0">
+      {networks.map(({ key, name, icon: Icon }) => (
+        <a
+          key={key}
+          href={SOCIAL_LINKS[key]}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t('landing.socialLink', { name })}
+          title={name}
+          className="grid h-11 w-11 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted hover:text-navy"
+        >
+          <Icon className="h-6 w-6" stroke={1.75} />
+        </a>
+      ))}
+    </nav>
   );
 }
