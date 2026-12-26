@@ -535,6 +535,7 @@ export const ui: UiDict = {
   'home.searchHotel': 'Chercher un hôtel',
   'home.searchCar': 'Chercher une voiture',
   'home.opensPartner': 'Ouvre la recherche sur {site} dans un nouvel onglet.',
+  'home.partnerNote': 'Lien partenaire : Fairuno peut toucher une commission, sans frais supplémentaires pour vous.',
   'home.missing': 'Choisissez la ville et les dates.',
   'home.photos': 'Paysages du monde',
   'home.pause': 'Mettre les photos en pause',

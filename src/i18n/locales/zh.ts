@@ -532,6 +532,7 @@ export const ui: UiDict = {
   'home.searchHotel': '搜索酒店',
   'home.searchCar': '搜索车辆',
   'home.opensPartner': '将在新标签页中打开 {site} 的搜索结果。',
+  'home.partnerNote': '合作伙伴链接：Fairuno 可能会获得佣金，你无需支付额外费用。',
   'home.missing': '请选择城市和日期。',
   'home.photos': '世界风光',
   'home.pause': '暂停播放照片',

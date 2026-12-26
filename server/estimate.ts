@@ -1,5 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import type { CityContext, EstimateRequest, PriceEstimate } from '../src/types';
+import { PRODUCTS } from '../src/data/mockData.js';
+import type { CityContext, EstimateRequest, PriceEstimate, Product } from '../src/types';
 
 /** Idioma dos textos devolvidos ao turista */
 export const LANGUAGE_NAMES: Record<string, string> = {
@@ -16,6 +17,22 @@ export const LANGUAGE_NAMES: Record<string, string> = {
 export const languageName = (language: string | undefined) => LANGUAGE_NAMES[language ?? ''] ?? LANGUAGE_NAMES.pt;
 
 const describeCity = (city: CityContext) => [city.name, city.state, city.country].filter(Boolean).join(', ');
+
+/** Faixa da base do app (preços do Rio de Janeiro), para a IA não contradizer o que o app mostra sem internet. */
+export const referenceRange = (product: Product) =>
+  `R$ ${product.baseRange.fairMin}–${product.baseRange.fairMax} (máximo aceitável em ponto turístico: R$ ${product.baseRange.touristMax})`;
+
+/** Item do catálogo com esse nome (em português ou inglês), quando houver */
+const catalogProduct = (item: string) => {
+  const name = item.trim().toLowerCase();
+  return PRODUCTS.find((p) => [p.name, p.shortName, p.nameEn].some((n) => n.toLowerCase() === name)) ?? null;
+};
+
+/** Referência do catálogo para cidades do Brasil; fora dele os preços são em outra moeda */
+const referenceNote = (product: Product | null, city: CityContext) =>
+  product && city.currency === 'BRL'
+    ? `\nReferência do app para esse item no Rio de Janeiro: ${referenceRange(product)}, por ${product.unit}. Essa faixa já foi conferida: no Rio de Janeiro, devolva exatamente esses valores; em outra cidade, parta deles e ajuste só pelo custo de vida de ${city.name} em relação ao Rio (em geral entre 70% e 120%).`
+    : '';
 
 /** Instruções de estimativa, compartilhadas pela foto (identify) e pelo texto (estimate). */
 export const estimateInstructions = (itemRef: string, city: CityContext, language: string | undefined) => `
@@ -103,7 +120,7 @@ export async function estimatePrice(
   if (!request) return { status: 400, body: { code: 'badRequest', error: 'Pedido inválido.' } };
 
   const client = new GoogleGenAI({ apiKey });
-  const prompt = `Você ajuda turistas a não pagar a mais no comércio de rua.${estimateInstructions(`"${request.item}"`, request.city, request.language)}`;
+  const prompt = `Você ajuda turistas a não pagar a mais no comércio de rua.${estimateInstructions(`"${request.item}"`, request.city, request.language)}${referenceNote(catalogProduct(request.item), request.city)}`;
   let lastError: unknown;
 
   for (const model of [...new Set(models)]) {

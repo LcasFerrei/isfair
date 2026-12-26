@@ -9,6 +9,7 @@ import {
   languageName,
   parseCityContext,
   parseEstimate,
+  referenceRange,
 } from './estimate.js';
 import { findPackagedProductImage } from './productImage.js';
 
@@ -24,13 +25,20 @@ const MAX_IMAGE_BASE64_LENGTH = 4_000_000;
 const UNKNOWN = 'unknown';
 
 const catalog = PRODUCTS.map((p) => `- ${p.id}: ${p.name} (${p.nameEn})`).join('\n');
+/** Catálogo com a faixa de referência no Rio, para cidades do Brasil */
+const catalogWithPrices = PRODUCTS.map((p) => `- ${p.id}: ${p.name} (${p.nameEn}), ${p.unit}: ${referenceRange(p)}`).join('\n');
+
+const referenceNote = (request: IdentifyRequest) =>
+  request.city?.currency === 'BRL'
+    ? `\nSe o item for do catálogo, as faixas ao lado de cada item são a referência do app no Rio de Janeiro: essas faixas já foram conferidas. No Rio de Janeiro, devolva exatamente esses valores; em outra cidade, parta deles e ajuste só pelo custo de vida de ${request.city.name} em relação ao Rio (em geral entre 70% e 120%).`
+    : '';
 
 const buildPrompt = (request: IdentifyRequest) => `Você ajuda turistas no comércio de rua do Brasil (praias, feirinhas, ambulantes).
 Identifique o produto principal da foto e escolha o id correspondente no catálogo abaixo.
 Se nenhum item do catálogo corresponder com segurança, use "${UNKNOWN}".
 
 Catálogo:
-${catalog}
+${request.city?.currency === 'BRL' ? catalogWithPrices : catalog}
 
 Em "itemName", escreva o nome específico do que aparece, como está escrito na embalagem quando houver (marca e variedade, ex.: "Club Social Integral", "Guaraná Antarctica"); para itens sem marca, o nome comum em português (ex.: "Água de coco"). Preencha mesmo quando productId for "unknown".
 Em "packaged", use true só se for um produto industrializado embalado com marca visível.
@@ -38,7 +46,7 @@ Em "packaged", use true só se for um produto industrializado embalado com marca
 Se houver um preço visível para esse produto (etiqueta, placa, cardápio, lousa), informe em "price" o valor na moeda local (${request.city?.currency ?? 'BRL'}) como número (ex.: 12.5); se não houver, use 0.
 
 Em "description", descreva em ${languageName(request.language)}, em até 12 palavras, o que aparece na foto.
-${request.city ? estimateInstructions('exatamente o item da foto (o mesmo de "itemName")', request.city, request.language) : ''}`;
+${request.city ? estimateInstructions('exatamente o item da foto (o mesmo de "itemName")', request.city, request.language) + referenceNote(request) : ''}`;
 
 const RESPONSE_SCHEMA = {
   type: 'object',

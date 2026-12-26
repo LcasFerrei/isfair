@@ -5,7 +5,7 @@ import { localCurrencyFor } from '../data/worldCurrencies';
 import { useLiveRates } from '../hooks/useLiveRates';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useI18n, type UiKey } from '../i18n';
-import { CAR_SITE, HOTEL_SITE, carUrl, flightUrl, hotelUrl } from '../lib/bookingLinks';
+import { CAR_PARTNER, CAR_SITE, HOTEL_PARTNER, HOTEL_SITE, carUrl, flightUrl, hotelUrl } from '../lib/bookingLinks';
 import { cityCode } from '../lib/cityCode';
 import { BookingSaver } from './Bookings';
 import { cn } from '../lib/cn';
@@ -350,6 +350,7 @@ export function StayTab({ kind, stay, onChange }: StayTabProps) {
       </Row>
       <p role="status" className="mt-3 text-sm text-ink-2">
         {url ? t('home.opensPartner', { site: hotel ? HOTEL_SITE : CAR_SITE }) : t('home.missing')}
+        {url && (hotel ? HOTEL_PARTNER : CAR_PARTNER) && ` ${t('home.partnerNote')}`}
       </p>
       {url && city && <BookingSaver kind={kind} title={cityName(city.name)} start={start} end={end} currencies={[readHomeCurrency(), city.currency]} />}
     </>

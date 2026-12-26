@@ -148,7 +148,9 @@ export function parseMoney(input: string): number {
   const sep = lastComma >= 0 ? ',' : lastDot >= 0 ? '.' : null;
   if (!sep) return Number(value);
   const parts = value.split(sep);
-  const grouping = parts.length > 2 || parts[parts.length - 1].length === 3;
+  // "0,005" e ",500" são decimais: milhar começa com 1 a 3 dígitos sem zero à esquerda
+  const head = parts[0].replace(/^[-+]/, '');
+  const grouping = /^[1-9]\d{0,2}$/.test(head) && (parts.length > 2 || parts[parts.length - 1].length === 3);
   return Number(grouping ? parts.join('') : parts.join('.'));
 }
 

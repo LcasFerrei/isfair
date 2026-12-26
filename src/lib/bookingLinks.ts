@@ -4,10 +4,17 @@ import { cityCode } from './cityCode';
 
 /**
  * Links que abrem a busca já preenchida nos sites de reserva. Vão só a cidade, as datas e os adultos;
- * nada que identifique a pessoa. Ainda sem código de afiliado (comissão): quando houver, entra aqui.
+ * nada que identifique a pessoa. Com código de afiliado na Vercel, o link leva o código (comissão)
+ * e a tela mostra o aviso de link de parceiro.
  */
 export const HOTEL_SITE = 'Booking.com';
 export const CAR_SITE = 'Rentalcars.com';
+
+/** Códigos de afiliado (públicos: vão no link). Vazios: links normais, sem aviso. */
+const BOOKING_AID = (import.meta.env.VITE_BOOKING_AID ?? '').trim();
+const RENTALCARS_CODE = (import.meta.env.VITE_RENTALCARS_AFFILIATE ?? '').trim();
+export const HOTEL_PARTNER = Boolean(BOOKING_AID);
+export const CAR_PARTNER = Boolean(RENTALCARS_CODE);
 
 const GOOGLE_LANG: Record<Lang, string> = { 'pt-BR': 'pt-BR', en: 'en', es: 'es', fr: 'fr', it: 'it', ar: 'ar', zh: 'zh-CN', ja: 'ja' };
 
@@ -45,6 +52,7 @@ export function hotelUrl(city: City, checkin: string, checkout: string, adults: 
     group_children: '0',
     lang: BOOKING_LANG[lang],
   });
+  if (BOOKING_AID) query.set('aid', BOOKING_AID);
   return `https://www.booking.com/searchresults.html?${query}`;
 }
 
@@ -72,5 +80,6 @@ export function carUrl(city: City, pickup: string, dropoff: string) {
     ftsType: 'C',
     dropFtsType: 'C',
   });
+  if (RENTALCARS_CODE) query.set('affiliateCode', RENTALCARS_CODE);
   return `https://www.rentalcars.com/search-results?${query}`;
 }

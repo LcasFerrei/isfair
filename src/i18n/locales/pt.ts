@@ -542,6 +542,7 @@ export const ui = {
   'home.searchHotel': 'Buscar hotel',
   'home.searchCar': 'Buscar carro',
   'home.opensPartner': 'Abre a busca no {site} em uma nova aba.',
+  'home.partnerNote': 'Link de parceiro: o Fairuno pode ganhar uma comissão, sem custo extra para você.',
   'home.missing': 'Escolha a cidade e as datas.',
   'home.photos': 'Paisagens do mundo',
   'home.pause': 'Pausar fotos',

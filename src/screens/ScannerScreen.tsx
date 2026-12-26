@@ -31,7 +31,8 @@ export interface Verification {
   ai: PriceEstimate | null;
 }
 
-type EstimateState = { key: string; status: 'loading' | 'error' } | { key: string; status: 'ready'; data: PriceEstimate };
+/** reference: item do catálogo no Brasil, com a faixa conferida do app (a IA às vezes dá outra) */
+type EstimateState = { key: string; status: 'loading' | 'error' | 'reference' } | { key: string; status: 'ready'; data: PriceEstimate };
 
 type ScanPhase = 'idle' | 'scanning' | 'done';
 
@@ -84,14 +85,16 @@ export function ScannerScreen({
   const inBrazil = city.currency === 'BRL';
   const catalog = inBrazil ? PRODUCTS : PRODUCTS.filter((p) => p.global);
 
-  // Preço justo vem da IA: para o item exato da foto ou, nos exemplos, para o produto do catálogo.
+  // Preço justo vem da IA para o item exato da foto. Itens do catálogo no Brasil usam a faixa conferida do app,
+  // a mesma de quando não há internet, para o app não dar dois preços diferentes para a mesma coisa.
+  const useReference = Boolean(product) && inBrazil;
   // Fora do Brasil o nome em inglês evita a IA pensar no item brasileiro ("água de coco" de praia carioca).
   const estimateItem = detected?.name ?? (product ? (inBrazil ? product.name : product.nameEn) : null);
   const estimateKey = estimateItem ? `${estimateItem}|${city.id}|${info.api}` : null;
   const [estimateState, setEstimateState] = useState<EstimateState | null>(null);
 
   useEffect(() => {
-    if (!estimateItem || !estimateKey || phase !== 'done') return;
+    if (!estimateItem || !estimateKey || phase !== 'done' || useReference) return;
     const cached = getCachedEstimate(estimateItem, city, info.api);
     if (cached) {
       setEstimateState({ key: estimateKey, status: 'ready', data: cached });
@@ -106,10 +109,15 @@ export function ScannerScreen({
       });
     return () => controller.abort();
     // city e estimateItem já estão em estimateKey
-  }, [estimateKey, phase]);
+  }, [estimateKey, phase, useReference]);
 
-  const estimate: EstimateState | null =
-    estimateKey && estimateState?.key === estimateKey ? estimateState : estimateKey ? { key: estimateKey, status: 'loading' } : null;
+  const estimate: EstimateState | null = !estimateKey
+    ? null
+    : useReference
+      ? { key: estimateKey, status: 'reference' }
+      : estimateState?.key === estimateKey
+        ? estimateState
+        : { key: estimateKey, status: 'loading' };
 
   useEffect(
     () => () => {
@@ -494,7 +502,8 @@ function FairPriceCard({
 }: FairPriceCardProps) {
   const { t, lang, info, productName, productUnit } = useI18n();
   const ai = estimate.status === 'ready' ? estimate.data : null;
-  const fallback = estimate.status === 'error' && product && city.currency === 'BRL' ? getPriceRange(product, city) : null;
+  const fallback =
+    (estimate.status === 'error' || estimate.status === 'reference') && product && city.currency === 'BRL' ? getPriceRange(product, city) : null;
   const range = ai?.range ?? fallback;
   const price = parseMoney(priceInput);
   const validPrice = Number.isFinite(price) && price > 0;
@@ -593,7 +602,7 @@ function FairPriceCard({
             </p>
           )}
           {ai?.explanation && <p className="mt-2 text-sm text-ink-2">{ai.explanation}</p>}
-          {fallback && <p className="mt-2 text-xs text-ink-2">{t('scanner.aiFallback')}</p>}
+          {fallback && estimate.status === 'error' && <p className="mt-2 text-xs text-ink-2">{t('scanner.aiFallback')}</p>}
 
           <div className="mt-4">
             <PriceRangeBar range={range} verdict={verdict} currency={city.currency} />

@@ -27,7 +27,7 @@ import { MOBILE_PAY } from '../data/mobilePay';
 import { tipCustom } from '../data/tipping';
 import type { TripsState } from '../hooks/useTrips';
 import { useI18n } from '../i18n';
-import { CAR_SITE, carUrl, flightUrl, HOTEL_SITE, hotelUrl } from '../lib/bookingLinks';
+import { CAR_PARTNER, CAR_SITE, carUrl, flightUrl, HOTEL_PARTNER, HOTEL_SITE, hotelUrl } from '../lib/bookingLinks';
 import { BookingList } from '../components/Bookings';
 import { useBookings } from '../lib/bookings';
 import { walletTotal } from '../lib/cash';
@@ -222,6 +222,7 @@ function TripCard({ trips, fxCode, onOpen, onPlan, className }: { trips: Trip[];
           </>
         )}
       </div>
+      {stay && (HOTEL_PARTNER || CAR_PARTNER) && <p className="mt-3 text-xs text-ink-2">{t('home.partnerNote')}</p>}
     </Card>
   );
 }

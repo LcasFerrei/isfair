@@ -535,6 +535,7 @@ export const ui: UiDict = {
   'home.searchHotel': 'Search hotels',
   'home.searchCar': 'Search cars',
   'home.opensPartner': 'Opens the search on {site} in a new tab.',
+  'home.partnerNote': 'Partner link: Fairuno may earn a commission at no extra cost to you.',
   'home.missing': 'Choose the city and dates.',
   'home.photos': 'Landscapes of the world',
   'home.pause': 'Pause photos',

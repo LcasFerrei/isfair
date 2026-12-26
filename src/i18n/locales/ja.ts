@@ -532,6 +532,7 @@ export const ui: UiDict = {
   'home.searchHotel': 'ホテルを検索',
   'home.searchCar': '車を検索',
   'home.opensPartner': '{site} の検索を新しいタブで開きます。',
+  'home.partnerNote': 'パートナーリンク：Fairuno が手数料を受け取る場合がありますが、追加料金はかかりません。',
   'home.missing': '都市と日付を選んでください。',
   'home.photos': '世界の風景',
   'home.pause': '写真を一時停止',
