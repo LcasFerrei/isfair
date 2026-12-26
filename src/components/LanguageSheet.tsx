@@ -1,11 +1,11 @@
 import { Check } from './icons';
-import { LANGUAGES, useI18n } from '../i18n';
+import { LANGUAGES, useI18n, type Lang } from '../i18n';
 import { cn } from '../lib/cn';
 import { FlagCircle } from './ui/Flag';
 import { Sheet } from './ui/Sheet';
 
-/** Lista de idiomas (usada no app e na landing page). */
-export function LanguageSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Lista de idiomas (usada no app e na landing page). `onPick`: avisa qual idioma a pessoa escolheu. */
+export function LanguageSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick?: (lang: Lang) => void }) {
   const { t, lang, setLang } = useI18n();
   return (
     <Sheet open={open} onClose={onClose} title={t('language.title')}>
@@ -18,6 +18,7 @@ export function LanguageSheet({ open, onClose }: { open: boolean; onClose: () =>
                 type="button"
                 onClick={() => {
                   setLang(l.code);
+                  onPick?.(l.code);
                   onClose();
                 }}
                 aria-current={selected ? 'true' : undefined}

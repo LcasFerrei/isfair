@@ -38,3 +38,10 @@ export function clearAppStorage() {
     // storage indisponível: não há o que apagar
   }
 }
+
+/**
+ * Lançamento: até 1º/01/2027 às 00:01 (Brasília) o site mostra a tela "Em breve" (components/ComingSoon).
+ * Termos e Privacidade continuam abertos. Prévia antes da data: abra qualquer página com ?previa=fairuno
+ * (vale neste aparelho; ?previa=sair volta para a tela "Em breve").
+ */
+export const LAUNCH_AT = Date.parse('2027-01-01T00:01:00-03:00');

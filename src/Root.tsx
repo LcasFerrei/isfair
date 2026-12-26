@@ -1,6 +1,8 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { LogoMark } from './components/Logo';
-import { useRouter } from './router';
+import { useI18n, LANGUAGES } from './i18n';
+import { isLaunched, readPreview, restoreLanguage } from './lib/launch';
+import { useRouter, type Route } from './router';
 
 // Cada página carrega só quando é aberta: a landing não baixa o app inteiro, e vice-versa.
 const App = lazy(() => import('./App'));
@@ -10,6 +12,7 @@ const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m
 // este import, então ela nem vai para o ar.
 const MktInstagram = import.meta.env.DEV ? lazy(() => import('./pages/MktInstagram').then((m) => ({ default: m.MktInstagram }))) : null;
 const LandingV2 = import.meta.env.DEV ? lazy(() => import('./pages/LandingV2').then((m) => ({ default: m.LandingV2 }))) : null;
+const ComingSoon = lazy(() => import('./components/ComingSoon').then((m) => ({ default: m.ComingSoon })));
 const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
 
 function PageLoader() {
@@ -20,9 +23,28 @@ function PageLoader() {
   );
 }
 
-/** Escolhe a página pela rota: landing, app ou telas de conta. */
+/** Abertas mesmo antes do lançamento: documentos legais (o Google confere) e as páginas só de dev */
+const OPEN_BEFORE_LAUNCH: Route[] = ['terms', 'privacy', 'mkt', 'landingV2'];
+
+/** Escolhe a página pela rota: landing, app ou telas de conta. Antes do lançamento, a tela "Em breve". */
 export function Root() {
   const { route } = useRouter();
+  const [open, setOpen] = useState(() => isLaunched() || readPreview());
+  const launch = useCallback(() => setOpen(true), []);
+  const { setLang } = useI18n();
+  // Site aberto: volta o idioma que a pessoa tinha antes da tela "Em breve" (que abre em inglês)
+  useEffect(() => {
+    if (!open) return;
+    const saved = restoreLanguage();
+    if (saved && LANGUAGES.some((l) => l.code === saved)) setLang(saved);
+  }, [open, setLang]);
+  if (!open && !OPEN_BEFORE_LAUNCH.includes(route)) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <ComingSoon onLaunch={launch} />
+      </Suspense>
+    );
+  }
   return (
     <Suspense fallback={<PageLoader />}>
       {route === 'app' ? (

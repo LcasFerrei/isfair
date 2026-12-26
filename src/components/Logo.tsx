@@ -19,15 +19,15 @@ const TONES = {
   icon: { frame: '#FFFFFF', tag: '#FFFFFF', check: '#F59E0B', star: '#F59E0B' },
 };
 
-/** Só o símbolo, sem fundo. `tone`: fundo claro, fundo azul-marinho ou ícone do app. */
-export function LogoSymbol({ className, tone }: { className?: string; tone: keyof typeof TONES }) {
+/** Só o símbolo, sem fundo. `tone`: fundo claro, fundo azul-marinho ou ícone do app. `starClassName` anima o brilho. */
+export function LogoSymbol({ className, tone, starClassName }: { className?: string; tone: keyof typeof TONES; starClassName?: string }) {
   const color = TONES[tone];
   return (
     <svg viewBox="45 30 1230 1200" aria-hidden className={cn('shrink-0', className)}>
       <path d={FRAME} fill="none" stroke={color.frame} strokeWidth="58" strokeLinecap="round" />
       <path d={TAG} fill={color.tag} fillRule="evenodd" />
       <path d={CHECK} fill={color.check} />
-      <path d={STAR} fill={color.star} />
+      <path d={STAR} fill={color.star} className={starClassName} />
     </svg>
   );
 }
