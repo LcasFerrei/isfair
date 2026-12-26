@@ -303,15 +303,14 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
         </button>
       </form>
 
-      <div className="my-4 flex items-center gap-3 text-sm text-ink-2">
-        <span className="h-px flex-1 bg-line" />
-        {t('auth.or')}
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      <div className="space-y-2">
-        {/* Só aparece quando o login do Google estiver ligado. Leva à tela dele e volta logado para /app */}
-        {googleEnabled && (
+      {/* Só aparece quando o login do Google estiver ligado. Leva à tela dele e volta logado para /app */}
+      {googleEnabled && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-sm text-ink-2">
+            <span className="h-px flex-1 bg-line" />
+            {t('auth.or')}
+            <span className="h-px flex-1 bg-line" />
+          </div>
           <button
             type="button"
             onClick={() =>
@@ -325,14 +324,8 @@ function CredentialsForm({ mode }: { mode: 'login' | 'signup' }) {
             <GoogleIcon />
             {t('auth.google')}
           </button>
-        )}
-        <Link
-          to="app"
-          className="flex h-12 w-full items-center justify-center rounded-xl border border-line font-semibold transition-colors hover:bg-ground"
-        >
-          {t('auth.guest')}
-        </Link>
-      </div>
+        </>
+      )}
 
       <p className="mt-5 text-center text-ink-2">
         {t(isSignup ? 'auth.hasAccount' : 'auth.noAccount')}{' '}
