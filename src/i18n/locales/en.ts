@@ -186,6 +186,7 @@ export const ui: UiDict = {
   'trip.err.badRequest': 'Check the cities and dates and try again.',
   'trip.err.rateLimit': 'Too many itineraries requested. Try again later.',
   'trip.err.failed': 'We couldn’t build the itinerary. Check your connection and try again.',
+  'trip.err.offTopic': 'The planner only builds travel itineraries. Remove anything that isn’t about the trip and try again.',
   'trip.total': 'Estimated total for the group',
   'trip.cost.activities': 'Activities',
   'trip.cost.food': 'Food',

@@ -5,7 +5,7 @@ import { useLocalStorage } from './useLocalStorage';
 import { postAi } from '../lib/aiFetch';
 
 const MAX_TRIPS = 30;
-const ERROR_CODES: TripErrorCode[] = ['unavailable', 'badRequest', 'rateLimit', 'failed'];
+const ERROR_CODES: TripErrorCode[] = ['unavailable', 'badRequest', 'rateLimit', 'failed', 'offTopic'];
 
 /** Roteiros salvos no aparelho. Fica no App: trocar de aba não cancela um roteiro que está sendo montado. */
 export function useTrips() {

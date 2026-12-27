@@ -16,6 +16,7 @@ import {
 } from '../src/lib/tripConfig.js';
 import type { CityContext, TripActivity, TripBudget, TripDay, TripErrorCode, TripPlan, TripRequest } from '../src/types';
 import { LANGUAGE_NAMES, languageName, parseCityContext } from './estimate.js';
+import { TRAVEL_ONLY_RULE, isOffTopic, looksLikeCode } from './guard.js';
 
 /** Por tentativa: um roteiro de 14 dias é bem mais longo que uma estimativa de preço */
 const TRIP_TIMEOUT_MS = 50_000;
@@ -152,10 +153,15 @@ Regras:
       ? `\n- O primeiro dia começa com a viagem desde ${r.origin.name} e o último termina com o retorno para lá: considere a distância e o tempo de viagem no que sobra desses dias. Não some o custo desse trajeto em "transport" e não invente horários nem números de voo.`
       : ''
   }
-- Todos os textos em ${languageName(r.language)}, curtos e diretos.`;
+- Todos os textos em ${languageName(r.language)}, curtos e diretos.
+${TRAVEL_ONLY_RULE}`;
 }
 
-const text = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+/** Texto da IA; vazio se vier código (o filtro de assunto já barra o pedido, isto é a segunda camada) */
+const text = (value: unknown, max: number) => {
+  const clean = typeof value === 'string' ? value.trim().slice(0, max) : '';
+  return looksLikeCode(clean) ? '' : clean;
+};
 const money = (value: unknown) => {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
@@ -206,6 +212,10 @@ export async function planTrip(body: unknown, apiKey: string | undefined, models
   if (!apiKey) return { status: 503, body: { code: 'unavailable', error: 'GEMINI_API_KEY não configurada.' } };
   const request = parseRequest(body);
   if (!request) return { status: 400, body: { code: 'badRequest', error: 'Pedido inválido.' } };
+  // O planejador só monta viagens: pedido de código, app ou site nem chega ao Gemini
+  if ([request.notes, ...request.interests].some(isOffTopic)) {
+    return { status: 400, body: { code: 'offTopic', error: 'Pedido fora do assunto viagem.' } };
+  }
 
   const days = tripDays(request.startDate, request.endDate);
   const client = new GoogleGenAI({ apiKey });

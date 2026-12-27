@@ -346,4 +346,4 @@ export interface Trip {
   places?: City[];
 }
 
-export type TripErrorCode = 'unavailable' | 'badRequest' | 'rateLimit' | 'failed';
+export type TripErrorCode = 'unavailable' | 'badRequest' | 'rateLimit' | 'failed' | 'offTopic';

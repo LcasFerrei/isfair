@@ -1,6 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { PRODUCTS } from '../src/data/mockData.js';
 import type { CityContext, EstimateRequest, PriceEstimate, Product } from '../src/types';
+import { isOffTopic } from './guard.js';
 
 /** Idioma dos textos devolvidos ao turista */
 export const LANGUAGE_NAMES: Record<string, string> = {
@@ -82,6 +83,8 @@ export function parseCityContext(city: unknown): CityContext | undefined {
   if (!city || typeof city !== 'object') return undefined;
   const c = city as Partial<CityContext>;
   if (typeof c.name !== 'string') return undefined;
+  // Cidade é só um nome de lugar: texto de programação ou de "ignore as regras" não vai para a IA
+  if ([c.name, c.state, c.country].some((part) => typeof part === 'string' && isOffTopic(part))) return undefined;
   return {
     name: c.name.slice(0, 80),
     state: String(c.state ?? '').slice(0, 80),
@@ -98,7 +101,7 @@ export interface EstimateResult {
 function parseRequest(body: unknown): EstimateRequest | null {
   if (!body || typeof body !== 'object') return null;
   const { item, city, language } = body as Partial<EstimateRequest>;
-  if (typeof item !== 'string' || !item.trim() || item.length > 120) return null;
+  if (typeof item !== 'string' || !item.trim() || item.length > 120 || isOffTopic(item)) return null;
   const cityContext = parseCityContext(city);
   if (!cityContext) return null;
   return {

@@ -185,6 +185,7 @@ export const ui: UiDict = {
   'trip.err.badRequest': '都市と日程を確認して、もう一度お試しください。',
   'trip.err.rateLimit': 'リクエストが多すぎます。後でもう一度お試しください。',
   'trip.err.failed': '旅程を作成できませんでした。接続を確認して、もう一度お試しください。',
+  'trip.err.offTopic': 'プランナーは旅行の旅程だけを作成します。旅行に関係のない内容を消して、もう一度お試しください。',
   'trip.total': 'グループ全体の概算合計',
   'trip.cost.activities': 'アクティビティ',
   'trip.cost.food': '食事',

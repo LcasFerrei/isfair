@@ -186,6 +186,7 @@ export const ui: UiDict = {
   'trip.err.badRequest': 'تحقق من المدن والتواريخ وحاول مرة أخرى.',
   'trip.err.rateLimit': 'طلبات كثيرة جدًا. حاول لاحقًا.',
   'trip.err.failed': 'تعذّر إعداد البرنامج. تحقق من اتصالك وحاول مرة أخرى.',
+  'trip.err.offTopic': 'المخطِّط يُعدّ برامج السفر فقط. احذف ما لا يتعلق بالرحلة وحاول مرة أخرى.',
   'trip.total': 'الإجمالي التقديري للمجموعة',
   'trip.cost.activities': 'الأنشطة',
   'trip.cost.food': 'الطعام',

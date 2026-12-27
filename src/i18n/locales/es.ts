@@ -186,6 +186,7 @@ export const ui: UiDict = {
   'trip.err.badRequest': 'Revisa las ciudades y las fechas e inténtalo de nuevo.',
   'trip.err.rateLimit': 'Demasiados itinerarios pedidos. Inténtalo más tarde.',
   'trip.err.failed': 'No pudimos crear el itinerario. Revisa tu conexión e inténtalo de nuevo.',
+  'trip.err.offTopic': 'El planificador solo crea itinerarios de viaje. Quita lo que no sea sobre el viaje e inténtalo de nuevo.',
   'trip.total': 'Total estimado para el grupo',
   'trip.cost.activities': 'Actividades',
   'trip.cost.food': 'Comida',

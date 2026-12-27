@@ -192,6 +192,7 @@ export const ui = {
   'trip.err.badRequest': 'Confira as cidades e as datas e tente de novo.',
   'trip.err.rateLimit': 'Muitos roteiros pedidos. Tente de novo mais tarde.',
   'trip.err.failed': 'Não deu para montar o roteiro. Confira sua internet e tente de novo.',
+  'trip.err.offTopic': 'O planejador só monta roteiros de viagem. Tire do pedido o que não for sobre a viagem e tente de novo.',
   'trip.total': 'Total estimado para o grupo',
   'trip.cost.activities': 'Passeios',
   'trip.cost.food': 'Alimentação',

@@ -185,6 +185,7 @@ export const ui: UiDict = {
   'trip.err.badRequest': '请检查城市和日期后重试。',
   'trip.err.rateLimit': '请求过多，请稍后再试。',
   'trip.err.failed': '无法生成行程。请检查网络后重试。',
+  'trip.err.offTopic': '规划器只生成旅行行程。请删除与旅行无关的内容后重试。',
   'trip.total': '全体预估总费用',
   'trip.cost.activities': '活动',
   'trip.cost.food': '餐饮',

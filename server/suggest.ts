@@ -1,6 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import type { CityContext, TripErrorCode, TripSuggestion } from '../src/types';
 import { LANGUAGE_NAMES, languageName, parseCityContext } from './estimate.js';
+import { TRAVEL_ONLY_RULE, looksLikeCode } from './guard.js';
 
 const SUGGEST_TIMEOUT_MS = 12_000;
 /** Pausa antes da última tentativa: a sobrecarga do Gemini (503) costuma passar em instantes */
@@ -40,7 +41,8 @@ Regras:
 - Prefira o que é próprio do lugar: praias, bairros, parques, passeios e comidas típicas pelo nome. Se não conhecer bem a cidade, use opções genéricas que com certeza existem ali (ex.: centro histórico, comida local).
 - Varie: natureza, cultura, comida, compras, noite e pelo menos uma boa para crianças. Não repita a mesma ideia.
 - "months": preencha só quando for impossível fora desses meses (ex.: neve e esqui, cerejeiras, observação de baleias). Para todo o resto, deixe vazio. Considere o hemisfério do lugar.
-- "label" em ${languageName(language)}, com 1 a 4 palavras, sem emoji e sem ponto final.`;
+- "label" em ${languageName(language)}, com 1 a 4 palavras, sem emoji e sem ponto final.
+${TRAVEL_ONLY_RULE}`;
 
 /** Limpa a resposta da IA: rótulos curtos, sem repetição, emoji e meses válidos. */
 export function parseSuggestions(raw: unknown): TripSuggestion[] {
@@ -57,7 +59,7 @@ export function parseSuggestions(raw: unknown): TripSuggestion[] {
         months: months.length === 12 ? [] : months,
       };
     })
-    .filter(({ label }) => label && !seen.has(label.toLowerCase()) && seen.add(label.toLowerCase()))
+    .filter(({ label }) => label && !looksLikeCode(label) && !seen.has(label.toLowerCase()) && seen.add(label.toLowerCase()))
     .slice(0, MAX_SUGGESTIONS);
 }
 

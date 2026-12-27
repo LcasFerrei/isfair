@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   Wallet as WalletIcon,
 } from "../components/icons";
-import { IconConfetti, IconDownload, IconGift } from "@tabler/icons-react";
+import { IconConfetti, IconCreditCard, IconDownload, IconEye, IconGift, IconHandStop } from "@tabler/icons-react";
 import { BANKNOTES } from "../data/mockData";
 import { PLACES } from "../data/places";
 import { cn } from "../lib/cn";
@@ -516,6 +516,47 @@ Fairuno shows the custom in each country, works out the tip and splits the bill 
     },
     render: (lang) => <LinkStory lang={lang} />,
   },
+  {
+    id: "09-maquininha",
+    format: "feed",
+    title: {
+      pt: "Notícia: amendoim de R$ 20, quase R$ 80 mil na maquininha",
+      en: "News: R$ 20 peanuts, almost R$ 80,000 on the card machine",
+    },
+    caption: {
+      pt: `🥜 Um pacote de amendoim de R$ 20. Quase R$ 80 mil na maquininha.
+
+Aconteceu em Copacabana. Segundo a Polícia Civil, um homem foi preso em flagrante no dia de Natal. Ele chefiava um grupo que aplicava o golpe da maquininha em turistas estrangeiros na Zona Sul do Rio. (Fonte: g1 Rio, 26/12/2026)
+
+Como não cair nessa:
+✅ Pergunte o preço antes de pedir
+✅ Confira o valor na tela antes de digitar a senha
+✅ Não deixe o cartão sair da sua mão
+
+O Fairuno mostra na hora quanto é o preço justo, em qualquer cidade do mundo. Chega em 01/01/2027. ✈️
+
+👉 Link na bio
+Marque aquele amigo que vem pro Rio 👇
+
+#golpe #golpedamaquininha #copacabana #riodejaneiro #turismo #dicasdeviagem #fairuno`,
+      en: `🥜 A R$ 20 bag of peanuts. Almost R$ 80,000 on the card machine.
+
+It happened in Copacabana, Rio. According to the Civil Police, a man was arrested on Christmas Day. He led a group running card machine scams on foreign tourists in Rio's South Zone. (Source: g1 Rio, Dec 26, 2026)
+
+How to stay safe:
+✅ Ask the price before you order
+✅ Check the amount on the screen before entering your PIN
+✅ Never let your card leave your hand
+
+Fairuno shows you the fair price instantly, in any city in the world. Launching Jan 1, 2027. ✈️
+
+👉 Link in bio
+Tag a friend who's visiting Rio 👇
+
+#travelscam #riodejaneiro #copacabana #brazil #traveltips #travelbrazil #fairuno`,
+    },
+    render: (lang) => <ScamPost lang={lang} />,
+  },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -608,6 +649,72 @@ function VerdictStamp({
       <v.Icon className="h-11 w-11 stroke-[2.25]" />
       {v[lang]}
     </span>
+  );
+}
+
+/** Notícia real (g1 Rio, 26/12/2026): amendoim de R$ 20 cobrado como quase R$ 80 mil na maquininha */
+function ScamPost({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const tips = pt
+    ? [
+        { Icon: IconEye, text: "Confira o valor na tela antes da senha" },
+        { Icon: IconHandStop, text: "Não deixe o cartão sair da sua mão" },
+        { Icon: ScanLine, text: "Saiba o preço justo antes de pagar" },
+      ]
+    : [
+        { Icon: IconEye, text: "Check the screen before your PIN" },
+        { Icon: IconHandStop, text: "Never let your card leave your hand" },
+        { Icon: ScanLine, text: "Know the fair price before you pay" },
+      ];
+  return (
+    <div className="flex h-full flex-col bg-navy p-[72px] text-white">
+      <div className="flex items-center justify-between">
+        <BrandBar dark />
+        <span className="rounded-lg bg-abusive px-5 py-2 font-mono text-[26px] font-bold uppercase tracking-widest">
+          {pt ? "Caso real" : "True story"}
+        </span>
+      </div>
+      <h2 className="mt-12 text-[84px] font-extrabold leading-[1.02] tracking-tight">
+        {pt ? "Amendoim de R$ 20." : "R$ 20 peanuts."}
+        <br />
+        <span className="text-amber-400">{pt ? "Quase R$ 80 mil" : "Almost R$ 80,000"}</span>
+        <br />
+        {pt ? "na maquininha." : "on the card machine."}
+      </h2>
+
+      {/* Recibo: o preço do amendoim e o que foi cobrado */}
+      <div className="relative mt-12 rounded-3xl bg-white p-10 text-ink">
+        <p className="flex items-center gap-3 font-mono text-[26px] uppercase tracking-widest text-ink-2">
+          <IconCreditCard className="h-9 w-9" stroke={2} />
+          {pt ? "Copacabana · Rio de Janeiro" : "Copacabana · Rio de Janeiro"}
+        </p>
+        <div className="mt-6 flex items-end justify-between gap-6 border-b-2 border-dashed border-line pb-6">
+          <p className="text-[44px] font-bold leading-tight">{pt ? "Pacote de amendoim" : "Bag of peanuts"}</p>
+          <p className="font-mono text-[52px] font-semibold tabular-nums">R$ 20</p>
+        </div>
+        <div className="mt-6 flex items-end justify-between gap-6">
+          <p className="text-[36px] font-semibold leading-tight text-ink-2">{pt ? "Cobrado do turista" : "Charged to the tourist"}</p>
+          <p className="font-mono text-[52px] font-bold text-abusive tabular-nums">{pt ? "≈ R$ 80.000" : "≈ R$ 80,000"}</p>
+        </div>
+        <span className="absolute -right-4 -top-8 rotate-6 rounded-xl border-4 border-abusive-line bg-abusive-soft px-6 py-2 text-[40px] font-extrabold uppercase tracking-wide text-abusive">
+          {pt ? "Golpe" : "Scam"}
+        </span>
+      </div>
+
+      <ul className="mt-12 flex flex-1 flex-col justify-center gap-5">
+        {tips.map(({ Icon, text }) => (
+          <li key={text} className="flex items-center gap-5 text-[38px] font-semibold leading-tight">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/10 text-amber-400">
+              <Icon className="h-10 w-10" stroke={2} />
+            </span>
+            {text}
+          </li>
+        ))}
+      </ul>
+
+      <p className="mb-5 mt-8 text-[24px] text-white/55">{pt ? "Fonte: g1 Rio, 26/12/2026" : "Source: g1 Rio, Dec 26, 2026"}</p>
+      <SiteFooter lang={lang} dark />
+    </div>
   );
 }
 
