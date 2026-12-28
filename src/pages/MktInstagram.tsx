@@ -560,6 +560,142 @@ Tag a friend who's visiting Rio 👇
 ];
 
 /* ------------------------------------------------------------------ */
+/* Carnaval 2027 (6 a 9 de fevereiro): série para postar em fevereiro */
+/* ------------------------------------------------------------------ */
+
+const CARNIVAL_TAGS = {
+  pt: "#carnaval #carnaval2027 #bloquinho #folia #viagem #dicasdeviagem #fairuno",
+  en: "#carnival #brazilcarnival #carnaval2027 #travelbrazil #traveltips #fairuno",
+};
+
+const CARNIVAL_PIECES: Piece[] = [
+  {
+    id: "carnaval-01-destinos",
+    format: "feed",
+    title: { pt: "Carnaval: onde vai ser o seu?", en: "Carnival: where will you be?" },
+    caption: {
+      pt: `Rio, Salvador, Recife e Olinda ou São Paulo: onde vai ser o seu Carnaval? 🎉
+
+Cada cidade pula de um jeito: blocos e Sapucaí, trio elétrico, frevo e bonecos gigantes, megablocos.
+
+Já decidiu? No Fairuno você monta o roteiro com IA e busca passagem e hotel no mesmo lugar.
+
+Conta nos comentários qual é o seu 👇
+
+${CARNIVAL_TAGS.pt}`,
+      en: `Rio, Salvador, Recife & Olinda or São Paulo: where will you spend Carnival? 🎉
+
+Every city celebrates its own way: street blocos and the Sambadrome, trios elétricos, frevo and giant puppets, huge street parties.
+
+Made up your mind? On Fairuno you build the itinerary with AI and search flights and hotels in the same place.
+
+Tell us yours in the comments 👇
+
+${CARNIVAL_TAGS.en}`,
+    },
+    render: (lang) => <CarnivalCitiesPost lang={lang} />,
+  },
+  {
+    id: "carnaval-02-checklist",
+    format: "feed",
+    title: { pt: "Carnaval: checklist do folião", en: "Carnival: checklist" },
+    caption: {
+      pt: `Checklist do folião ✅
+
+Salva este post e confere antes de sair para o bloco. Marca quem sempre esquece alguma coisa 😅
+
+${CARNIVAL_TAGS.pt}`,
+      en: `Carnival checklist ✅
+
+Save this post and check it before heading out to the street party. Tag the friend who always forgets something 😅
+
+${CARNIVAL_TAGS.en}`,
+    },
+    render: (lang) => <CarnivalChecklistPost lang={lang} />,
+  },
+  {
+    id: "carnaval-03-dinheiro",
+    format: "feed",
+    title: { pt: "Carnaval: notas pequenas no bloco", en: "Carnival: small notes" },
+    caption: {
+      pt: `Bloco não tem troco para R$ 100 💸
+
+No meio da multidão, leve notas de 2, 5, 10 e 20 e divida o dinheiro em mais de um bolso.
+
+Na hora de pagar, a carteira do Fairuno mostra quais notas entregar e quanto de troco esperar.
+
+${CARNIVAL_TAGS.pt}`,
+      en: `Nobody at a street party has change for R$ 100 💸
+
+In the crowd, carry R$ 2, 5, 10 and 20 notes and split your cash between pockets.
+
+When you pay, Fairuno's wallet shows which notes to hand over and how much change to expect.
+
+${CARNIVAL_TAGS.en}`,
+    },
+    render: (lang) => <CarnivalCashPost lang={lang} />,
+  },
+  {
+    id: "carnaval-04-precos",
+    format: "feed",
+    title: { pt: "Carnaval: quanto é justo no bloco?", en: "Carnival: what's fair at a bloco?" },
+    caption: {
+      pt: `Quanto é justo pagar no bloco? 🧐
+
+Água, picolé, lata: o preço muda de uma esquina para a outra, e no Carnaval sobe mais ainda.
+
+Com o Fairuno você tira uma foto, digita o preço e vê na hora se é justo, de área turística ou Gringo Tax.
+
+Valores de referência, podem variar por cidade e bloco.
+
+${CARNIVAL_TAGS.pt}`,
+      en: `What's a fair price at a Carnival street party? 🧐
+
+Water, popsicles, beer: prices change from one corner to the next, and go up even more during Carnival.
+
+With Fairuno, snap a photo, type the price and instantly see if it's fair, touristy or Gringo Tax.
+
+Reference prices, they vary by city and party.
+
+${CARNIVAL_TAGS.en}`,
+    },
+    render: (lang) => <CarnivalPricesPost lang={lang} />,
+  },
+  {
+    id: "carnaval-story-contagem",
+    format: "story",
+    title: { pt: "Story: falta pouco pro Carnaval", en: "Story: Carnival is almost here" },
+    caption: {
+      pt: 'Poste no fim de janeiro ou começo de fevereiro. Coloque a figurinha de "Contagem regressiva" do Instagram (até 6/2) no espaço de baixo.',
+      en: 'Post in late January or early February. Put Instagram\'s "Countdown" sticker (to Feb 6) in the bottom space.',
+    },
+    render: (lang) => <CarnivalCountdownStory lang={lang} />,
+  },
+  {
+    id: "carnaval-story-quiz",
+    format: "story",
+    title: { pt: "Story: quiz da água no bloco", en: "Story: water price quiz" },
+    caption: {
+      pt: 'Use a figurinha de "Teste" em cima das três opções (resposta certa: A). No dia seguinte, poste o story com a resposta e o link.',
+      en: 'Put the "Quiz" sticker over the three options (right answer: A). Next day, post the story with the answer and the link.',
+    },
+    render: (lang) => <CarnivalQuizStory lang={lang} />,
+  },
+  {
+    id: "carnaval-story-resposta",
+    format: "story",
+    title: { pt: "Story: resposta do quiz com link", en: "Story: quiz answer with link" },
+    caption: {
+      pt: 'Poste no dia seguinte ao quiz. Coloque a figurinha de "Link" no espaço marcado.',
+      en: 'Post the day after the quiz. Place the "Link" sticker on the marked spot.',
+    },
+    render: (lang) => <CarnivalAnswerStory lang={lang} />,
+  },
+];
+
+PIECES.push(...CARNIVAL_PIECES);
+
+/* ------------------------------------------------------------------ */
 /* Peças: desenho                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -1314,6 +1450,351 @@ function CountdownPost({ lang, format, d }: { lang: Lang; format: Format; d: Cou
 }
 
 /* ------------------------------------------------------------------ */
+/* Carnaval: desenho                                                   */
+/* ------------------------------------------------------------------ */
+
+const FOLIA = ["#F59E0B", "#EC4899", "#22C55E", "#38BDF8", "#A855F7", "#FACC15"];
+
+/** Confete e serpentina nos cantos; sempre o mesmo desenho (gerador com semente fixa) */
+function Confetti({ height, seed = 7, dense = false }: { height: number; seed?: number; dense?: boolean }) {
+  let s = seed;
+  const rnd = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+  const bits: ReactNode[] = [];
+  const total = dense ? 150 : 90;
+  for (let i = 0; bits.length < total && i < 3000; i++) {
+    const x = rnd() * 1080;
+    const y = rnd() * height;
+    // Só nas bordas e no canto de cima à direita, longe dos textos
+    const corner = x > 720 && y < 250;
+    const edge = x < 40 || x > 1040 || y > height - 40;
+    if (!corner && !edge) continue;
+    const color = FOLIA[Math.floor(rnd() * FOLIA.length)];
+    const rot = Math.round(rnd() * 180);
+    if (rnd() < 0.55) {
+      bits.push(<rect key={i} x={x} y={y} width={14} height={26} rx={3} fill={color} transform={`rotate(${rot} ${x} ${y})`} />);
+    } else {
+      bits.push(<circle key={i} cx={x} cy={y} r={7 + rnd() * 5} fill={color} />);
+    }
+  }
+  return (
+    <svg aria-hidden viewBox={`0 0 1080 ${height}`} className="pointer-events-none absolute inset-0 h-full w-full">
+      <path d="M760 -20 C 820 70, 720 110, 810 170 S 980 200, 1100 250" fill="none" stroke="#EC4899" strokeWidth="9" strokeLinecap="round" />
+      <path d="M880 -20 C 930 50, 870 100, 960 140 S 1060 170, 1100 100" fill="none" stroke="#FACC15" strokeWidth="9" strokeLinecap="round" />
+      {bits}
+    </svg>
+  );
+}
+
+function CarnivalKicker({ lang }: { lang: Lang }) {
+  return (
+    <span className="inline-flex items-center gap-3 rounded-lg bg-[#F59E0B] px-5 py-2 font-mono text-[30px] font-bold uppercase tracking-[0.12em] text-navy">
+      <IconConfetti className="h-9 w-9" />
+      {lang === "pt" ? "Carnaval 2027" : "Carnival 2027"}
+    </span>
+  );
+}
+
+function CarnivalCitiesPost({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const cities = [
+    { name: "Rio de Janeiro", uf: "RJ", color: FOLIA[1], text: pt ? "Blocos de rua e desfile na Sapucaí" : "Street blocos and the Sambadrome parade" },
+    { name: "Salvador", uf: "BA", color: FOLIA[0], text: pt ? "Trios elétricos nos circuitos" : "Trios elétricos along the circuits" },
+    { name: "Recife e Olinda", uf: "PE", color: FOLIA[2], text: pt ? "Frevo, maracatu e bonecos gigantes" : "Frevo, maracatu and giant puppets" },
+    { name: "São Paulo", uf: "SP", color: FOLIA[3], text: pt ? "Megablocos e desfile no Anhembi" : "Huge blocos and the Anhembi parade" },
+  ];
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-navy p-[72px] text-white">
+      <Confetti height={1350} />
+      <div className="relative flex h-full flex-col">
+        <BrandBar dark />
+        <div className="mt-14">
+          <CarnivalKicker lang={lang} />
+        </div>
+        <h2 className="mt-6 text-[92px] font-extrabold leading-[0.98] tracking-tight">
+          {pt ? "Onde vai ser o seu Carnaval?" : "Where will you spend Carnival?"}
+        </h2>
+        <div className="mt-10 grid grid-cols-2 gap-5">
+          {cities.map((c) => (
+            <div key={c.name} className="overflow-hidden rounded-3xl bg-white text-ink">
+              <div className="h-[18px]" style={{ background: c.color }} />
+              <div className="px-8 py-7">
+                <p className="font-mono text-[26px] font-semibold uppercase tracking-widest text-ink-2">{c.uf}</p>
+                <p className="mt-1 text-[46px] font-extrabold leading-tight text-navy">{c.name}</p>
+                <p className="mt-3 text-[30px] leading-snug text-ink-2">{c.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 text-[38px] leading-snug text-white/80">
+          {pt ? "Roteiro com IA, passagem e hotel num lugar só." : "AI itinerary, flights and hotel in one place."}
+        </p>
+        <div className="mt-auto pt-8">
+          <SiteFooter lang={lang} dark />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarnivalChecklistPost({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const items = pt
+    ? [
+        "Documento com foto (ou a versão digital)",
+        "Dinheiro em notas pequenas",
+        "Protetor solar e água",
+        "Celular na pochete, por dentro da roupa",
+        "Ponto de encontro combinado com o grupo",
+        "Roteiro dos blocos salvo no celular",
+        "Carregador portátil",
+      ]
+    : [
+        "Photo ID (or a digital copy)",
+        "Cash in small notes",
+        "Sunscreen and water",
+        "Phone in a pouch under your clothes",
+        "A meeting point agreed with your group",
+        "Your party itinerary saved on your phone",
+        "Power bank",
+      ];
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-ground p-[72px] text-ink">
+      <Confetti height={1350} seed={11} />
+      <div className="relative flex h-full flex-col">
+        <BrandBar />
+        <div className="mt-12">
+          <CarnivalKicker lang={lang} />
+        </div>
+        <h2 className="mt-6 text-[96px] font-extrabold leading-[0.98] tracking-tight text-navy">
+          {pt ? "Checklist do folião" : "Carnival checklist"}
+        </h2>
+        <ul className="mt-10 space-y-6 rounded-3xl border-2 border-line bg-white px-10 py-10">
+          {items.map((item, i) => (
+            <li key={item} className="flex items-center gap-6 text-[40px] font-semibold leading-tight">
+              <span
+                className="grid h-[56px] w-[56px] shrink-0 place-items-center rounded-xl text-white"
+                style={{ background: FOLIA[i % FOLIA.length] === "#FACC15" ? "#0D6832" : FOLIA[i % FOLIA.length] }}
+              >
+                <Check className="h-9 w-9 stroke-[3.5]" />
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto pt-8">
+          <SiteFooter lang={lang} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarnivalCashPost({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const small = [2, 5, 10, 20].map((v) => BANKNOTES.find((n) => n.value === v) ?? BANKNOTES[0]);
+  const hundred = BANKNOTES.find((n) => n.value === 100) ?? BANKNOTES[BANKNOTES.length - 1];
+  const tips = pt
+    ? ["Leve notas de 2, 5, 10 e 20", "Divida o dinheiro em mais de um bolso", "O app mostra quais notas entregar e o troco"]
+    : ["Carry R$ 2, 5, 10 and 20 notes", "Split your cash between pockets", "The app shows which notes to hand over and your change"];
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-navy p-[72px] text-white">
+      <Confetti height={1350} seed={23} />
+      <div className="relative flex h-full flex-col">
+        <BrandBar dark />
+        <div className="mt-12">
+          <CarnivalKicker lang={lang} />
+        </div>
+        <h2 className="mt-6 text-[88px] font-extrabold leading-[0.98] tracking-tight">
+          {pt ? "Bloco não tem troco para R$ 100." : "No one at the bloco has change for R$ 100."}
+        </h2>
+
+        <div className="mt-12 flex items-center gap-8">
+          <div className="grid flex-1 grid-cols-2 gap-4">
+            {small.map((n) => (
+              <Banknote key={n.value} denom={n} />
+            ))}
+          </div>
+          <div className="relative w-[250px] shrink-0 opacity-70">
+            <Banknote denom={hundred} />
+            <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+              <path d="M6 10 L94 90 M94 10 L6 90" stroke="#F43F5E" strokeWidth="9" strokeLinecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <ul className="mt-12 space-y-5">
+          {tips.map((t, i) => (
+            <li key={t} className="flex items-center gap-6 text-[40px] font-semibold leading-tight">
+              <span className="grid h-[60px] w-[60px] shrink-0 place-items-center rounded-full bg-[#F59E0B] font-mono text-[34px] font-bold text-navy">
+                {i + 1}
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto pt-8">
+          <SiteFooter lang={lang} dark />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarnivalPricesPost({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const rows: { item: string; asked: string; fair: string; verdict: keyof typeof VERDICTS }[] = [
+    { item: pt ? "Água 500 ml" : "Water 500 ml", asked: "R$ 5", fair: "R$ 3 – 6", verdict: "fair" },
+    { item: pt ? "Picolé" : "Popsicle", asked: "R$ 12", fair: "R$ 5 – 8", verdict: "tourist" },
+    { item: pt ? "Lata de cerveja" : "Can of beer", asked: "R$ 25", fair: "R$ 6 – 10", verdict: "abusive" },
+  ];
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-ground p-[72px] text-ink">
+      <Confetti height={1350} seed={31} />
+      <div className="relative flex h-full flex-col">
+        <BrandBar />
+        <div className="mt-10">
+          <CarnivalKicker lang={lang} />
+        </div>
+        <h2 className="mt-5 text-[84px] font-extrabold leading-[0.98] tracking-tight text-navy">
+          {pt ? "Quanto é justo no bloco?" : "What’s fair at the bloco?"}
+        </h2>
+        <div className="mt-7 space-y-3">
+          {rows.map((r) => {
+            const v = VERDICTS[r.verdict];
+            return (
+              <div key={r.item} className="rounded-3xl border-2 border-line bg-white px-10 py-5">
+                <div className="flex items-baseline justify-between gap-6">
+                  <p className="text-[44px] font-bold leading-tight">{r.item}</p>
+                  <p className="font-mono text-[56px] font-semibold tabular-nums">{r.asked}</p>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-6">
+                  <p className="font-mono text-[28px] uppercase tracking-widest text-ink-2">
+                    {pt ? "Justo" : "Fair"}: <span className="font-semibold text-fair">{r.fair}</span>
+                  </p>
+                  <span className={cn("inline-flex items-center gap-2 rounded-xl border-4 px-5 py-2 text-[30px] font-extrabold uppercase tracking-wide", v.className)}>
+                    <v.Icon className="h-8 w-8 stroke-[2.25]" />
+                    {v[lang]}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-5 text-[26px] text-ink-2">
+          {pt ? "Valores de referência. Variam por cidade e bloco." : "Reference prices. They vary by city and party."}
+        </p>
+        <div className="mt-auto pt-8">
+          <SiteFooter lang={lang} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarnivalCountdownStory({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const days = pt ? ["SÁB", "DOM", "SEG", "TER"] : ["SAT", "SUN", "MON", "TUE"];
+  return (
+    <div className="relative h-full overflow-hidden bg-navy text-white">
+      <Confetti height={1920} seed={5} dense />
+      <div className="relative flex h-full flex-col px-[80px] pb-[260px] pt-[240px]">
+        <BrandBar dark />
+        <div className="mt-20">
+          <CarnivalKicker lang={lang} />
+        </div>
+        <h2 className="mt-8 text-[118px] font-extrabold leading-[0.96] tracking-tight">
+          {pt ? "Falta pouco pro Carnaval!" : "Carnival is almost here!"}
+        </h2>
+        <div className="mt-16 grid grid-cols-4 gap-4">
+          {[6, 7, 8, 9].map((d, i) => (
+            <div key={d} className="overflow-hidden rounded-2xl bg-white text-center text-navy">
+              <p className="py-2 font-mono text-[28px] font-bold text-white" style={{ background: FOLIA[[1, 0, 2, 4][i]] }}>
+                {days[i]}
+              </p>
+              <p className="py-4 font-mono text-[96px] font-bold leading-none">{d}</p>
+              <p className="pb-4 font-mono text-[24px] font-semibold uppercase tracking-widest text-ink-2">{pt ? "fev" : "feb"}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-12 text-[44px] font-semibold leading-snug text-white/85">
+          {pt ? "Já sabe para qual bloco vai? Monte o roteiro no Fairuno." : "Know which party you’re going to? Plan it on Fairuno."}
+        </p>
+        <div className="mt-auto grid h-[170px] place-items-center rounded-3xl border-4 border-dashed border-white/30 font-mono text-[32px] text-white/55">
+          {pt ? "contagem regressiva aqui" : "countdown sticker here"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CarnivalQuizStory({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  const options = ["A · R$ 5", "B · R$ 10", "C · R$ 15"];
+  return (
+    <div className="relative h-full overflow-hidden bg-navy text-white">
+      <Confetti height={1920} seed={13} dense />
+      <div className="relative flex h-full flex-col px-[80px] pb-[260px] pt-[240px]">
+        <BrandBar dark />
+        <p className="mt-20 font-mono text-[38px] font-semibold uppercase tracking-widest text-[#FCD34D]">
+          {pt ? "Teste de Carnaval" : "Carnival quiz"}
+        </p>
+        <h2 className="mt-4 text-[110px] font-extrabold leading-[0.98] tracking-tight">
+          {pt ? "Água no bloco: quanto é justo?" : "Water at a bloco: what’s fair?"}
+        </h2>
+        <div className="mt-auto space-y-6">
+          {options.map((o) => (
+            <div key={o} className="rounded-3xl bg-white px-12 py-9 font-mono text-[56px] font-semibold text-navy">
+              {o}
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 text-[30px] text-white/80">
+          {pt ? "Resposta amanhã nos stories" : "Answer tomorrow in stories"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CarnivalAnswerStory({ lang }: { lang: Lang }) {
+  const pt = lang === "pt";
+  return (
+    <div className="relative h-full overflow-hidden bg-navy text-white">
+      <Confetti height={1920} seed={17} dense />
+      <div className="relative flex h-full flex-col px-[80px] pb-[260px] pt-[240px]">
+        <BrandBar dark />
+        <p className="mt-20 font-mono text-[38px] font-semibold uppercase tracking-widest text-[#FCD34D]">
+          {pt ? "Resposta: A · R$ 5" : "Answer: A · R$ 5"}
+        </p>
+        <h2 className="mt-4 text-[106px] font-extrabold leading-[0.98] tracking-tight">
+          {pt ? "Curta o Carnaval sem pagar preço de gringo." : "Enjoy Carnival without the gringo price."}
+        </h2>
+        <div className="mt-14 space-y-6 text-[44px] font-semibold">
+          {(
+            [
+              [ScanLine, pt ? "Preço justo pela foto" : "Fair price from a photo"],
+              [WalletIcon, pt ? "Troco certo em dinheiro" : "Right change in cash"],
+              [CheckCircle2, pt ? "Roteiro dos blocos com IA" : "AI itinerary for the parties"],
+            ] as const
+          ).map(([Icon, text]) => (
+            <p key={text} className="flex items-center gap-6">
+              <Icon className="h-14 w-14 shrink-0 text-[#7DD3FC]" /> {text}
+            </p>
+          ))}
+        </div>
+        <div className="mt-auto grid h-[180px] place-items-center rounded-3xl border-4 border-dashed border-white/40 font-mono text-[34px] text-white/60">
+          {pt ? "figurinha de link aqui" : "link sticker here"}
+        </div>
+        <p className="mt-8 text-center font-mono text-[40px] font-semibold">{SITE ?? BIO[lang]}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Página                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -1523,6 +2004,57 @@ Fairuno lands on Jan 1. Turn on notifications 🔔
 Real app screens with a sample Lisbon itinerary. Costs are estimates.
 
 #fairuno #travel #itinerary #lisbon #portugal #traveltips #comingsoon`,
+    },
+  },
+  {
+    id: "carnaval-folia-sossego",
+    title: {
+      pt: "Reel: Carnaval, folia ou sossego? (26 s, com música e legendas)",
+      en: "Reel: Carnival, party or peace? (26 s, music and captions)",
+    },
+    caption: {
+      pt: `Carnaval 2027: você é da folia ou do sossego? 🎉🌿
+
+🎉 Folia
+Rio de Janeiro: blocos e Sapucaí
+Olinda: ladeiras, frevo e bonecos gigantes
+Salvador: trio elétrico do Farol da Barra a Ondina
+Fortaleza: bloquinhos na Praia de Iracema
+
+🌿 Sossego
+Guaramiranga (CE): clima de serra, cachoeiras e café
+Paraty (RJ): ruas de pedra, casarões e passeio de barco
+
+Seja qual for o seu estilo, o Fairuno ajuda a planejar o feriado: roteiro com IA, passagem e hotel no mesmo lugar e preço justo na hora de pagar.
+
+Conta aqui: folia ou sossego? 👇
+
+Grátis, sem baixar nada. 👉 Link na bio
+
+Fotos: OsvaldoROVE, Prefeitura de Olinda, Ruy Carvalho, Mayra Pavanello Munerato, Zegarciajr e Prburley, via Wikimedia Commons (CC BY e CC BY-SA).
+
+#carnaval #carnaval2027 #folia #sossego #riodejaneiro #olinda #salvador #fortaleza #guaramiranga #paraty #fairuno`,
+      en: `Carnival 2027 in Brazil: are you here to party or for some peace and quiet? 🎉🌿
+
+🎉 Party
+Rio de Janeiro: street blocos and the Sambadrome
+Olinda: hilly streets, frevo and giant puppets
+Salvador: trios elétricos from Barra to Ondina
+Fortaleza: street parties at Praia de Iracema
+
+🌿 Peace & quiet
+Guaramiranga (Ceará): cool mountain air, waterfalls and coffee
+Paraty (Rio de Janeiro state): cobblestones, colonial houses and boat trips
+
+Whatever your style, Fairuno helps you plan the holiday: AI itineraries, flights and hotels in one place, and fair prices when you pay.
+
+Tell us: party or peace? 👇
+
+Free, nothing to download. 👉 Link in bio
+
+Photos: OsvaldoROVE, Prefeitura de Olinda, Ruy Carvalho, Mayra Pavanello Munerato, Zegarciajr and Prburley, via Wikimedia Commons (CC BY and CC BY-SA).
+
+#carnival #brazilcarnival #carnaval2027 #travelbrazil #riodejaneiro #olinda #salvador #paraty #fairuno`,
     },
   },
   {
