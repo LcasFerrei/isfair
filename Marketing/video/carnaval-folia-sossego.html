@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Carnaval: folia ou sossego? · vídeo</title>
+<!--
+  Reels 1080×1920, 26 s, 30 fps, mesmo esquema dos outros vídeos: seek(t) calcula cada quadro e o render.mjs grava.
+  Prévia: abra no navegador (?lang=en para inglês) e clique para tocar com a música (musica-carnaval.wav).
+  Folia (0–10 s, marchinha): Rio de Janeiro, Olinda, Salvador e Fortaleza, 2 s cada, com confete caindo.
+  Sossego (10–17,5 s, bossa calma): Guaramiranga e Paraty, 3 s cada. Depois o Fairuno e a marca.
+  Fotos: Wikimedia Commons, crédito na tela de cada cidade.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #05101f; height: 100%; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0B2545; color: #fff; transform-origin: 0 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; border-radius: 14px; padding: 8px 22px; font-size: 36px; font-weight: 700; letter-spacing: .12em; }
+  .pill svg { width: 40px; height: 40px; }
+  .folia { background: #EC4899; color: #fff; }
+  .sossego { background: #5EEAD4; color: #0B3B3A; }
+
+  /* 0 · gancho */
+  #hookWrap { position: absolute; inset: 0; display: none; background: radial-gradient(circle at 50% 40%, #163A66 0%, #0B2545 55%, #071A33 100%); }
+  #brandbar { position: absolute; left: 80px; top: 250px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; letter-spacing: -.02em; }
+  #brandbar svg { width: 78px; height: 78px; }
+  #kicker { position: absolute; left: 80px; top: 420px; background: #F59E0B; color: #0B2545; }
+  #wFolia { position: absolute; left: 70px; top: 540px; font-size: 230px; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: #F472B6; transform-origin: 0 60%; }
+  #wOu { position: absolute; left: 86px; top: 800px; font-size: 90px; font-weight: 700; color: rgba(255,255,255,.8); }
+  #wSossego { position: absolute; left: 70px; top: 900px; font-size: 200px; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: #5EEAD4; transform-origin: 0 60%; }
+  #hookSub { position: absolute; left: 86px; right: 80px; top: 1170px; font-size: 50px; font-weight: 600; line-height: 1.25; color: rgba(255,255,255,.85); }
+
+  /* Cidades */
+  .slide { position: absolute; inset: 0; overflow: hidden; display: none; }
+  .slide img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  .slide .shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, rgba(5,16,31,.82) 0%, rgba(5,16,31,.45) 26%, rgba(5,16,31,0) 46%, rgba(5,16,31,0) 66%, rgba(5,16,31,.6) 100%); }
+  .slide.calm .shade { background:
+    linear-gradient(180deg, rgba(6,40,40,.82) 0%, rgba(6,40,40,.45) 26%, rgba(6,40,40,0) 46%, rgba(6,40,40,0) 66%, rgba(6,40,40,.6) 100%); }
+  .place { position: absolute; left: 80px; right: 80px; top: 210px; }
+  .place .row { display: flex; align-items: center; gap: 16px; }
+  .place .idx { font-size: 32px; font-weight: 600; color: rgba(255,255,255,.85); letter-spacing: .08em; }
+  .place .city { display: block; margin-top: 26px; font-size: 112px; font-weight: 800; letter-spacing: -.04em; line-height: 1; text-shadow: 0 4px 30px rgba(0,0,0,.5); }
+  .place .uf { display: block; margin-top: 12px; font-size: 50px; font-weight: 700; color: #7DD3FC; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+  .slide.calm .place .uf { color: #99F6E4; }
+  .place .tag { display: block; margin-top: 22px; font-size: 48px; font-weight: 600; line-height: 1.22; text-shadow: 0 2px 18px rgba(0,0,0,.75); max-width: 880px; }
+  .credit { position: absolute; right: 40px; top: 1880px; font-size: 22px; font-weight: 500; color: rgba(255,255,255,.78); text-shadow: 0 1px 6px rgba(0,0,0,.9); text-align: right; }
+
+  /* Confete (gancho e folia) */
+  #confetti { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+  #confetti i { position: absolute; left: 0; top: 0; width: 18px; height: 34px; border-radius: 4px; }
+  #confetti i.dot { width: 22px; height: 22px; border-radius: 50%; }
+
+  /* Virada para o sossego */
+  #turn { position: absolute; inset: 0; display: none; background: linear-gradient(180deg, #0F3D3E 0%, #0B3B3A 60%, #072A2A 100%); }
+  #turn svg { position: absolute; left: 80px; top: 600px; width: 170px; height: 170px; }
+  #turnH { position: absolute; left: 80px; right: 80px; top: 820px; font-size: 128px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+  #turnH span { color: #5EEAD4; }
+
+  /* Fechamento */
+  #close { position: absolute; inset: 0; display: none; background: radial-gradient(circle at 50% 35%, #163A66 0%, #0B2545 60%, #071A33 100%); }
+  #closeH { position: absolute; left: 80px; right: 80px; top: 250px; font-size: 104px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+  #closeH .f { color: #F472B6; } #closeH .s { color: #5EEAD4; }
+  #closeSub { position: absolute; left: 80px; right: 80px; top: 385px; font-size: 54px; font-weight: 600; line-height: 1.25; color: rgba(255,255,255,.88); }
+  .card { position: absolute; left: 80px; right: 80px; height: 230px; border-radius: 28px; padding: 34px 40px; box-sizing: border-box; color: #0B2545; background: #fff; }
+  .card .pill { font-size: 30px; padding: 6px 18px; }
+  .card p { margin: 18px 0 0; font-size: 46px; font-weight: 800; letter-spacing: -.02em; }
+  #cardF { top: 600px; } #cardS { top: 860px; }
+  #feats { position: absolute; left: 80px; right: 80px; top: 1140px; display: flex; flex-wrap: wrap; gap: 16px; }
+  #feats span { display: inline-flex; align-items: center; gap: 12px; border: 3px solid rgba(255,255,255,.3); border-radius: 999px; padding: 12px 26px; font-size: 38px; font-weight: 700; }
+  #feats span b { color: #F59E0B; }
+
+  /* Marca */
+  #brand { position: absolute; inset: 0; opacity: 0; display: none; background: #0B2545; }
+  #logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; }
+  #name { position: absolute; left: 0; right: 0; top: 670px; text-align: center; font-size: 140px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #free { position: absolute; left: 0; right: 0; top: 860px; text-align: center; }
+  #free span { display: inline-block; background: #F59E0B; color: #0B2545; border-radius: 12px; padding: 10px 26px; font-size: 44px; font-weight: 700; letter-spacing: .2em; }
+  #bio { position: absolute; left: 0; right: 0; top: 990px; text-align: center; font-size: 64px; font-weight: 700; color: #7DD3FC; }
+  #orbit { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+  /* Legenda: centralizada, caixa preta 82 %, 52 px, até 2 linhas (igual aos outros) */
+  #subs { position: absolute; left: 110px; right: 110px; bottom: 300px; text-align: center; z-index: 40; }
+  #subs span {
+    display: inline; background: rgba(0,0,0,.82); color: #fff; font-size: 52px; font-weight: 600; line-height: 1.42;
+    padding: 6px 22px; border-radius: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  #subs span.cue { font-style: italic; color: #FDE68A; }
+
+  #play { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,16,31,.55); color: #fff; font: 600 22px 'Plus Jakarta Sans', sans-serif; cursor: pointer; border: 0; width: 100%; }
+  body.render { display: block; }
+  body.render #wrap { width: 1080px; height: 1920px; }
+  body.render #play { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="hookWrap">
+    <div id="brandbar"></div>
+    <span id="kicker" class="pill mono"></span>
+    <div id="wFolia"></div>
+    <div id="wOu"></div>
+    <div id="wSossego"></div>
+    <div id="hookSub"></div>
+  </div>
+  <div id="slides"></div>
+
+  <div id="turn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c.5 -4.5 2.5 -8 7 -10" /><path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z" /></svg>
+    <div id="turnH"></div>
+  </div>
+
+  <div id="close">
+    <div id="closeH"></div>
+    <div id="closeSub"></div>
+    <div id="cardF" class="card"><span class="pill folia mono"></span><p></p></div>
+    <div id="cardS" class="card"><span class="pill sossego mono"></span><p></p></div>
+    <div id="feats"></div>
+  </div>
+
+  <div id="confetti"></div>
+
+  <div id="brand">
+    <svg id="orbit"><circle cx="540" cy="480" r="250" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 24" /><g id="orbitPlane"><path transform="translate(-40,-40) scale(3.3)" fill="#F59E0B" /></g></svg>
+    <svg id="logo" viewBox="45 30 1230 1200"></svg>
+    <div id="name">Fair<span style="color:#7DD3FC">uno</span></div>
+    <div id="free"><span class="mono"></span></div>
+    <div id="bio" class="mono"></div>
+  </div>
+  <div id="flash"></div>
+  <div id="subs" aria-live="polite"></div>
+</div></div>
+<button id="play" type="button">▶ Tocar com música</button>
+
+<script>
+const LANG = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'pt';
+const RENDER = new URLSearchParams(location.search).has('render');
+document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+if (RENDER) document.body.classList.add('render');
+
+const DURATION = 26;
+const MUSIC = 'musica-carnaval.wav';
+/** Capa: o gancho "Folia ou sossego?" já montado */
+const COVER = 1.75;
+const FOLIA_STEP = 2;       // 4 cidades de folia, de 2 a 10 s
+const TURN = [10, 11.5];    // "Prefere sossego?"
+const CALM_START = 11.5;    // 2 cidades calmas, 3 s cada
+const CALM_STEP = 3;
+const CLOSE = [17.5, 20.5]; // Fairuno ajuda nos dois estilos
+const BRAND = 20.5;
+const PLANE = 'M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z';
+const ICON_CONFETTI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2" /><path d="M5 4v2" /><path d="M11.5 4l-.5 2" /><path d="M18 5h2" /><path d="M19 4v2" /><path d="M15 9l-1 1" /><path d="M18 13l2 -.5" /><path d="M18 19h2" /><path d="M19 18v2" /><path d="M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39z" /></svg>';
+const ICON_LEAF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c.5 -4.5 2.5 -8 7 -10" /><path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z" /></svg>';
+const LOGO = {
+  frame: 'M180 438V280A88 88 0 0 1 268 192H422M1088 853V1015A83 83 0 0 1 1005 1098H848',
+  tag: 'M1011 433L993 283C988 243 958 218 918 218H672C646 218 626 231 608 249L88 765C49 804 49 861 88 900L385 1190C418 1222 471 1222 505 1189L635 1058C585 1056 550 1030 525 995C450 895 390 800 285 738C270 728 269 717 280 702C350 605 490 585 633 735C740 612 860 520 1000 448C1009 443 1012 441 1011 433ZM912 364A55 55 0 1 0 802 364A55 55 0 1 0 912 364Z',
+  check: 'M334 714C400 655 510 660 622 795Q633 807 645 795C780 640 980 470 1215 410C1250 402 1268 440 1235 458C1020 580 860 750 712 970C680 1018 610 1022 570 975C500 890 430 785 334 714Z',
+  star: 'M1127 54A12 12 0 0 1 1151 54C1157 110 1195 150 1251 159A12 12 0 0 1 1251 183C1190 190 1158 228 1151 288A12 12 0 0 1 1127 288C1120 228 1088 190 1026 183A12 12 0 0 1 1026 159C1082 150 1121 110 1127 54Z',
+};
+const logoSvg = (id = '') =>
+  `<path d="${LOGO.frame}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>` +
+  `<path d="${LOGO.tag}" fill="#fff" fill-rule="evenodd"/><path d="${LOGO.check}" fill="#F59E0B"/>` +
+  `<g ${id}><path d="${LOGO.star}" fill="#F59E0B"/></g>`;
+
+/* Cidades. Fotos do Wikimedia Commons; pos = object-position; zoom = Ken Burns [início, fim] */
+const PLACES = [
+  { id: 'carn-rio', mode: 'folia', pos: '80% 50%', zoom: [1.12, 1.02], author: 'OsvaldoROVE', lic: 'CC BY 2.0',
+    city: 'Rio de Janeiro', uf: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro state' },
+    tag: { pt: 'Blocos de rua e desfile na Sapucaí', en: 'Street blocos and the Sambadrome parade' } },
+  { id: 'carn-olinda', mode: 'folia', pos: '40% 50%', zoom: [1.02, 1.12], author: 'Prefeitura de Olinda', lic: 'CC BY 4.0',
+    city: 'Olinda', uf: { pt: 'Pernambuco', en: 'Pernambuco' },
+    tag: { pt: 'Ladeiras, frevo e bonecos gigantes', en: 'Hilly streets, frevo and giant puppets' } },
+  { id: 'carn-salvador', mode: 'folia', pos: '50% 50%', zoom: [1.12, 1.02], author: 'Ruy Carvalho', lic: 'CC BY-SA 3.0',
+    city: 'Salvador', uf: { pt: 'Bahia', en: 'Bahia' },
+    tag: { pt: 'Trio elétrico do Farol da Barra a Ondina', en: 'Trios elétricos from Barra to Ondina' } },
+  { id: 'carn-fortaleza', mode: 'folia', pos: '62% 50%', zoom: [1.02, 1.12], author: 'Mayra Pavanello Munerato', lic: 'CC BY-SA 3.0',
+    city: 'Fortaleza', uf: { pt: 'Ceará', en: 'Ceará' },
+    tag: { pt: 'Bloquinhos e festa na Praia de Iracema', en: 'Street parties at Praia de Iracema' } },
+  { id: 'carn-guaramiranga', mode: 'sossego', pos: '36% 50%', zoom: [1.04, 1.14], author: 'Zegarciajr', lic: 'CC BY-SA 4.0',
+    city: 'Guaramiranga', uf: { pt: 'Ceará · Serra de Baturité', en: 'Ceará · Baturité mountains' },
+    tag: { pt: 'Clima de serra, cachoeiras e café', en: 'Cool mountain air, waterfalls and coffee' } },
+  { id: 'carn-paraty', mode: 'sossego', pos: '50% 50%', zoom: [1.12, 1.03], author: 'Prburley', lic: 'CC BY 4.0',
+    city: 'Paraty', uf: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro state' },
+    tag: { pt: 'Ruas de pedra, casarões e passeio de barco', en: 'Cobblestones, colonial houses and boat trips' } },
+];
+
+const TXT = {
+  pt: {
+    kicker: 'CARNAVAL 2027', folia: 'Folia', ou: 'ou', sossego: 'sossego?', hookSub: 'Escolha o seu Carnaval.',
+    foliaPill: 'FOLIA', sossegoPill: 'SOSSEGO',
+    turn: 'Prefere <span>sossego e paz?</span>',
+    closeH: '<span class="f">Folia</span> ou <span class="s">sossego</span>:', closeSub: 'o Fairuno ajuda você a planejar o seu feriado.',
+    cardF: 'Rio · Olinda · Salvador · Fortaleza', cardS: 'Guaramiranga · Paraty',
+    feats: ['Roteiro com IA', 'Passagem e hotel', 'Preço justo'],
+    free: 'USE GRÁTIS', bio: 'link na bio', photo: 'Foto',
+    subs: [
+      [0, 2, '[♪ marchinha de Carnaval animada]', 'cue'],
+      [2, 4, 'Quer folia? Rio de Janeiro.'],
+      [4, 6, 'Olinda.'],
+      [6, 8, 'Salvador.'],
+      [8, 10, 'Fortaleza.'],
+      [10, 11.5, '[♪ a música fica calma]', 'cue'],
+      [11.5, 14.5, 'Quer sossego? Guaramiranga, no Ceará.'],
+      [14.5, 17.5, 'Paraty, no Rio de Janeiro.'],
+      [17.5, 20.5, 'O Fairuno ajuda você a planejar o seu feriado.'],
+      [20.5, 25.6, 'Use grátis. Link na bio.'],
+    ],
+  },
+  en: {
+    kicker: 'CARNIVAL 2027', folia: 'Party', ou: 'or', sossego: 'peace?', hookSub: 'Pick your kind of Carnival in Brazil.',
+    foliaPill: 'PARTY', sossegoPill: 'PEACE & QUIET',
+    turn: 'Rather have <span>peace and quiet?</span>',
+    closeH: '<span class="f">Party</span> or <span class="s">peace</span>:', closeSub: 'Fairuno helps you plan your holiday.',
+    cardF: 'Rio · Olinda · Salvador · Fortaleza', cardS: 'Guaramiranga · Paraty',
+    feats: ['AI itinerary', 'Flights and hotels', 'Fair prices'],
+    free: 'TRY IT FREE', bio: 'link in bio', photo: 'Photo',
+    subs: [
+      [0, 2, '[♪ upbeat Carnival march]', 'cue'],
+      [2, 4, 'Want to party? Rio de Janeiro.'],
+      [4, 6, 'Olinda.'],
+      [6, 8, 'Salvador.'],
+      [8, 10, 'Fortaleza.'],
+      [10, 11.5, '[♪ the music calms down]', 'cue'],
+      [11.5, 14.5, 'Want peace? Guaramiranga, in Ceará.'],
+      [14.5, 17.5, 'Paraty, in Rio de Janeiro state.'],
+      [17.5, 20.5, 'Fairuno helps you plan your holiday.'],
+      [20.5, 25.6, 'Try it free. Link in bio.'],
+    ],
+  },
+}[LANG];
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const outCubic = (x) => 1 - (1 - x) ** 3;
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const outBack = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const css = (el, o) => Object.assign(el.style, o);
+const show = (el, on, d = 'block') => { el.style.display = on ? d : 'none'; };
+
+/* ---------- montagem ---------- */
+$('#brandbar').innerHTML = `<svg viewBox="45 30 1230 1200">${logoSvg()}</svg><span>Fair<span style="color:#7DD3FC">uno</span></span>`;
+$('#kicker').innerHTML = ICON_CONFETTI + TXT.kicker;
+$('#wFolia').textContent = TXT.folia;
+$('#wOu').textContent = TXT.ou;
+$('#wSossego').textContent = TXT.sossego;
+$('#hookSub').textContent = TXT.hookSub;
+let foliaN = 0, calmN = 0;
+$('#slides').innerHTML = PLACES.map((p, i) => {
+  const folia = p.mode === 'folia';
+  const n = folia ? ++foliaN : ++calmN;
+  return `
+  <div class="slide ${folia ? '' : 'calm'}" data-i="${i}">
+    <img class="photo" src="fotos/${p.id}.jpg" alt="" style="object-position:${p.pos}">
+    <div class="shade"></div>
+    <div class="place">
+      <div class="row"><span class="pill mono ${p.mode}">${folia ? ICON_CONFETTI + TXT.foliaPill : ICON_LEAF + TXT.sossegoPill}</span><span class="idx mono">${n}/${folia ? 4 : 2}</span></div>
+      <span class="city">${p.city}</span><span class="uf">${p.uf[LANG]}</span><span class="tag">${p.tag[LANG]}</span>
+    </div>
+    <div class="credit">${TXT.photo}: ${p.author} · ${p.lic} · Wikimedia Commons</div>
+  </div>`;
+}).join('');
+$('#turnH').innerHTML = TXT.turn;
+$('#closeH').innerHTML = TXT.closeH;
+$('#closeSub').textContent = TXT.closeSub;
+$('#cardF .pill').innerHTML = ICON_CONFETTI + TXT.foliaPill; $('#cardF p').textContent = TXT.cardF;
+$('#cardS .pill').innerHTML = ICON_LEAF + TXT.sossegoPill; $('#cardS p').textContent = TXT.cardS;
+$('#feats').innerHTML = TXT.feats.map((f) => `<span><b>✓</b>${f}</span>`).join('');
+$('#orbitPlane path').setAttribute('d', PLANE);
+$('#logo').innerHTML = logoSvg('id="star"');
+$('#free span').textContent = TXT.free;
+$('#bio').textContent = TXT.bio + ' ↓';
+
+// Confete: posições fixas (semente), cada peça cai com velocidade e balanço próprios
+const COLORS = ['#F59E0B', '#EC4899', '#22C55E', '#38BDF8', '#A855F7', '#FACC15', '#F43F5E'];
+let cs = 11;
+const crnd = () => ((cs = (cs * 16807) % 2147483647) - 1) / 2147483646;
+const BITS = Array.from({ length: 70 }, () => ({
+  x: crnd() * 1080, ph: crnd() * 2200, sp: 380 + crnd() * 420, sw: 20 + crnd() * 40, w: 1.5 + crnd() * 3,
+  rot: crnd() * 360, spin: (crnd() - 0.5) * 600, dot: crnd() < 0.35, color: COLORS[Math.floor(crnd() * COLORS.length)],
+}));
+$('#confetti').innerHTML = BITS.map((b) => `<i class="${b.dot ? 'dot' : ''}" style="background:${b.color}"></i>`).join('');
+const bitEls = [...document.querySelectorAll('#confetti i')];
+
+const slides = [...document.querySelectorAll('.slide')];
+
+/* ---------- um quadro ---------- */
+function seek(t) {
+  // 0 · gancho (0–2 s): "Folia ou sossego?"
+  const hookOn = t < 2.4;
+  show($('#hookWrap'), hookOn);
+  if (hookOn) {
+    css($('#brandbar'), { opacity: seg(t, 0.05, 0.3) });
+    const kk = outBack(seg(t, 0.1, 0.4));
+    css($('#kicker'), { opacity: seg(t, 0.1, 0.2), transform: `scale(${0.6 + 0.4 * kk})`, transformOrigin: '0 50%' });
+    // "Folia" entra pulando no ritmo; "sossego" desliza devagar
+    const fk = outBack(seg(t, 0.25, 0.6));
+    const bounce = 1 + 0.04 * Math.max(0, Math.sin((t - 0.6) * Math.PI * 4)) * seg(t, 0.6, 0.8);
+    css($('#wFolia'), { opacity: seg(t, 0.25, 0.35), transform: `scale(${(0.5 + 0.5 * fk) * bounce}) rotate(${(1 - fk) * -8}deg)` });
+    css($('#wOu'), { opacity: seg(t, 0.7, 0.85) });
+    const sk = outCubic(seg(t, 0.85, 1.4));
+    css($('#wSossego'), { opacity: sk, transform: `translateX(${(1 - sk) * -80}px)` });
+    css($('#hookSub'), { opacity: seg(t, 1.3, 1.6) });
+  }
+
+  // cidades: folia desliza da direita, sossego aparece devagar (fusão)
+  slides.forEach((el, i) => {
+    const p = PLACES[i];
+    const folia = p.mode === 'folia';
+    const k = folia ? i : i - 4;
+    const a = folia ? 2 + k * FOLIA_STEP : CALM_START + k * CALM_STEP;
+    const b = a + (folia ? FOLIA_STEP : CALM_STEP);
+    const end = folia ? (i === 3 ? 10.45 : b + 0.3) : (i === 5 ? CLOSE[0] + 0.6 : b + 0.8);
+    const on = t >= a - (folia ? 0.01 : 0.6) && t < end;
+    show(el, on);
+    if (!on) return;
+    if (folia) {
+      const inK = outCubic(seg(t, a, a + 0.3));
+      css(el, { transform: `translateX(${(1 - inK) * 1080}px)`, zIndex: 10 + i, opacity: 1 });
+    } else {
+      css(el, { transform: 'none', zIndex: 10 + i, opacity: inOut(seg(t, a - 0.6, a + 0.2)) });
+    }
+    const z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * seg(t, a - (folia ? 0 : 0.6), end);
+    css(el.querySelector('.photo'), { transform: `scale(${z})` });
+    const t0 = folia ? a + 0.15 : a;
+    const nk = folia ? outBack(seg(t, t0, t0 + 0.35)) : outCubic(seg(t, t0, t0 + 0.7));
+    css(el.querySelector('.place'), { opacity: seg(t, t0, t0 + (folia ? 0.1 : 0.5)), transform: `translateY(${(1 - nk) * (folia ? -50 : 30)}px)` });
+    css(el.querySelector('.tag'), { opacity: seg(t, t0 + (folia ? 0.3 : 0.5), t0 + (folia ? 0.45 : 1.0)) });
+    css(el.querySelector('.credit'), { opacity: seg(t, a + 0.3, a + 0.6) });
+  });
+
+  // confete caindo durante o gancho e a folia; na virada para de repor e cai para fora
+  const confOn = t < 11.2;
+  show($('#confetti'), confOn);
+  if (confOn) {
+    const tt = Math.min(t, 10);
+    BITS.forEach((b, i) => {
+      let y = ((b.ph + tt * b.sp) % 2200) - 200;
+      if (t > 10) y += (t - 10) * b.sp * 1.6;
+      const x = b.x + Math.sin(t * b.w + i) * b.sw;
+      // nas cidades, o confete some de leve ao passar pelo nome e pela frase
+      const behind = t >= 2 && t < 10 ? 1 - 0.75 * seg(y, 120, 200) * (1 - seg(y, 600, 680)) : 1;
+      css(bitEls[i], { transform: `translate(${x}px, ${y}px) rotate(${b.rot + t * b.spin}deg)`, opacity: seg(t, 0.2 + (i % 7) * 0.05, 0.5 + (i % 7) * 0.05) * (t < 2 ? 0.75 : 1) * behind });
+    });
+  }
+
+  // virada (10–11,5 s): "Prefere sossego e paz?"
+  const turnOn = t >= TURN[0] && t < CALM_START + 0.25;
+  show($('#turn'), turnOn);
+  if (turnOn) {
+    css($('#turn'), { zIndex: 20, opacity: seg(t, 10, 10.25) });
+    const lk = outCubic(seg(t, 10.15, 10.8));
+    css($('#turn svg'), { opacity: lk, transform: `translateY(${(1 - lk) * 40}px) rotate(${(1 - lk) * -20}deg)` });
+    const hk = outCubic(seg(t, 10.35, 11.0));
+    css($('#turnH'), { opacity: hk, transform: `translateY(${(1 - hk) * 40}px)` });
+  }
+
+  // fechamento (17,5–20,5 s)
+  const closeOn = t >= CLOSE[0] && t < BRAND + 0.3;
+  show($('#close'), closeOn);
+  if (closeOn) {
+    css($('#close'), { zIndex: 21, opacity: seg(t, CLOSE[0], CLOSE[0] + 0.35) });
+    const hk = outCubic(seg(t, 17.6, 18.1));
+    css($('#closeH'), { opacity: hk, transform: `translateY(${(1 - hk) * 40}px)` });
+    css($('#closeSub'), { opacity: seg(t, 17.9, 18.3) });
+    [['#cardF', 18.3], ['#cardS', 18.55]].forEach(([s, a]) => {
+      const k = outBack(seg(t, a, a + 0.4));
+      css($(s), { opacity: seg(t, a, a + 0.1), transform: `translateX(${(1 - k) * (s === '#cardF' ? -300 : 300)}px)` });
+    });
+    [...document.querySelectorAll('#feats span')].forEach((el, i) => {
+      const a = 19.0 + i * 0.18;
+      const k = outBack(seg(t, a, a + 0.35));
+      css(el, { opacity: seg(t, a, a + 0.1), transform: `scale(${0.6 + 0.4 * k})` });
+    });
+  }
+
+  // marca (20,5–26 s)
+  show($('#brand'), t >= BRAND - 0.1);
+  css($('#brand'), { opacity: t >= BRAND - 0.1 ? 1 : 0, zIndex: 30 });
+  const lk = outBack(seg(t, BRAND - 0.05, BRAND + 0.45));
+  css($('#logo'), { transform: `scale(${lk}) rotate(${(1 - lk) * -20}deg)`, opacity: seg(t, BRAND - 0.05, BRAND + 0.05) });
+  const tw = 1 + 0.25 * Math.sin(Math.max(0, t - BRAND - 0.4) * 7) * seg(t, BRAND + 0.4, BRAND + 0.8);
+  document.getElementById('star').setAttribute('transform', `translate(1139 171) scale(${tw}) translate(-1139 -171)`);
+  css($('#flash'), { opacity: 0.4 * (1 - seg(t, BRAND - 0.05, BRAND + 0.35)) * (t >= BRAND - 0.05 ? 1 : 0), zIndex: 31 });
+  const nk = outCubic(seg(t, BRAND + 0.3, BRAND + 0.75));
+  css($('#name'), { opacity: nk, transform: `translateY(${(1 - nk) * 60}px)` });
+  const fk = outBack(seg(t, BRAND + 1.0, BRAND + 1.35));
+  css($('#free'), { opacity: seg(t, BRAND + 1.0, BRAND + 1.1), transform: `scale(${0.5 + 0.5 * fk})` });
+  const bk = outCubic(seg(t, BRAND + 1.5, BRAND + 1.9));
+  css($('#bio'), { opacity: bk * (0.8 + 0.2 * Math.sin(Math.max(0, t - BRAND - 1.9) * 4)), transform: `translateY(${(1 - bk) * 30}px)` });
+  const ok = seg(t, BRAND + 0.4, BRAND + 0.8);
+  const orbitA = -Math.PI / 2 + Math.max(0, t - BRAND - 0.3) * 1.1;
+  $('#orbit circle').style.opacity = ok;
+  $('#orbitPlane').setAttribute('transform', `translate(${540 + 250 * Math.cos(orbitA)},${480 + 250 * Math.sin(orbitA)}) rotate(${(orbitA * 180) / Math.PI + 90})`);
+  $('#orbitPlane').style.opacity = ok;
+  $('#stage').style.filter = t > 25.3 ? `brightness(${1 - 0.6 * seg(t, 25.3, 26)})` : '';
+
+  // Legendas
+  const cur = TXT.subs.find(([a, b]) => t >= a && t < b);
+  const subs = $('#subs');
+  const html = cur ? `<span class="${cur[3] ?? ''}">${cur[2]}</span>` : '';
+  if (subs.innerHTML !== html) subs.innerHTML = html;
+  subs.style.opacity = cur ? (cur[0] === 0 ? 1 : seg(t, cur[0], cur[0] + 0.12)) * (1 - seg(t, cur[1] - 0.1, cur[1])) : 0;
+}
+
+/* ---------- pronto para renderizar ---------- */
+window.DURATION = DURATION;
+window.MUSIC = MUSIC;
+window.COVER = COVER;
+window.seek = seek;
+window.SUBS = TXT.subs;
+window.ready = (async () => {
+  await Promise.all(['500', '600', '700'].map((w) => document.fonts.load(`${w} 40px 'IBM Plex Mono'`, 'CARNAVAL 2027 FOLIA SOSSEGO 1/4 link na bio')).concat(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px 'Plus Jakarta Sans'`, 'Folia ou sossego? Ceará São Ladeiras ✓')), document.fonts.load(`italic 600 40px 'Plus Jakarta Sans'`)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  seek(0);
+  return true;
+})();
+
+/* ---------- prévia no navegador ---------- */
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const w = $('#wrap');
+  w.style.width = `${1080 * s}px`; w.style.height = `${1920 * s}px`;
+  $('#stage').style.transform = `scale(${s})`;
+}
+if (!RENDER) {
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio(MUSIC);
+  let raf = 0;
+  const loop = () => { seek(audio.currentTime); raf = requestAnimationFrame(loop); };
+  $('#play').onclick = () => { $('#play').style.display = 'none'; audio.currentTime = 0; audio.play(); cancelAnimationFrame(raf); loop(); };
+  audio.onended = () => { cancelAnimationFrame(raf); $('#play').style.display = ''; $('#play').textContent = '↻ Tocar de novo'; };
+  window.ready.then(() => seek(COVER));
+}
+</script>
+</body>
+</html>

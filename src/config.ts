@@ -1,7 +1,7 @@
 export const APP_VERSION = '1.0.0';
 
-/** Contato para privacidade e suporte (Termos, Política e o item Ajuda do menu). Quando houver domínio próprio, pode virar contato@<domínio>. */
-export const CONTACT_EMAIL = 'atendimento.fairuno@gmail.com';
+/** Contato para privacidade e suporte (Termos, Política e o item Ajuda do menu). Redirecionado para o Gmail do Fairuno pelo Email Routing da Cloudflare. */
+export const CONTACT_EMAIL = 'contato@fairuno.com';
 
 /**
  * Relatos da comunidade compartilhados entre usuários (tabela `reports` no Supabase, ver supabase/reports.sql).

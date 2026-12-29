@@ -10,7 +10,7 @@ export type EmailKind = 'welcome' | 'confirm' | 'reset';
 export const EMAIL_LANGS: EmailLang[] = ['pt-BR', 'en', 'es', 'fr', 'it', 'ar', 'zh', 'ja'];
 
 /** Mesmo e-mail do CONTACT_EMAIL (src/config.ts): o remetente dos e-mails não recebe respostas */
-export const SUPPORT_EMAIL = 'atendimento.fairuno@gmail.com';
+export const SUPPORT_EMAIL = 'contato@fairuno.com';
 
 export const isEmailLang = (value: unknown): value is EmailLang => EMAIL_LANGS.includes(value as EmailLang);
 
