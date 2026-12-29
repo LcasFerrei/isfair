@@ -24,7 +24,8 @@ function PageLoader() {
 }
 
 /** Abertas mesmo antes do lançamento: documentos legais (o Google confere) e as páginas só de dev */
-const OPEN_BEFORE_LAUNCH: Route[] = ['terms', 'privacy', 'mkt', 'landingV2'];
+// reset: o link do e-mail de nova senha precisa funcionar mesmo antes do lançamento
+const OPEN_BEFORE_LAUNCH: Route[] = ['terms', 'privacy', 'reset', 'mkt', 'landingV2'];
 
 /** Escolhe a página pela rota: landing, app ou telas de conta. Antes do lançamento, a tela "Em breve". */
 export function Root() {
